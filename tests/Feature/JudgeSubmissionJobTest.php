@@ -7,6 +7,7 @@ use App\Jobs\JudgeSubmissionJob;
 use App\Models\Problem;
 use App\Models\Submission;
 use App\Services\Grader\McpcboxClient;
+use App\Services\Grader\Scoring\ScoringStrategyResolver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
@@ -48,7 +49,7 @@ test('icpc submission is judged as accepted when all test cases pass', function 
         ], 200),
     ]);
 
-    (new JudgeSubmissionJob($submission))->handle(new McpcboxClient('http://mcpcbox:2359', 'test-secret'));
+    (new JudgeSubmissionJob($submission))->handle(new McpcboxClient('http://mcpcbox:2359', 'test-secret'), new ScoringStrategyResolver);
 
     $submission->refresh();
     expect($submission->verdict)->toBe(Verdict::Accepted)
@@ -105,7 +106,7 @@ test('ioi submission awards partial score per passed subtask', function () {
         ], 200),
     ]);
 
-    (new JudgeSubmissionJob($submission))->handle(new McpcboxClient('http://mcpcbox:2359'));
+    (new JudgeSubmissionJob($submission))->handle(new McpcboxClient('http://mcpcbox:2359'), new ScoringStrategyResolver);
 
     $submission->refresh();
     expect($submission->verdict)->toBe(Verdict::TimeLimitExceeded)
@@ -132,7 +133,7 @@ test('compilation error stores compile output and zero score', function () {
         ], 200),
     ]);
 
-    (new JudgeSubmissionJob($submission))->handle(new McpcboxClient('http://mcpcbox:2359'));
+    (new JudgeSubmissionJob($submission))->handle(new McpcboxClient('http://mcpcbox:2359'), new ScoringStrategyResolver);
 
     $submission->refresh();
     expect($submission->verdict)->toBe(Verdict::CompilationError)

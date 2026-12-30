@@ -2,16 +2,15 @@
 
 namespace App\Jobs;
 
-use App\Enums\ScoringType;
 use App\Enums\Verdict;
 use App\Events\SubmissionJudged;
-use App\Models\ProblemSubtask;
+use App\Models\Problem;
 use App\Models\ProblemTestCase;
 use App\Models\Submission;
 use App\Services\Grader\GraderClientInterface;
+use App\Services\Grader\Scoring\ScoringStrategyResolver;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 
@@ -23,200 +22,179 @@ class JudgeSubmissionJob implements ShouldQueue
 
     public function __construct(public Submission $submission) {}
 
-    public function handle(GraderClientInterface $grader): void
+    public function handle(GraderClientInterface $grader, ScoringStrategyResolver $scoringResolver): void
     {
         $submission = $this->submission->fresh(['problem.subtasks', 'problem.testCases']);
-
         if (! $submission || ! $submission->problem) {
             return;
         }
 
-        $startedAt = now();
-        $queueWaitMs = $submission->created_at
-            ? (int) max(0, $submission->created_at->diffInMilliseconds($startedAt))
-            : null;
-
-        $problem = $submission->problem;
-        $testCases = $problem->testCases;
-
-        if ($testCases->isEmpty()) {
-            $submission->update([
-                'verdict' => Verdict::SystemError,
-                'score' => 0,
-                'queue_wait_ms' => $queueWaitMs,
-                'judged_at' => now(),
-            ]);
-            $this->broadcastSafely($submission);
+        $queueWaitMs = $this->computeQueueWaitMs($submission);
+        if ($submission->problem->testCases->isEmpty()) {
+            $this->finalizeError($submission, Verdict::SystemError, $queueWaitMs);
 
             return;
         }
 
+        $this->executeAndRecord($submission, $grader, $scoringResolver, $queueWaitMs);
+    }
+
+    public function failed(Throwable $exception): void
+    {
+        $submission = $this->submission->fresh();
+        if ($submission) {
+            $this->finalizeError($submission, Verdict::SystemError, null);
+        }
+    }
+
+    private function executeAndRecord(
+        Submission $submission,
+        GraderClientInterface $grader,
+        ScoringStrategyResolver $scoringResolver,
+        ?int $queueWaitMs,
+    ): void {
         $submission->update(['verdict' => Verdict::Judging]);
+        $evaluation = $this->evaluateWithGrader($submission, $grader);
+        $submission->results()->delete();
 
+        if (! $evaluation['compiled']) {
+            $this->finalizeCompileError($submission, $evaluation, $queueWaitMs);
+
+            return;
+        }
+
+        $this->persistResults($submission, $evaluation, $scoringResolver, $queueWaitMs);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function evaluateWithGrader(Submission $submission, GraderClientInterface $grader): array
+    {
+        $problem = $submission->problem;
         $disk = Storage::disk('local');
-
-        $payloadTestCases = $testCases->map(fn (ProblemTestCase $tc): array => [
+        $cases = $problem->testCases->map(fn (ProblemTestCase $tc): array => [
             'stdin' => $disk->exists($tc->input_path) ? (string) $disk->get($tc->input_path) : '',
             'expected_output' => $disk->exists($tc->output_path) ? (string) $disk->get($tc->output_path) : '',
         ])->all();
 
-        $evaluation = $grader->evaluate(
-            $submission->language_code,
-            $submission->source_code,
-            $problem->time_limit_ms,
-            $problem->memory_limit_kb,
-            $payloadTestCases,
-            $problem->checker_code,
-        );
+        return $grader->evaluate($submission->language_code, $submission->source_code, $problem->time_limit_ms, $problem->memory_limit_kb, $cases, $problem->checker_code);
+    }
 
-        $submission->results()->delete();
-
-        if (! $evaluation['compiled']) {
-            $submission->update([
-                'verdict' => Verdict::CompilationError,
-                'score' => 0,
-                'compile_time_ms' => $evaluation['compile_time_ms'],
-                'total_eval_time_ms' => $evaluation['total_time_ms'],
-                'queue_wait_ms' => $queueWaitMs,
-                'compile_output' => $evaluation['compile_output'],
-                'judged_at' => now(),
-            ]);
-            $this->broadcastSafely($submission);
-
-            return;
-        }
-
-        $results = $evaluation['results'];
-        $maxTimeMs = 0;
-        $maxMemoryKb = 0;
-        $verdictByTestCaseId = [];
-        $firstNonAccepted = null;
-
-        foreach ($testCases->values() as $index => $testCase) {
-            $result = $results[$index] ?? [
-                'verdict' => Verdict::SystemError,
-                'time_ms' => null,
-                'cpu_time_ms' => null,
-                'wall_time_ms' => null,
-                'memory_kb' => null,
-            ];
-
-            /** @var Verdict $verdict */
-            $verdict = $result['verdict'];
-            $timeMs = $result['time_ms'];
-            $cpuTimeMs = $result['cpu_time_ms'] ?? $timeMs;
-            $wallTimeMs = $result['wall_time_ms'] ?? $timeMs;
-            $memoryKb = $result['memory_kb'];
-
-            if ($memoryKb !== null && $memoryKb > $problem->memory_limit_kb && $verdict === Verdict::Accepted) {
-                $verdict = Verdict::MemoryLimitExceeded;
-            }
-
-            if ($timeMs !== null && $timeMs > $maxTimeMs) {
-                $maxTimeMs = $timeMs;
-            }
-
-            if ($memoryKb !== null && $memoryKb > $maxMemoryKb) {
-                $maxMemoryKb = $memoryKb;
-            }
-
-            if ($verdict !== Verdict::Accepted && $firstNonAccepted === null) {
-                $firstNonAccepted = $verdict;
-            }
-
-            $verdictByTestCaseId[$testCase->id] = $verdict;
-
-            $submission->results()->create([
-                'test_case_id' => $testCase->id,
-                'verdict' => $verdict,
-                'time_ms' => $timeMs,
-                'cpu_time_ms' => $cpuTimeMs,
-                'wall_time_ms' => $wallTimeMs,
-                'memory_kb' => $memoryKb,
-            ]);
-        }
-
-        if ($problem->scoring_type === ScoringType::Ioi) {
-            $score = $this->calculateIoiScore($problem->subtasks, $testCases, $verdictByTestCaseId);
-        } else {
-            $score = $firstNonAccepted === null ? 100 : 0;
-        }
-
-        $finalVerdict = $firstNonAccepted ?? Verdict::Accepted;
+    /**
+     * @param  array<string, mixed>  $evaluation
+     */
+    private function persistResults(
+        Submission $submission,
+        array $evaluation,
+        ScoringStrategyResolver $scoringResolver,
+        ?int $queueWaitMs,
+    ): void {
+        $summary = $this->recordTestCaseResults($submission, $evaluation['results']);
+        $score = $scoringResolver->resolve($submission->problem->scoring_type)->calculateScore($submission->problem, $summary['verdicts']);
 
         $submission->update([
-            'verdict' => $finalVerdict,
+            'verdict' => $summary['first_non_ac'] ?? Verdict::Accepted,
             'score' => $score,
-            'max_time_ms' => $maxTimeMs,
-            'max_memory_kb' => $maxMemoryKb,
+            'max_time_ms' => $summary['max_time_ms'],
+            'max_memory_kb' => $summary['max_memory_kb'],
             'compile_time_ms' => $evaluation['compile_time_ms'],
             'total_eval_time_ms' => $evaluation['total_time_ms'],
             'queue_wait_ms' => $queueWaitMs,
             'compile_output' => null,
             'judged_at' => now(),
         ]);
-
         $this->broadcastSafely($submission);
     }
 
-    public function failed(Throwable $exception): void
+    /**
+     * @param  array<int, array<string, mixed>>  $results
+     * @return array{verdicts: array<int, Verdict>, max_time_ms: int, max_memory_kb: int, first_non_ac: Verdict|null}
+     */
+    private function recordTestCaseResults(Submission $submission, array $results): array
     {
-        $submission = $this->submission->fresh();
-
-        if ($submission) {
-            $submission->update([
-                'verdict' => Verdict::SystemError,
-                'score' => 0,
-                'judged_at' => now(),
-            ]);
-            $this->broadcastSafely($submission);
+        $summary = ['verdicts' => [], 'max_time_ms' => 0, 'max_memory_kb' => 0, 'first_non_ac' => null];
+        foreach ($submission->problem->testCases->values() as $index => $testCase) {
+            $summary = $this->appendSingleResult($submission, $testCase, $results[$index] ?? [], $summary);
         }
+
+        return $summary;
     }
 
-    protected function broadcastSafely(Submission $submission): void
+    /**
+     * @param  array<string, mixed>  $raw
+     * @param  array{verdicts: array<int, Verdict>, max_time_ms: int, max_memory_kb: int, first_non_ac: Verdict|null}  $summary
+     * @return array{verdicts: array<int, Verdict>, max_time_ms: int, max_memory_kb: int, first_non_ac: Verdict|null}
+     */
+    private function appendSingleResult(Submission $submission, ProblemTestCase $testCase, array $raw, array $summary): array
+    {
+        $verdict = $this->resolveVerdict($submission->problem, $raw);
+        $timeMs = $raw['time_ms'] ?? null;
+        $memoryKb = $raw['memory_kb'] ?? null;
+
+        $submission->results()->create([
+            'test_case_id' => $testCase->id, 'verdict' => $verdict,
+            'time_ms' => $timeMs, 'cpu_time_ms' => $raw['cpu_time_ms'] ?? $timeMs,
+            'wall_time_ms' => $raw['wall_time_ms'] ?? $timeMs, 'memory_kb' => $memoryKb,
+        ]);
+
+        $summary['verdicts'][$testCase->id] = $verdict;
+        $summary['max_time_ms'] = max($summary['max_time_ms'], (int) ($timeMs ?? 0));
+        $summary['max_memory_kb'] = max($summary['max_memory_kb'], (int) ($memoryKb ?? 0));
+        $summary['first_non_ac'] ??= ($verdict !== Verdict::Accepted ? $verdict : null);
+
+        return $summary;
+    }
+
+    /**
+     * @param  array<string, mixed>  $raw
+     */
+    private function resolveVerdict(Problem $problem, array $raw): Verdict
+    {
+        $verdict = $raw['verdict'] ?? Verdict::SystemError;
+        $memoryKb = $raw['memory_kb'] ?? null;
+
+        if ($verdict === Verdict::Accepted && $memoryKb !== null && $memoryKb > $problem->memory_limit_kb) {
+            return Verdict::MemoryLimitExceeded;
+        }
+
+        return $verdict;
+    }
+
+    private function computeQueueWaitMs(Submission $submission): ?int
+    {
+        if (! $submission->created_at) {
+            return null;
+        }
+
+        return (int) max(0, $submission->created_at->diffInMilliseconds(now()));
+    }
+
+    /**
+     * @param  array<string, mixed>  $evaluation
+     */
+    private function finalizeCompileError(Submission $submission, array $evaluation, ?int $queueWaitMs): void
+    {
+        $submission->update([
+            'verdict' => Verdict::CompilationError, 'score' => 0,
+            'compile_time_ms' => $evaluation['compile_time_ms'], 'total_eval_time_ms' => $evaluation['total_time_ms'],
+            'queue_wait_ms' => $queueWaitMs, 'compile_output' => $evaluation['compile_output'], 'judged_at' => now(),
+        ]);
+        $this->broadcastSafely($submission);
+    }
+
+    private function finalizeError(Submission $submission, Verdict $verdict, ?int $queueWaitMs): void
+    {
+        $submission->update(['verdict' => $verdict, 'score' => 0, 'queue_wait_ms' => $queueWaitMs, 'judged_at' => now()]);
+        $this->broadcastSafely($submission);
+    }
+
+    private function broadcastSafely(Submission $submission): void
     {
         try {
             SubmissionJudged::dispatch($submission);
         } catch (Throwable) {
             // Do not fail grading if the WebSocket server is unavailable.
         }
-    }
-
-    /**
-     * @param  Collection<int, ProblemSubtask>  $subtasks
-     * @param  Collection<int, ProblemTestCase>  $testCases
-     * @param  array<int, Verdict>  $verdictByTestCaseId
-     */
-    protected function calculateIoiScore($subtasks, $testCases, array $verdictByTestCaseId): int
-    {
-        if ($subtasks->isEmpty()) {
-            $allAccepted = ! in_array(
-                false,
-                array_map(fn (Verdict $v): bool => $v === Verdict::Accepted, $verdictByTestCaseId),
-                true,
-            );
-
-            return $allAccepted ? 100 : 0;
-        }
-
-        $totalScore = 0;
-
-        foreach ($subtasks as $subtask) {
-            $subtaskCases = $testCases->where('subtask_id', $subtask->id);
-
-            if ($subtaskCases->isEmpty()) {
-                continue;
-            }
-
-            $allPassed = $subtaskCases->every(
-                fn (ProblemTestCase $tc): bool => ($verdictByTestCaseId[$tc->id] ?? null) === Verdict::Accepted,
-            );
-
-            if ($allPassed) {
-                $totalScore += $subtask->points;
-            }
-        }
-
-        return $totalScore;
     }
 }

@@ -27,16 +27,27 @@ class McpcboxClient implements GraderClientInterface
         ?string $checkerCode = null,
     ): array {
         if ($testCases === []) {
-            return [
-                'compiled' => true,
-                'compile_output' => null,
-                'compile_time_ms' => 0,
-                'total_time_ms' => 0,
-                'results' => [],
-            ];
+            return $this->emptySuccessResponse();
         }
 
-        $body = json_encode([
+        $body = $this->encodePayload($languageCode, $sourceCode, $timeLimitMs, $memoryLimitKb, $testCases, $checkerCode);
+        $data = $this->sendEvaluateRequest($body);
+
+        return $this->parseResponse($data);
+    }
+
+    /**
+     * @param  array<int, array{stdin: string, expected_output: string}>  $testCases
+     */
+    private function encodePayload(
+        string $languageCode,
+        string $sourceCode,
+        int $timeLimitMs,
+        int $memoryLimitKb,
+        array $testCases,
+        ?string $checkerCode,
+    ): string {
+        return json_encode([
             'language' => $languageCode,
             'source_code' => $sourceCode,
             'checker_code' => $checkerCode !== null && trim($checkerCode) !== '' ? $checkerCode : null,
@@ -44,7 +55,13 @@ class McpcboxClient implements GraderClientInterface
             'memory_limit_kb' => $memoryLimitKb,
             'test_cases' => array_values($testCases),
         ], JSON_THROW_ON_ERROR);
+    }
 
+    /**
+     * @return array<string, mixed>
+     */
+    private function sendEvaluateRequest(string $body): array
+    {
         $response = $this->http($body)
             ->withBody($body, 'application/json')
             ->post("{$this->baseUrl}/v1/evaluate");
@@ -59,27 +76,53 @@ class McpcboxClient implements GraderClientInterface
             throw new RuntimeException('Invalid JSON response from mcpcbox.');
         }
 
+        return $data;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function parseResponse(array $data): array
+    {
         $compileTimeMs = isset($data['compile_time_ms']) ? (int) $data['compile_time_ms'] : null;
         $totalTimeMs = isset($data['total_time_ms']) ? (int) $data['total_time_ms'] : null;
 
         if (! (bool) ($data['compiled'] ?? false)) {
-            return [
-                'compiled' => false,
-                'compile_output' => isset($data['compile_output']) ? (string) $data['compile_output'] : null,
-                'compile_time_ms' => $compileTimeMs,
-                'total_time_ms' => $totalTimeMs,
-                'results' => [],
-            ];
+            return $this->compileErrorResponse($data, $compileTimeMs, $totalTimeMs);
         }
 
-        $results = array_map(fn (mixed $row): array => $this->mapResult($row), is_array($data['results'] ?? null) ? $data['results'] : []);
+        $rawResults = is_array($data['results'] ?? null) ? $data['results'] : [];
 
         return [
             'compiled' => true,
             'compile_output' => null,
             'compile_time_ms' => $compileTimeMs,
             'total_time_ms' => $totalTimeMs,
-            'results' => $results,
+            'results' => array_map(fn (mixed $row): array => $this->mapResult($row), $rawResults),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function emptySuccessResponse(): array
+    {
+        return ['compiled' => true, 'compile_output' => null, 'compile_time_ms' => 0, 'total_time_ms' => 0, 'results' => []];
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function compileErrorResponse(array $data, ?int $compileTimeMs, ?int $totalTimeMs): array
+    {
+        return [
+            'compiled' => false,
+            'compile_output' => isset($data['compile_output']) ? (string) $data['compile_output'] : null,
+            'compile_time_ms' => $compileTimeMs,
+            'total_time_ms' => $totalTimeMs,
+            'results' => [],
         ];
     }
 
@@ -89,13 +132,7 @@ class McpcboxClient implements GraderClientInterface
     protected function mapResult(mixed $row): array
     {
         if (! is_array($row)) {
-            return [
-                'verdict' => Verdict::SystemError,
-                'time_ms' => null,
-                'cpu_time_ms' => null,
-                'wall_time_ms' => null,
-                'memory_kb' => null,
-            ];
+            return ['verdict' => Verdict::SystemError, 'time_ms' => null, 'cpu_time_ms' => null, 'wall_time_ms' => null, 'memory_kb' => null];
         }
 
         return [
@@ -109,9 +146,7 @@ class McpcboxClient implements GraderClientInterface
 
     protected function http(string $rawBody): PendingRequest
     {
-        $headers = [
-            'X-Request-Id' => Str::uuid()->toString(),
-        ];
+        $headers = ['X-Request-Id' => Str::uuid()->toString()];
 
         if (is_string($this->secret) && $this->secret !== '') {
             $timestamp = (string) time();
