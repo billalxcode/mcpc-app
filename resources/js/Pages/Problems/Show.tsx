@@ -1,4 +1,5 @@
 import { cpp } from '@codemirror/lang-cpp';
+import { python } from '@codemirror/lang-python';
 import { oneDark } from '@codemirror/theme-one-dark';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import CodeMirror from '@uiw/react-codemirror';
@@ -40,7 +41,8 @@ interface RecentSubmission {
     created_at: string | null;
 }
 
-const DEFAULT_CPP_TEMPLATE = `#include <bits/stdc++.h>
+const TEMPLATES: Record<string, string> = {
+    cpp20: `#include <bits/stdc++.h>
 using namespace std;
 
 int main() {
@@ -49,7 +51,35 @@ int main() {
 
     return 0;
 }
-`;
+`,
+    cpp17: `#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    return 0;
+}
+`,
+    c11: `#include <stdio.h>
+
+int main(void) {
+    return 0;
+}
+`,
+    python3: `import sys
+
+
+def main() -> None:
+    data = sys.stdin.read().split()
+    _ = data
+
+
+if __name__ == "__main__":
+    main()
+`,
+};
 
 export default function Show({
     problem,
@@ -65,17 +95,34 @@ export default function Show({
     const { auth } = usePage<SharedPageProps>().props;
     const [copiedId, setCopiedId] = useState<string | null>(null);
 
+    const initialLang = languages[0]?.code ?? 'cpp20';
+
     const { data, setData, post, processing, errors } = useForm<{
         language_code: string;
         source_code: string;
         source_file: File | null;
         contest_id: number | null;
     }>({
-        language_code: languages[0]?.code ?? 'cpp20',
-        source_code: DEFAULT_CPP_TEMPLATE,
+        language_code: initialLang,
+        source_code: TEMPLATES[initialLang] ?? TEMPLATES.cpp20,
         source_file: null,
         contest_id: contestContext?.id ?? null,
     });
+
+    const handleLanguageChange = (nextLang: string) => {
+        const currentTemplate = TEMPLATES[data.language_code];
+        const shouldReplaceCode =
+            data.source_code.trim() === '' ||
+            data.source_code === currentTemplate;
+
+        setData((prev) => ({
+            ...prev,
+            language_code: nextLang,
+            source_code: shouldReplaceCode
+                ? (TEMPLATES[nextLang] ?? prev.source_code)
+                : prev.source_code,
+        }));
+    };
 
     const copyText = (key: string, value: string) => {
         navigator.clipboard?.writeText(value);
@@ -237,8 +284,7 @@ export default function Show({
                                         <select
                                             value={data.language_code}
                                             onChange={(e) =>
-                                                setData(
-                                                    'language_code',
+                                                handleLanguageChange(
                                                     e.target.value,
                                                 )
                                             }
@@ -264,7 +310,12 @@ export default function Show({
                                                 value={data.source_code}
                                                 height="320px"
                                                 theme={oneDark}
-                                                extensions={[cpp()]}
+                                                extensions={[
+                                                    data.language_code ===
+                                                    'python3'
+                                                        ? python()
+                                                        : cpp(),
+                                                ]}
                                                 onChange={(value) =>
                                                     setData(
                                                         'source_code',
@@ -282,11 +333,11 @@ export default function Show({
 
                                     <div>
                                         <label className="block text-xs font-medium text-slate-600">
-                                            Atau unggah file (.cpp)
+                                            Atau unggah file (.cpp, .c, .py)
                                         </label>
                                         <input
                                             type="file"
-                                            accept=".cpp,.cc,.cxx,.txt"
+                                            accept=".cpp,.cc,.cxx,.c,.py,.txt"
                                             onChange={(e) =>
                                                 setData(
                                                     'source_file',
