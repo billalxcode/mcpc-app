@@ -28,15 +28,30 @@ export default function AppLayout({ children }: PropsWithChildren) {
                             <span className="cursor-not-allowed text-slate-400">
                                 Courses
                             </span>
-                            <span className="cursor-not-allowed text-slate-400">
+                            <Link
+                                href="/problems"
+                                className="text-slate-700 hover:text-blue-600"
+                            >
                                 Problems
-                            </span>
+                            </Link>
                             <span className="cursor-not-allowed text-slate-400">
                                 Contests
                             </span>
-                            <span className="cursor-not-allowed text-slate-400">
+                            <Link
+                                href="/submissions"
+                                className="text-slate-700 hover:text-blue-600"
+                            >
                                 Submissions
-                            </span>
+                            </Link>
+                            {(user?.role === 'admin' ||
+                                user?.role === 'setter') && (
+                                <Link
+                                    href="/admin/problems"
+                                    className="text-slate-700 hover:text-blue-600"
+                                >
+                                    Kelola Soal
+                                </Link>
+                            )}
                             {user?.role === 'admin' && (
                                 <Link
                                     href="/admin/participants"

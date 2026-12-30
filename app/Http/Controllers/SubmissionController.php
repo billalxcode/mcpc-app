@@ -1,0 +1,128 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\Verdict;
+use App\Jobs\JudgeSubmissionJob;
+use App\Models\Problem;
+use App\Models\Submission;
+use App\Models\SubmissionResult;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class SubmissionController extends Controller
+{
+    public function index(): Response
+    {
+        $submissions = Submission::query()
+            ->with(['user:id,username,is_majalengka_verified', 'problem:id,slug,title'])
+            ->latest()
+            ->limit(40)
+            ->get()
+            ->map(fn (Submission $submission): array => [
+                'id' => $submission->id,
+                'username' => $submission->user->username,
+                'is_majalengka_verified' => $submission->user->is_majalengka_verified,
+                'problem_slug' => $submission->problem->slug,
+                'problem_title' => $submission->problem->title,
+                'language_code' => $submission->language_code,
+                'verdict' => $submission->verdict->value,
+                'verdict_label' => $submission->verdict->label(),
+                'score' => $submission->score,
+                'max_time_ms' => $submission->max_time_ms,
+                'max_memory_kb' => $submission->max_memory_kb,
+                'created_at' => $submission->created_at?->toIso8601String(),
+            ]);
+
+        return Inertia::render('Submissions/Index', [
+            'submissions' => $submissions,
+        ]);
+    }
+
+    public function store(Request $request, Problem $problem): RedirectResponse
+    {
+        $user = $request->user();
+
+        if (! $problem->is_public && ! $user->isSetterOrAdmin()) {
+            abort(404);
+        }
+
+        $languageCodes = array_keys((array) config('grader.languages', []));
+
+        $validated = $request->validate([
+            'language_code' => ['required', 'string', Rule::in($languageCodes)],
+            'source_code' => ['required_without:source_file', 'nullable', 'string', 'max:65536'],
+            'source_file' => ['nullable', 'file', 'max:256'],
+            'contest_id' => ['nullable', 'integer', 'exists:contests,id'],
+        ]);
+
+        $sourceCode = (string) ($validated['source_code'] ?? '');
+
+        if ($request->hasFile('source_file')) {
+            $sourceCode = (string) file_get_contents($request->file('source_file')->getRealPath());
+        }
+
+        $submission = Submission::create([
+            'user_id' => $user->id,
+            'problem_id' => $problem->id,
+            'contest_id' => $validated['contest_id'] ?? null,
+            'language_code' => $validated['language_code'],
+            'source_code' => $sourceCode,
+            'verdict' => Verdict::Pending,
+            'score' => 0,
+        ]);
+
+        JudgeSubmissionJob::dispatch($submission);
+
+        return redirect()
+            ->route('submissions.show', $submission)
+            ->with('success', 'Solusi dikirim ke antrean grader.');
+    }
+
+    public function show(Request $request, Submission $submission): Response
+    {
+        $submission->load([
+            'user:id,username,is_majalengka_verified',
+            'problem:id,slug,title,scoring_type',
+            'results.testCase.subtask:id,name',
+        ]);
+
+        $user = $request->user();
+        $canViewSource = $user !== null && ($user->id === $submission->user_id || $user->isSetterOrAdmin());
+
+        return Inertia::render('Submissions/Show', [
+            'submission' => [
+                'id' => $submission->id,
+                'user_id' => $submission->user_id,
+                'username' => $submission->user->username,
+                'is_majalengka_verified' => $submission->user->is_majalengka_verified,
+                'problem_slug' => $submission->problem->slug,
+                'problem_title' => $submission->problem->title,
+                'scoring_type' => $submission->problem->scoring_type->value,
+                'language_code' => $submission->language_code,
+                'verdict' => $submission->verdict->value,
+                'verdict_label' => $submission->verdict->label(),
+                'score' => $submission->score,
+                'max_time_ms' => $submission->max_time_ms,
+                'max_memory_kb' => $submission->max_memory_kb,
+                'compile_output' => $canViewSource ? $submission->compile_output : null,
+                'source_code' => $canViewSource ? $submission->source_code : null,
+                'can_view_source' => $canViewSource,
+                'judged_at' => $submission->judged_at?->toIso8601String(),
+                'created_at' => $submission->created_at?->toIso8601String(),
+                'results' => $submission->results->values()->map(fn (SubmissionResult $result, int $index): array => [
+                    'id' => $result->id,
+                    'order' => $index + 1,
+                    'subtask_name' => $result->testCase?->subtask?->name,
+                    'verdict' => $result->verdict->value,
+                    'verdict_label' => $result->verdict->label(),
+                    'time_ms' => $result->time_ms,
+                    'memory_kb' => $result->memory_kb,
+                ]),
+            ],
+        ]);
+    }
+}
