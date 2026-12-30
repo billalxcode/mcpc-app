@@ -70,7 +70,7 @@ export default function Form({ course, problems }: { course: CourseAdminDetail |
     return (
         <AppLayout>
             <Head title={isEditing ? `Edit: ${course.title}` : 'Buat Kursus'} />
-            <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-8">
+            <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-8">
                 <PageHeader
                     title={isEditing ? `Edit Kursus: ${course.title}` : 'Buat Kursus Baru'}
                     actions={<Link href="/admin/courses" className="text-xs font-medium text-[#767A82] hover:text-[#141416]">Kembali ke Daftar Kursus</Link>}

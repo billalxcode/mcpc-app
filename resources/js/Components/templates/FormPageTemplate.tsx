@@ -9,9 +9,9 @@ interface FormPageTemplateProps extends PropsWithChildren {
 }
 
 const WIDTH_CLASSES = {
-    md: 'max-w-md',
-    '4xl': 'max-w-4xl',
-    '6xl': 'max-w-6xl',
+    md: 'max-w-7xl',
+    '4xl': 'max-w-7xl',
+    '6xl': 'max-w-7xl',
 };
 
 export default function FormPageTemplate({

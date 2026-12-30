@@ -62,7 +62,7 @@ export default function Form({ contest, availableProblems }: { contest: ContestA
     return (
         <AppLayout>
             <Head title={isEditing ? `Edit: ${contest.title}` : 'Buat Kontes'} />
-            <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-8">
+            <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-8">
                 <PageHeader
                     title={isEditing ? `Edit Kontes: ${contest.title}` : 'Buat Kontes Baru'}
                     actions={<Link href="/admin/contests" className="text-xs font-medium text-[#767A82] hover:text-[#141416]">Kembali ke Daftar Kontes</Link>}

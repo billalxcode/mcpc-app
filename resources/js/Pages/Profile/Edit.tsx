@@ -33,8 +33,8 @@ export default function Edit({ profile }: { profile: ProfileData }) {
     return (
         <AppLayout>
             <Head title="Profil Peserta" />
-            <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
-                <SurfaceCard className="sm:p-8">
+            <div className="mx-auto max-w-7xl px-4 py-8 sm:px-8">
+                <SurfaceCard className="mx-auto max-w-2xl sm:p-8">
                     <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#EAECEF] pb-5">
                         <div>
                             <h1 className="text-2xl font-medium tracking-[-0.02em] text-[#141416]">Profil Peserta</h1>

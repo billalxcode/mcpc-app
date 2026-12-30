@@ -71,7 +71,7 @@ export default function Index({ sponsors }: { sponsors: SponsorRow[] }) {
     return (
         <AppLayout>
             <Head title="Kelola Sponsor" />
-            <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-8">
+            <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-8">
                 <PageHeader title="Sponsor dan Partner Daerah" subtitle="Sponsor aktif ditampilkan di halaman beranda MCPC." />
                 <AddSponsorForm />
                 <SurfaceCard padding="none" className="overflow-x-auto">

@@ -124,7 +124,7 @@ export default function Index({ problems, filters }: { problems: ProblemSummary[
     return (
         <AppLayout>
             <Head title="Arsip Soal" />
-            <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-8">
+            <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-8">
                 <PageHeader title="Arsip Soal" subtitle="Pilih soal untuk mulai berlatih dan kirim solusi." />
 
                 <ProblemFilterBar filters={filters} />

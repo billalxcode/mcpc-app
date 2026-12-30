@@ -47,7 +47,7 @@ export default function Show({
     return (
         <AppLayout>
             <Head title={problem.title} />
-            <div className="mx-auto max-w-[1560px] space-y-4 px-4 py-5 sm:px-6">
+            <div className="mx-auto max-w-7xl space-y-5 px-4 py-8 sm:px-8">
                 {contestContext && (
                     <div className="flex items-center justify-between rounded-2xl border border-[#C7DDFF] bg-[#EAF2FF] px-5 py-2.5 text-sm text-[#125AD6]">
                         <span>Kontes aktif: <strong>{contestContext.title}</strong></span>

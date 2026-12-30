@@ -22,7 +22,7 @@ export default function Show({ submission }: { submission: SubmissionDetail }) {
     return (
         <AppLayout>
             <Head title={`Submission #${submission.id}`} />
-            <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-8">
+            <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-8">
                 <SurfaceCard className="space-y-5">
                     <div className="flex flex-wrap items-start justify-between gap-4">
                         <div>

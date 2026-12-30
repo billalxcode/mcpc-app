@@ -80,7 +80,7 @@ export default function Form({ problem }: { problem: ProblemAdminDetail | null }
     return (
         <AppLayout>
             <Head title={isEditing ? `Edit: ${problem.title}` : 'Buat Soal'} />
-            <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-8">
+            <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-8">
                 <PageHeader
                     title={isEditing ? `Edit Soal: ${problem.title}` : 'Buat Soal Baru'}
                     actions={<Link href="/admin/problems" className="text-xs font-medium text-[#767A82] hover:text-[#141416]">Kembali ke Daftar Soal</Link>}

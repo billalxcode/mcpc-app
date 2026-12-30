@@ -18,8 +18,8 @@ export default function Register() {
     return (
         <AppLayout>
             <Head title="Daftar Akun" />
-            <div className="mx-auto max-w-lg px-4 py-12 sm:px-6">
-                <SurfaceCard className="sm:p-8">
+            <div className="mx-auto max-w-7xl px-4 py-12 sm:px-8">
+                <SurfaceCard className="mx-auto max-w-lg sm:p-8">
                     <h1 className="text-2xl font-medium tracking-[-0.02em] text-[#141416]">Daftar Akun MCPC</h1>
                     <p className="mt-1.5 text-sm text-[#767A82]">Terbuka untuk umum. Peserta asal Majalengka dapat mengisi kota dan institusi untuk verifikasi kategori regional.</p>
                     <form onSubmit={submit} className="mt-6 space-y-4">

@@ -16,8 +16,8 @@ export default function Login() {
     return (
         <AppLayout>
             <Head title="Masuk" />
-            <div className="mx-auto max-w-md px-4 py-14 sm:px-6">
-                <SurfaceCard className="sm:p-8">
+            <div className="mx-auto max-w-7xl px-4 py-12 sm:px-8">
+                <SurfaceCard className="mx-auto max-w-md sm:p-8">
                     <h1 className="text-2xl font-medium tracking-[-0.02em] text-[#141416]">Masuk ke MCPC</h1>
                     <p className="mt-1.5 text-sm text-[#767A82]">Gunakan akun terdaftar untuk mengikuti latihan dan kontes.</p>
                     <form onSubmit={submit} className="mt-6 space-y-4">
