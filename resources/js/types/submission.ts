@@ -12,13 +12,18 @@ export interface SubmissionSummary {
 }
 
 export interface SubmissionRow extends SubmissionSummary {
+    user_name?: string;
     username: string;
     is_majalengka_verified: boolean;
     problem_slug: string;
     problem_title: string;
+    contest_slug?: string | null;
+    contest_title?: string | null;
     language_code: string;
     max_time_ms: number | null;
     max_memory_kb: number | null;
+    compile_time_ms?: number | null;
+    total_eval_time_ms?: number | null;
 }
 
 export interface TestCaseResult {
