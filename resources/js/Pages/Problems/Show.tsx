@@ -53,10 +53,12 @@ export default function Show({
     problem,
     languages,
     recentSubmissions,
+    contestContext,
 }: {
     problem: ProblemDetail;
     languages: LanguageOption[];
     recentSubmissions: RecentSubmission[];
+    contestContext?: { id: number; slug: string; title: string };
 }) {
     const { auth } = usePage<SharedPageProps>().props;
     const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -65,10 +67,12 @@ export default function Show({
         language_code: string;
         source_code: string;
         source_file: File | null;
+        contest_id: number | null;
     }>({
         language_code: languages[0]?.code ?? 'cpp20',
         source_code: DEFAULT_CPP_TEMPLATE,
         source_file: null,
+        contest_id: contestContext?.id ?? null,
     });
 
     const copyText = (key: string, value: string) => {
@@ -89,6 +93,19 @@ export default function Show({
             <Head title={problem.title} />
 
             <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+                {contestContext && (
+                    <div className="mb-4 flex items-center justify-between rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm text-blue-800">
+                        <span>
+                            Kontes: <strong>{contestContext.title}</strong>
+                        </span>
+                        <Link
+                            href={`/contests/${contestContext.slug}`}
+                            className="font-semibold hover:underline"
+                        >
+                            &larr; Kembali ke Kontes
+                        </Link>
+                    </div>
+                )}
                 <div className="grid gap-8 lg:grid-cols-12">
                     <div className="space-y-6 lg:col-span-7">
                         <div className="rounded-xl border border-slate-200 bg-white p-6">

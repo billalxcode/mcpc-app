@@ -34,9 +34,12 @@ export default function AppLayout({ children }: PropsWithChildren) {
                             >
                                 Problems
                             </Link>
-                            <span className="cursor-not-allowed text-slate-400">
+                            <Link
+                                href="/contests"
+                                className="text-slate-700 hover:text-blue-600"
+                            >
                                 Contests
-                            </span>
+                            </Link>
                             <Link
                                 href="/submissions"
                                 className="text-slate-700 hover:text-blue-600"
@@ -45,12 +48,20 @@ export default function AppLayout({ children }: PropsWithChildren) {
                             </Link>
                             {(user?.role === 'admin' ||
                                 user?.role === 'setter') && (
-                                <Link
-                                    href="/admin/problems"
-                                    className="text-slate-700 hover:text-blue-600"
-                                >
-                                    Kelola Soal
-                                </Link>
+                                <>
+                                    <Link
+                                        href="/admin/problems"
+                                        className="text-slate-700 hover:text-blue-600"
+                                    >
+                                        Kelola Soal
+                                    </Link>
+                                    <Link
+                                        href="/admin/contests"
+                                        className="text-slate-700 hover:text-blue-600"
+                                    >
+                                        Kelola Kontes
+                                    </Link>
+                                </>
                             )}
                             {user?.role === 'admin' && (
                                 <Link

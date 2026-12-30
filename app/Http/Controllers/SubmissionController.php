@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\Verdict;
 use App\Jobs\JudgeSubmissionJob;
+use App\Models\Contest;
 use App\Models\Problem;
 use App\Models\Submission;
 use App\Models\SubmissionResult;
@@ -59,6 +60,32 @@ class SubmissionController extends Controller
             'contest_id' => ['nullable', 'integer', 'exists:contests,id'],
         ]);
 
+        $contestId = $validated['contest_id'] ?? null;
+
+        if ($contestId !== null) {
+            $contest = Contest::findOrFail($contestId);
+
+            if (! $user->isSetterOrAdmin()) {
+                if (now()->lt($contest->start_at) || now()->gt($contest->end_at)) {
+                    return back()->withErrors([
+                        'source_code' => 'Kontes tidak sedang berlangsung.',
+                    ]);
+                }
+
+                $isRegistered = $contest->participants()->where('user_id', $user->id)->exists();
+                if (! $isRegistered) {
+                    return back()->withErrors([
+                        'source_code' => 'Anda harus terdaftar di kontes untuk mengirim solusi.',
+                    ]);
+                }
+            }
+
+            $belongsToContest = $contest->problems()->where('problem_id', $problem->id)->exists();
+            if (! $belongsToContest) {
+                abort(404);
+            }
+        }
+
         $sourceCode = (string) ($validated['source_code'] ?? '');
 
         if ($request->hasFile('source_file')) {
@@ -68,7 +95,7 @@ class SubmissionController extends Controller
         $submission = Submission::create([
             'user_id' => $user->id,
             'problem_id' => $problem->id,
-            'contest_id' => $validated['contest_id'] ?? null,
+            'contest_id' => $contestId,
             'language_code' => $validated['language_code'],
             'source_code' => $sourceCode,
             'verdict' => Verdict::Pending,

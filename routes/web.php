@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\Admin\ContestController as AdminContestController;
 use App\Http\Controllers\Admin\ParticipantVerificationController;
 use App\Http\Controllers\Admin\ProblemController as AdminProblemController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\ContestController;
 use App\Http\Controllers\ProblemController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SubmissionController;
@@ -18,6 +20,21 @@ Route::get('/problems', [ProblemController::class, 'index'])->name('problems.ind
 Route::get('/problems/{problem:slug}', [ProblemController::class, 'show'])->name('problems.show');
 Route::get('/submissions', [SubmissionController::class, 'index'])->name('submissions.index');
 Route::get('/submissions/{submission}', [SubmissionController::class, 'show'])->name('submissions.show');
+
+Route::get('/contests', [ContestController::class, 'index'])->name('contests.index');
+Route::get('/contests/{contest:slug}', [ContestController::class, 'show'])->name('contests.show');
+Route::get('/contests/{contest:slug}/scoreboard', [ContestController::class, 'scoreboard'])->name('contests.scoreboard');
+Route::get('/contests/{contest:slug}/problems/{label}', [ContestController::class, 'showProblem'])->name('contests.problems.show');
+
+Route::post('/contests/{contest:slug}/register', [ContestController::class, 'register'])
+    ->middleware('auth')
+    ->name('contests.register');
+Route::post('/contests/{contest:slug}/clarifications', [ContestController::class, 'storeClarification'])
+    ->middleware('auth')
+    ->name('contests.clarifications.store');
+Route::patch('/contests/{contest:slug}/clarifications/{clarification}', [ContestController::class, 'answerClarification'])
+    ->middleware(['auth', 'role:admin,setter'])
+    ->name('contests.clarifications.answer');
 
 Route::post('/problems/{problem:slug}/submit', [SubmissionController::class, 'store'])
     ->middleware('auth')
@@ -66,4 +83,15 @@ Route::middleware(['auth', 'role:admin,setter'])
             ->name('problems.test-cases.store');
         Route::delete('/problems/{problem}/test-cases/{testCase}', [AdminProblemController::class, 'destroyTestCase'])
             ->name('problems.test-cases.destroy');
+
+        Route::get('/contests', [AdminContestController::class, 'index'])->name('contests.index');
+        Route::get('/contests/create', [AdminContestController::class, 'create'])->name('contests.create');
+        Route::post('/contests', [AdminContestController::class, 'store'])->name('contests.store');
+        Route::get('/contests/{contest}/edit', [AdminContestController::class, 'edit'])->name('contests.edit');
+        Route::patch('/contests/{contest}', [AdminContestController::class, 'update'])->name('contests.update');
+        Route::delete('/contests/{contest}', [AdminContestController::class, 'destroy'])->name('contests.destroy');
+        Route::post('/contests/{contest}/problems', [AdminContestController::class, 'attachProblem'])
+            ->name('contests.problems.attach');
+        Route::delete('/contests/{contest}/problems/{contestProblem}', [AdminContestController::class, 'detachProblem'])
+            ->name('contests.problems.detach');
     });
