@@ -16,6 +16,7 @@ interface ContestInfo {
     freeze_at: string | null;
     is_registered: boolean;
     can_see_problems: boolean;
+    virtual_ends_at?: string | null;
 }
 
 interface ContestProblemRow {
@@ -89,6 +90,10 @@ export default function Show({
         router.post(`/contests/${contest.slug}/register`);
     };
 
+    const startVirtual = () => {
+        router.post(`/contests/${contest.slug}/virtual`);
+    };
+
     const submitClarification = (e: FormEvent) => {
         e.preventDefault();
         clarForm.post(`/contests/${contest.slug}/clarifications`, {
@@ -139,15 +144,36 @@ export default function Show({
                             >
                                 Live Scoreboard
                             </Link>
-                            {auth.user && !contest.is_registered && (
-                                <button
-                                    type="button"
-                                    onClick={register}
-                                    className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
-                                >
-                                    Daftar Kontes
-                                </button>
+                            {auth.user &&
+                                contest.status === 'ended' &&
+                                !contest.virtual_ends_at && (
+                                    <button
+                                        type="button"
+                                        onClick={startVirtual}
+                                        className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+                                    >
+                                        Mulai Virtual Contest
+                                    </button>
+                                )}
+                            {contest.virtual_ends_at && (
+                                <span className="rounded-lg bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700">
+                                    Virtual aktif s.d.{' '}
+                                    {new Date(
+                                        contest.virtual_ends_at,
+                                    ).toLocaleTimeString('id-ID')}
+                                </span>
                             )}
+                            {auth.user &&
+                                contest.status !== 'ended' &&
+                                !contest.is_registered && (
+                                    <button
+                                        type="button"
+                                        onClick={register}
+                                        className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+                                    >
+                                        Daftar Kontes
+                                    </button>
+                                )}
                             {contest.is_registered && (
                                 <span className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">
                                     Terdaftar

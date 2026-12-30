@@ -61,9 +61,12 @@ class ContestController extends Controller
             ? 'upcoming'
             : ($now->lte($contest->end_at) ? 'running' : 'ended');
 
-        $isRegistered = $user
-            ? $contest->participants()->where('user_id', $user->id)->exists()
-            : false;
+        $participant = $user
+            ? $contest->participants()->where('user_id', $user->id)->first()
+            : null;
+        $isRegistered = $participant !== null;
+        $durationSeconds = max(0, $contest->start_at->diffInSeconds($contest->end_at));
+        $virtualEndsAt = $participant?->virtual_started_at?->copy()->addSeconds($durationSeconds);
 
         $canSeeProblems = $hasStarted || ($user !== null && $user->isSetterOrAdmin());
 
@@ -113,6 +116,7 @@ class ContestController extends Controller
                 'freeze_at' => $contest->freeze_at?->toIso8601String(),
                 'is_registered' => $isRegistered,
                 'can_see_problems' => $canSeeProblems,
+                'virtual_ends_at' => $virtualEndsAt?->toIso8601String(),
             ],
             'problems' => $problems,
             'clarifications' => $clarifications,
@@ -131,6 +135,24 @@ class ContestController extends Controller
         );
 
         return back()->with('success', 'Anda berhasil terdaftar di kontes ini.');
+    }
+
+    public function startVirtual(Request $request, Contest $contest): RedirectResponse
+    {
+        if (! $contest->is_public || now()->lte($contest->end_at)) {
+            abort(403, 'Virtual contest hanya tersedia setelah kontes selesai.');
+        }
+
+        $participant = $contest->participants()->firstOrCreate(
+            ['user_id' => $request->user()->id],
+            ['registered_at' => now()],
+        );
+
+        if ($participant->virtual_started_at === null) {
+            $participant->update(['virtual_started_at' => now()]);
+        }
+
+        return back()->with('success', 'Sesi Virtual Contest dimulai!');
     }
 
     public function showProblem(Request $request, Contest $contest, string $label): Response

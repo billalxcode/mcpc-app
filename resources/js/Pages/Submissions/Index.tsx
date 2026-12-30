@@ -61,9 +61,12 @@ export default function Index({
                                         </Link>
                                     </td>
                                     <td className="px-4 py-3">
-                                        <span className="font-medium text-slate-800">
+                                        <Link
+                                            href={`/users/${sub.username}`}
+                                            className="font-medium text-slate-800 hover:text-blue-600 hover:underline"
+                                        >
                                             {sub.username}
-                                        </span>
+                                        </Link>
                                         {sub.is_majalengka_verified && (
                                             <span className="ml-1.5 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">
                                                 MJL

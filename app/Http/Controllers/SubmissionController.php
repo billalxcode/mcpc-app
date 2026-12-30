@@ -66,16 +66,22 @@ class SubmissionController extends Controller
             $contest = Contest::findOrFail($contestId);
 
             if (! $user->isSetterOrAdmin()) {
-                if (now()->lt($contest->start_at) || now()->gt($contest->end_at)) {
+                $participant = $contest->participants()->where('user_id', $user->id)->first();
+                if (! $participant) {
                     return back()->withErrors([
-                        'source_code' => 'Kontes tidak sedang berlangsung.',
+                        'source_code' => 'Anda harus terdaftar di kontes untuk mengirim solusi.',
                     ]);
                 }
 
-                $isRegistered = $contest->participants()->where('user_id', $user->id)->exists();
-                if (! $isRegistered) {
+                $inOfficialWindow = now()->gte($contest->start_at) && now()->lte($contest->end_at);
+                $durationSeconds = max(0, $contest->start_at->diffInSeconds($contest->end_at));
+                $inVirtualWindow = $participant->virtual_started_at !== null
+                    && now()->gte($participant->virtual_started_at)
+                    && now()->lte($participant->virtual_started_at->copy()->addSeconds($durationSeconds));
+
+                if (! $inOfficialWindow && ! $inVirtualWindow) {
                     return back()->withErrors([
-                        'source_code' => 'Anda harus terdaftar di kontes untuk mengirim solusi.',
+                        'source_code' => 'Kontes tidak sedang berlangsung.',
                     ]);
                 }
             }

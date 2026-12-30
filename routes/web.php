@@ -13,6 +13,7 @@ use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\ProblemController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SubmissionController;
+use App\Http\Controllers\UserProfileController;
 use App\Models\Sponsor;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
@@ -39,6 +40,7 @@ Route::get('/', function () {
 Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
 Route::get('/courses/{course:slug}', [CourseController::class, 'show'])->name('courses.show');
 Route::get('/leaderboard', [LeaderboardController::class, 'index'])->name('leaderboard.index');
+Route::get('/users/{user:username}', [UserProfileController::class, 'show'])->name('users.show');
 
 Route::get('/problems', [ProblemController::class, 'index'])->name('problems.index');
 Route::get('/problems/{problem:slug}', [ProblemController::class, 'show'])->name('problems.show');
@@ -53,6 +55,9 @@ Route::get('/contests/{contest:slug}/problems/{label}', [ContestController::clas
 Route::post('/contests/{contest:slug}/register', [ContestController::class, 'register'])
     ->middleware('auth')
     ->name('contests.register');
+Route::post('/contests/{contest:slug}/virtual', [ContestController::class, 'startVirtual'])
+    ->middleware('auth')
+    ->name('contests.virtual');
 Route::post('/contests/{contest:slug}/clarifications', [ContestController::class, 'storeClarification'])
     ->middleware('auth')
     ->name('contests.clarifications.store');

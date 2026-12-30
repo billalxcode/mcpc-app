@@ -164,9 +164,12 @@ export default function Scoreboard({
                                     </td>
                                     <td className="px-4 py-3">
                                         <div className="flex items-center gap-1.5">
-                                            <span className="font-semibold text-slate-900">
+                                            <Link
+                                                href={`/users/${row.username}`}
+                                                className="font-semibold text-slate-900 hover:text-blue-600 hover:underline"
+                                            >
                                                 {row.username}
-                                            </span>
+                                            </Link>
                                             {row.is_majalengka_verified && (
                                                 <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">
                                                     MJL
