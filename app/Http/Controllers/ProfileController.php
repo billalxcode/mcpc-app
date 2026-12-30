@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -11,18 +12,8 @@ class ProfileController extends Controller
 {
     public function edit(Request $request): Response
     {
-        $user = $request->user();
-
         return Inertia::render('Profile/Edit', [
-            'profile' => [
-                'name' => $user->name,
-                'username' => $user->username,
-                'email' => $user->email,
-                'institution' => $user->institution,
-                'city' => $user->city,
-                'is_majalengka_verified' => $user->is_majalengka_verified,
-                'majalengka_verified_at' => $user->majalengka_verified_at?->toIso8601String(),
-            ],
+            'profile' => $this->mapProfile($request->user()),
         ]);
     }
 
@@ -33,9 +24,21 @@ class ProfileController extends Controller
             'institution' => ['nullable', 'string', 'max:255'],
             'city' => ['nullable', 'string', 'max:100'],
         ]);
-
         $request->user()->update($validated);
 
         return back()->with('success', 'Profil berhasil diperbarui.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function mapProfile(User $user): array
+    {
+        return [
+            'name' => $user->name, 'username' => $user->username, 'email' => $user->email,
+            'institution' => $user->institution, 'city' => $user->city,
+            'is_majalengka_verified' => $user->is_majalengka_verified,
+            'majalengka_verified_at' => $user->majalengka_verified_at?->toIso8601String(),
+        ];
     }
 }
