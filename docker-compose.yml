@@ -35,7 +35,8 @@ services:
       - '${FORWARD_MCPCBOX_PORT:-2359}:2359'
     environment:
       MCPCBOX_ADDR: '0.0.0.0:2359'
-      MCPCBOX_TOKEN: '${MCPCBOX_TOKEN:-}'
+      MCPCBOX_SECRET: '${MCPCBOX_SECRET:-}'
+      MCPCBOX_MAX_CONCURRENT: '${MCPCBOX_MAX_CONCURRENT:-4}'
     networks:
       - sail
     restart: unless-stopped

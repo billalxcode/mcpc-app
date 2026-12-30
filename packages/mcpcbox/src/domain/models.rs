@@ -17,6 +17,7 @@ pub struct TestCaseInput {
 
 #[derive(Debug, Serialize)]
 pub struct EvaluateResponse {
+    pub request_id: String,
     pub compiled: bool,
     pub compile_output: Option<String>,
     pub results: Vec<TestCaseResult>,

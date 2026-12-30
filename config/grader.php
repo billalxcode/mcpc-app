@@ -5,7 +5,7 @@ return [
 
     'mcpcbox' => [
         'url' => rtrim((string) env('MCPCBOX_URL', 'http://localhost:2359'), '/'),
-        'token' => env('MCPCBOX_TOKEN'),
+        'secret' => env('MCPCBOX_SECRET'),
     ],
 
     'judge0' => [
@@ -16,13 +16,21 @@ return [
     ],
 
     'languages' => [
+        'cpp20' => [
+            'name' => 'C++20 (GCC)',
+            'judge0_id' => (int) env('JUDGE0_CPP20_ID', 54),
+        ],
         'cpp17' => [
             'name' => 'C++17 (GCC)',
             'judge0_id' => (int) env('JUDGE0_CPP17_ID', 54),
         ],
-        'cpp20' => [
-            'name' => 'C++20 (GCC)',
-            'judge0_id' => (int) env('JUDGE0_CPP20_ID', 54),
+        'c11' => [
+            'name' => 'C11 (GCC)',
+            'judge0_id' => (int) env('JUDGE0_C11_ID', 50),
+        ],
+        'python3' => [
+            'name' => 'Python 3',
+            'judge0_id' => (int) env('JUDGE0_PYTHON3_ID', 71),
         ],
     ],
 ];

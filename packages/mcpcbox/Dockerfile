@@ -11,7 +11,7 @@ RUN touch src/main.rs && cargo build --release
 
 FROM debian:bookworm-slim AS runtime
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends g++ ca-certificates \
+    && apt-get install -y --no-install-recommends gcc g++ python3 ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
 RUN useradd --create-home --shell /bin/bash mcpcbox

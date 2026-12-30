@@ -5,16 +5,17 @@ namespace App\Services\Grader;
 use App\Enums\Verdict;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 class McpcboxClient implements GraderClientInterface
 {
     public function __construct(
         protected ?string $baseUrl = null,
-        protected ?string $token = null,
+        protected ?string $secret = null,
     ) {
         $this->baseUrl = rtrim($baseUrl ?? (string) config('grader.mcpcbox.url'), '/');
-        $this->token = $token ?? config('grader.mcpcbox.token');
+        $this->secret = $secret ?? config('grader.mcpcbox.secret');
     }
 
     public function evaluate(
@@ -32,13 +33,17 @@ class McpcboxClient implements GraderClientInterface
             ];
         }
 
-        $response = $this->http()->post("{$this->baseUrl}/evaluate", [
+        $body = json_encode([
             'language' => $languageCode,
             'source_code' => $sourceCode,
             'time_limit_ms' => $timeLimitMs,
             'memory_limit_kb' => $memoryLimitKb,
             'test_cases' => array_values($testCases),
-        ]);
+        ], JSON_THROW_ON_ERROR);
+
+        $response = $this->http($body)
+            ->withBody($body, 'application/json')
+            ->post("{$this->baseUrl}/v1/evaluate");
 
         if (! $response->successful()) {
             throw new RuntimeException("mcpcbox evaluation failed: HTTP {$response->status()}");
@@ -50,9 +55,7 @@ class McpcboxClient implements GraderClientInterface
             throw new RuntimeException('Invalid JSON response from mcpcbox.');
         }
 
-        $compiled = (bool) ($data['compiled'] ?? false);
-
-        if (! $compiled) {
+        if (! (bool) ($data['compiled'] ?? false)) {
             return [
                 'compiled' => false,
                 'compile_output' => isset($data['compile_output']) ? (string) $data['compile_output'] : null,
@@ -60,23 +63,7 @@ class McpcboxClient implements GraderClientInterface
             ];
         }
 
-        $results = array_map(function (mixed $row): array {
-            if (! is_array($row)) {
-                return [
-                    'verdict' => Verdict::SystemError,
-                    'time_ms' => null,
-                    'memory_kb' => null,
-                ];
-            }
-
-            $verdict = Verdict::tryFrom((string) ($row['verdict'] ?? '')) ?? Verdict::SystemError;
-
-            return [
-                'verdict' => $verdict,
-                'time_ms' => isset($row['time_ms']) ? (int) $row['time_ms'] : null,
-                'memory_kb' => isset($row['memory_kb']) ? (int) $row['memory_kb'] : null,
-            ];
-        }, is_array($data['results'] ?? null) ? $data['results'] : []);
+        $results = array_map(fn (mixed $row): array => $this->mapResult($row), is_array($data['results'] ?? null) ? $data['results'] : []);
 
         return [
             'compiled' => true,
@@ -85,14 +72,38 @@ class McpcboxClient implements GraderClientInterface
         ];
     }
 
-    protected function http(): PendingRequest
+    /**
+     * @return array{verdict: Verdict, time_ms: int|null, memory_kb: int|null}
+     */
+    protected function mapResult(mixed $row): array
     {
-        $request = Http::acceptJson()->timeout(60);
-
-        if (is_string($this->token) && $this->token !== '') {
-            $request = $request->withHeaders(['X-Mcpcbox-Token' => $this->token]);
+        if (! is_array($row)) {
+            return [
+                'verdict' => Verdict::SystemError,
+                'time_ms' => null,
+                'memory_kb' => null,
+            ];
         }
 
-        return $request;
+        return [
+            'verdict' => Verdict::tryFrom((string) ($row['verdict'] ?? '')) ?? Verdict::SystemError,
+            'time_ms' => isset($row['time_ms']) ? (int) $row['time_ms'] : null,
+            'memory_kb' => isset($row['memory_kb']) ? (int) $row['memory_kb'] : null,
+        ];
+    }
+
+    protected function http(string $rawBody): PendingRequest
+    {
+        $headers = [
+            'X-Request-Id' => Str::uuid()->toString(),
+        ];
+
+        if (is_string($this->secret) && $this->secret !== '') {
+            $timestamp = (string) time();
+            $headers['X-Mcpcbox-Timestamp'] = $timestamp;
+            $headers['X-Mcpcbox-Signature'] = hash_hmac('sha256', "{$timestamp}.{$rawBody}", $this->secret);
+        }
+
+        return Http::acceptJson()->timeout(60)->withHeaders($headers);
     }
 }

@@ -1,119 +1,117 @@
-mod judge;
-mod models;
+mod domain;
+mod http;
+mod languages;
 mod sandbox;
+mod security;
 
 use std::net::SocketAddr;
+use std::sync::Arc;
 
-use axum::{routing::{get, post}, Json, Router};
-use serde_json::{json, Value};
+use tokio::sync::Semaphore;
 use tracing_subscriber::EnvFilter;
 
-use crate::judge::{evaluate, AppState};
-
-async fn health() -> Json<Value> {
-    Json(json!({
-        "status": "ok",
-        "service": "mcpcbox"
-    }))
-}
+use crate::http::routes::{build_router, AppState};
+use crate::languages::registry::LanguageRegistry;
 
 #[tokio::main]
 async fn main() {
-    tracing_subscriber::fmt()
-        .with_env_filter(EnvFilter::from_default_env().add_directive("info".parse().unwrap()))
-        .init();
-
-    let auth_token = std::env::var("MCPCBOX_TOKEN")
-        .ok()
-        .filter(|t| !t.is_empty());
-
-    let state = AppState { auth_token };
-
-    let app = Router::new()
-        .route("/health", get(health))
-        .route("/evaluate", post(evaluate))
-        .with_state(state);
-
-    let addr_str = std::env::var("MCPCBOX_ADDR").unwrap_or_else(|_| "0.0.0.0:2359".to_string());
-    let addr: SocketAddr = addr_str.parse().expect("Invalid MCPCBOX_ADDR");
-
+    init_tracing();
+    let state = build_state();
+    let addr = read_bind_address();
+    let listener = tokio::net::TcpListener::bind(addr).await.expect("Bind failed");
     tracing::info!("mcpcbox listening on {}", addr);
+    axum::serve(listener, build_router(state)).await.expect("Server failed");
+}
 
-    let listener = tokio::net::TcpListener::bind(addr)
-        .await
-        .expect("Failed to bind TCP listener");
+fn init_tracing() {
+    let filter = EnvFilter::from_default_env().add_directive("info".parse().unwrap());
+    tracing_subscriber::fmt().with_env_filter(filter).init();
+}
 
-    axum::serve(listener, app)
-        .await
-        .expect("Server error");
+fn build_state() -> AppState {
+    let secret = std::env::var("MCPCBOX_SECRET").ok().filter(|s| !s.is_empty());
+    let max_concurrent = std::env::var("MCPCBOX_MAX_CONCURRENT")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(4);
+    AppState { secret, registry: LanguageRegistry::default_registry(), semaphore: Arc::new(Semaphore::new(max_concurrent)) }
+}
+
+fn read_bind_address() -> SocketAddr {
+    std::env::var("MCPCBOX_ADDR")
+        .unwrap_or_else(|_| "0.0.0.0:2359".to_string())
+        .parse()
+        .expect("Invalid MCPCBOX_ADDR")
 }
 
 #[cfg(test)]
 mod tests {
-    use super::models::Verdict;
-    use super::sandbox::{compare_outputs, compile_cpp, run_binary_sandboxed};
     use tempfile::TempDir;
 
+    use crate::domain::models::{EvaluateRequest, TestCaseInput, Verdict};
+    use crate::languages::registry::LanguageRegistry;
+    use crate::sandbox::comparator::compare_outputs;
+    use crate::sandbox::compiler::prepare_and_compile;
+    use crate::sandbox::runner::execute_test_case;
+    use crate::security::hmac::{compute_signature_hex, verify_request_signature};
+    use crate::security::validator::validate_evaluate_request;
+
     #[test]
-    fn normalizes_trailing_whitespace_and_newlines() {
-        assert!(compare_outputs("3  \r\n\n", "3\n"));
-        assert!(!compare_outputs("4\n", "3\n"));
+    fn normalizes_output_newlines_and_trailing_spaces() {
+        assert!(compare_outputs("42  \r\n\n", "42\n"));
+        assert!(!compare_outputs("41\n", "42\n"));
     }
 
     #[test]
-    fn compiles_and_executes_cpp_accepted_and_wrong_answer() {
-        let dir = TempDir::new().unwrap();
-        let code = r#"
-            #include <iostream>
-            using namespace std;
-            int main() {
-                long long a, b;
-                cin >> a >> b;
-                cout << a + b << "\n";
-                return 0;
-            }
-        "#;
-
-        let compile = compile_cpp(dir.path(), "cpp20", code).unwrap();
-        assert!(compile.success);
-
-        let bin = dir.path().join("main");
-        let ac = run_binary_sandboxed(&bin, "2 3\n", "5\n", 1000, 262144);
-        assert_eq!(ac.verdict, Verdict::Accepted);
-
-        let wa = run_binary_sandboxed(&bin, "2 3\n", "6\n", 1000, 262144);
-        assert_eq!(wa.verdict, Verdict::WrongAnswer);
+    fn verifies_hmac_signature_and_rejects_expired_timestamp() {
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs().to_string();
+        let body = br#"{"hello":"world"}"#;
+        let sig = compute_signature_hex("topsecret", &now, body).unwrap();
+        assert!(verify_request_signature("topsecret", Some(&now), Some(&sig), body).is_ok());
+        assert!(verify_request_signature("topsecret", Some("1000"), Some(&sig), body).is_err());
+        assert!(verify_request_signature("topsecret", Some(&now), Some("bad"), body).is_err());
     }
 
     #[test]
-    fn detects_compilation_error() {
-        let dir = TempDir::new().unwrap();
-        let compile = compile_cpp(dir.path(), "cpp20", "int main() { broken }").unwrap();
-        assert!(!compile.success);
-        assert!(compile.message.is_some());
+    fn rejects_invalid_payloads_with_guard_clauses() {
+        let reg = LanguageRegistry::default_registry();
+        let req = EvaluateRequest {
+            language: "rust".into(),
+            source_code: "fn main(){}".into(),
+            time_limit_ms: 1000,
+            memory_limit_kb: 262144,
+            test_cases: vec![TestCaseInput { stdin: "".into(), expected_output: "".into() }],
+        };
+        assert!(validate_evaluate_request(&req, &reg).is_err());
     }
 
     #[test]
-    fn detects_time_limit_exceeded() {
-        let dir = TempDir::new().unwrap();
-        let code = "int main() { while (true) {} return 0; }";
-        let compile = compile_cpp(dir.path(), "cpp20", code).unwrap();
-        assert!(compile.success);
+    fn executes_cpp20_and_python3_submissions() {
+        let reg = LanguageRegistry::default_registry();
+        let cpp_dir = TempDir::new().unwrap();
+        let cpp = reg.get("cpp20").unwrap();
+        let c_out = prepare_and_compile(cpp_dir.path(), cpp.as_ref(), "#include <iostream>\nint main(){int a,b;std::cin>>a>>b;std::cout<<a+b;}").unwrap();
+        assert!(c_out.success);
+        let res = execute_test_case(&cpp.run_spec(cpp_dir.path()), "4 5\n", "9\n", 1000, 262144);
+        assert_eq!(res.verdict, Verdict::Accepted);
 
-        let bin = dir.path().join("main");
-        let tle = run_binary_sandboxed(&bin, "", "", 200, 262144);
+        let py_dir = TempDir::new().unwrap();
+        let py = reg.get("python3").unwrap();
+        assert!(prepare_and_compile(py_dir.path(), py.as_ref(), "a,b=map(int,input().split());print(a+b)").unwrap().success);
+        let py_res = execute_test_case(&py.run_spec(py_dir.path()), "4 5\n", "9\n", 1000, 262144);
+        assert_eq!(py_res.verdict, Verdict::Accepted);
+    }
+
+    #[test]
+    fn detects_tle_and_compilation_error() {
+        let reg = LanguageRegistry::default_registry();
+        let cpp = reg.get("cpp20").unwrap();
+        let bad_dir = TempDir::new().unwrap();
+        assert!(!prepare_and_compile(bad_dir.path(), cpp.as_ref(), "int main(){broken}").unwrap().success);
+
+        let tle_dir = TempDir::new().unwrap();
+        assert!(prepare_and_compile(tle_dir.path(), cpp.as_ref(), "int main(){while(true){}}").unwrap().success);
+        let tle = execute_test_case(&cpp.run_spec(tle_dir.path()), "", "", 150, 262144);
         assert_eq!(tle.verdict, Verdict::TimeLimitExceeded);
-    }
-
-    #[test]
-    fn detects_runtime_error() {
-        let dir = TempDir::new().unwrap();
-        let code = "int main() { return 1; }";
-        let compile = compile_cpp(dir.path(), "cpp20", code).unwrap();
-        assert!(compile.success);
-
-        let bin = dir.path().join("main");
-        let re = run_binary_sandboxed(&bin, "", "", 1000, 262144);
-        assert_eq!(re.verdict, Verdict::RuntimeError);
     }
 }

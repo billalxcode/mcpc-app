@@ -145,7 +145,8 @@ test('mcpcbox client grades submission in a single evaluate call', function () {
     $submission = Submission::factory()->create(['problem_id' => $problem->id]);
 
     Http::fake([
-        '*/evaluate' => Http::response([
+        '*/v1/evaluate' => Http::response([
+            'request_id' => 'req-123',
             'compiled' => true,
             'compile_output' => null,
             'results' => [
@@ -154,7 +155,11 @@ test('mcpcbox client grades submission in a single evaluate call', function () {
         ], 200),
     ]);
 
-    (new JudgeSubmissionJob($submission))->handle(new McpcboxClient('http://mcpcbox:2359'));
+    (new JudgeSubmissionJob($submission))->handle(new McpcboxClient('http://mcpcbox:2359', 'test-secret'));
+
+    Http::assertSent(fn ($request): bool => $request->hasHeader('X-Mcpcbox-Timestamp')
+        && $request->hasHeader('X-Mcpcbox-Signature')
+        && $request->hasHeader('X-Request-Id'));
 
     $submission->refresh();
     expect($submission->verdict)->toBe(Verdict::Accepted)
