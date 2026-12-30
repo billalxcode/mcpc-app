@@ -17,6 +17,7 @@ class ProblemController extends Controller
     {
         $search = $request->string('search')->trim()->value();
         $scoringType = $request->string('scoring_type')->trim()->value();
+        $difficulty = $request->string('difficulty')->trim()->value();
         $user = $request->user();
 
         $solvedProblemIds = $user
@@ -39,6 +40,9 @@ class ProblemController extends Controller
             ->when(in_array($scoringType, ['icpc', 'ioi'], true), function ($query) use ($scoringType): void {
                 $query->where('scoring_type', $scoringType);
             })
+            ->when(in_array($difficulty, ['easy', 'medium', 'hard'], true), function ($query) use ($difficulty): void {
+                $query->where('difficulty', $difficulty);
+            })
             ->orderBy('id')
             ->get()
             ->map(fn (Problem $problem): array => [
@@ -46,6 +50,8 @@ class ProblemController extends Controller
                 'slug' => $problem->slug,
                 'title' => $problem->title,
                 'scoring_type' => $problem->scoring_type->value,
+                'difficulty' => $problem->difficulty,
+                'tags' => $problem->tags ?? [],
                 'time_limit_ms' => $problem->time_limit_ms,
                 'memory_limit_kb' => $problem->memory_limit_kb,
                 'solved' => in_array($problem->id, $solvedProblemIds, true),
@@ -56,6 +62,7 @@ class ProblemController extends Controller
             'filters' => [
                 'search' => $search,
                 'scoring_type' => $scoringType,
+                'difficulty' => $difficulty,
             ],
         ]);
     }

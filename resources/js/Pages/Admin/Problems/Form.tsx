@@ -25,6 +25,8 @@ interface ProblemDetail {
     time_limit_ms: number;
     memory_limit_kb: number;
     scoring_type: 'icpc' | 'ioi';
+    difficulty: 'easy' | 'medium' | 'hard';
+    tags_input: string;
     is_public: boolean;
     subtasks: Subtask[];
     test_cases: TestCase[];
@@ -41,6 +43,8 @@ export default function Form({ problem }: { problem: ProblemDetail | null }) {
         time_limit_ms: problem?.time_limit_ms ?? 1000,
         memory_limit_kb: problem?.memory_limit_kb ?? 262144,
         scoring_type: problem?.scoring_type ?? 'icpc',
+        difficulty: problem?.difficulty ?? 'easy',
+        tags_input: problem?.tags_input ?? '',
         is_public: problem?.is_public ?? false,
     });
 
@@ -221,6 +225,48 @@ export default function Form({ problem }: { problem: ProblemDetail | null }) {
                                         Number(e.target.value),
                                     )
                                 }
+                                className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label className="block text-sm font-medium text-slate-700">
+                                Tingkat Kesulitan
+                            </label>
+                            <select
+                                value={problemForm.data.difficulty}
+                                onChange={(e) =>
+                                    problemForm.setData(
+                                        'difficulty',
+                                        e.target.value as
+                                            | 'easy'
+                                            | 'medium'
+                                            | 'hard',
+                                    )
+                                }
+                                className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                            >
+                                <option value="easy">Easy</option>
+                                <option value="medium">Medium</option>
+                                <option value="hard">Hard</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-slate-700">
+                                Tags (pisahkan dengan koma)
+                            </label>
+                            <input
+                                type="text"
+                                value={problemForm.data.tags_input}
+                                onChange={(e) =>
+                                    problemForm.setData(
+                                        'tags_input',
+                                        e.target.value,
+                                    )
+                                }
+                                placeholder="dasar, dp, graf"
                                 className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                             />
                         </div>

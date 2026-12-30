@@ -18,6 +18,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'time_limit_ms',
     'memory_limit_kb',
     'scoring_type',
+    'difficulty',
+    'tags',
     'is_public',
     'author_id',
 ])]
@@ -32,6 +34,7 @@ class Problem extends Model
             'time_limit_ms' => 'integer',
             'memory_limit_kb' => 'integer',
             'scoring_type' => ScoringType::class,
+            'tags' => 'array',
             'is_public' => 'boolean',
         ];
     }

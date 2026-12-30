@@ -29,6 +29,8 @@ class ProblemController extends Controller
                 'slug' => $problem->slug,
                 'title' => $problem->title,
                 'scoring_type' => $problem->scoring_type->value,
+                'difficulty' => $problem->difficulty,
+                'tags' => $problem->tags ?? [],
                 'time_limit_ms' => $problem->time_limit_ms,
                 'memory_limit_kb' => $problem->memory_limit_kb,
                 'is_public' => $problem->is_public,
@@ -85,6 +87,8 @@ class ProblemController extends Controller
                 'time_limit_ms' => $problem->time_limit_ms,
                 'memory_limit_kb' => $problem->memory_limit_kb,
                 'scoring_type' => $problem->scoring_type->value,
+                'difficulty' => $problem->difficulty,
+                'tags_input' => implode(', ', $problem->tags ?? []),
                 'is_public' => $problem->is_public,
                 'subtasks' => $problem->subtasks->map(fn (ProblemSubtask $subtask): array => [
                     'id' => $subtask->id,
@@ -277,9 +281,20 @@ class ProblemController extends Controller
             'time_limit_ms' => ['required', 'integer', 'min:100', 'max:10000'],
             'memory_limit_kb' => ['required', 'integer', 'min:16384', 'max:1048576'],
             'scoring_type' => ['required', Rule::enum(ScoringType::class)],
+            'difficulty' => ['nullable', Rule::in(['easy', 'medium', 'hard'])],
+            'tags_input' => ['nullable', 'string', 'max:255'],
             'is_public' => ['boolean'],
         ]);
 
+        $tags = collect(explode(',', (string) ($validated['tags_input'] ?? '')))
+            ->map(fn (string $tag): string => trim($tag))
+            ->filter(fn (string $tag): bool => $tag !== '')
+            ->values()
+            ->all();
+
+        unset($validated['tags_input']);
+        $validated['difficulty'] = $validated['difficulty'] ?? 'easy';
+        $validated['tags'] = $tags;
         $validated['is_public'] = (bool) ($validated['is_public'] ?? false);
 
         return $validated;

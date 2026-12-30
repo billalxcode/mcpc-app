@@ -33,6 +33,8 @@ MD,
             'time_limit_ms' => 1000,
             'memory_limit_kb' => 262144,
             'scoring_type' => ScoringType::Icpc,
+            'difficulty' => 'easy',
+            'tags' => ['dasar'],
             'is_public' => true,
             'author_id' => User::factory()->setter(),
         ];

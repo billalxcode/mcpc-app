@@ -1,4 +1,5 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
+import { useState, type FormEvent } from 'react';
 import VerdictBadge from '@/Components/VerdictBadge';
 import AppLayout from '@/Layouts/AppLayout';
 
@@ -17,26 +18,88 @@ interface SubmissionRow {
     created_at: string | null;
 }
 
+interface PaginationLink {
+    url: string | null;
+    label: string;
+    active: boolean;
+}
+
+interface PaginatedSubmissions {
+    data: SubmissionRow[];
+    links: PaginationLink[];
+}
+
 export default function Index({
     submissions,
+    filters,
 }: {
-    submissions: SubmissionRow[];
+    submissions: PaginatedSubmissions;
+    filters: { username: string; verdict: string };
 }) {
+    const [username, setUsername] = useState(filters.username);
+    const [verdict, setVerdict] = useState(filters.verdict);
+
+    const applyFilters = (e: FormEvent) => {
+        e.preventDefault();
+        router.get(
+            '/submissions',
+            { username, verdict },
+            { preserveState: true, replace: true },
+        );
+    };
+
     return (
         <AppLayout>
             <Head title="Daftar Submissions" />
 
-            <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-                <div>
-                    <h1 className="text-xl font-bold text-slate-900">
-                        Submissions Terbaru
-                    </h1>
-                    <p className="mt-1 text-sm text-slate-500">
-                        Riwayat pengiriman solusi dari seluruh peserta.
-                    </p>
+            <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-6">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <h1 className="text-xl font-bold text-slate-900">
+                            Submissions Terbaru
+                        </h1>
+                        <p className="mt-1 text-sm text-slate-500">
+                            Riwayat pengiriman solusi dari seluruh peserta.
+                        </p>
+                    </div>
+
+                    <form
+                        onSubmit={applyFilters}
+                        className="flex flex-wrap gap-2"
+                    >
+                        <input
+                            type="text"
+                            value={username}
+                            onChange={(e) => setUsername(e.target.value)}
+                            placeholder="Filter username..."
+                            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                        />
+                        <select
+                            value={verdict}
+                            onChange={(e) => setVerdict(e.target.value)}
+                            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                        >
+                            <option value="">Semua Verdict</option>
+                            <option value="accepted">Accepted</option>
+                            <option value="wrong_answer">Wrong Answer</option>
+                            <option value="time_limit_exceeded">
+                                Time Limit Exceeded
+                            </option>
+                            <option value="runtime_error">Runtime Error</option>
+                            <option value="compilation_error">
+                                Compilation Error
+                            </option>
+                        </select>
+                        <button
+                            type="submit"
+                            className="rounded-lg bg-slate-900 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-slate-800"
+                        >
+                            Filter
+                        </button>
+                    </form>
                 </div>
 
-                <div className="mt-6 overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
                     <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
                         <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
                             <tr>
@@ -50,7 +113,7 @@ export default function Index({
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
-                            {submissions.map((sub) => (
+                            {submissions.data.map((sub) => (
                                 <tr key={sub.id}>
                                     <td className="px-4 py-3 font-mono text-xs">
                                         <Link
@@ -104,7 +167,7 @@ export default function Index({
                                     </td>
                                 </tr>
                             ))}
-                            {submissions.length === 0 && (
+                            {submissions.data.length === 0 && (
                                 <tr>
                                     <td
                                         colSpan={7}
@@ -117,6 +180,38 @@ export default function Index({
                         </tbody>
                     </table>
                 </div>
+
+                {submissions.links.length > 3 && (
+                    <div className="flex flex-wrap gap-1.5">
+                        {submissions.links.map((link, idx) =>
+                            link.url ? (
+                                <Link
+                                    key={idx}
+                                    href={link.url}
+                                    preserveState
+                                    className={`rounded-md border px-3 py-1 text-xs font-medium ${
+                                        link.active
+                                            ? 'border-blue-600 bg-blue-600 text-white'
+                                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                                    }`}
+                                >
+                                    {link.label
+                                        .replace('&laquo;', '«')
+                                        .replace('&raquo;', '»')}
+                                </Link>
+                            ) : (
+                                <span
+                                    key={idx}
+                                    className="rounded-md border border-slate-100 px-3 py-1 text-xs text-slate-300"
+                                >
+                                    {link.label
+                                        .replace('&laquo;', '«')
+                                        .replace('&raquo;', '»')}
+                                </span>
+                            ),
+                        )}
+                    </div>
+                )}
             </div>
         </AppLayout>
     );

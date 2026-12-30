@@ -16,14 +16,23 @@ use Inertia\Response;
 
 class SubmissionController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $username = $request->string('username')->trim()->value();
+        $verdict = $request->string('verdict')->trim()->value();
+
         $submissions = Submission::query()
             ->with(['user:id,username,is_majalengka_verified', 'problem:id,slug,title'])
+            ->when($username !== '', function ($query) use ($username): void {
+                $query->whereHas('user', fn ($q) => $q->where('username', 'like', "%{$username}%"));
+            })
+            ->when(Verdict::tryFrom($verdict) !== null, function ($query) use ($verdict): void {
+                $query->where('verdict', $verdict);
+            })
             ->latest()
-            ->limit(40)
-            ->get()
-            ->map(fn (Submission $submission): array => [
+            ->paginate(25)
+            ->withQueryString()
+            ->through(fn (Submission $submission): array => [
                 'id' => $submission->id,
                 'username' => $submission->user->username,
                 'is_majalengka_verified' => $submission->user->is_majalengka_verified,
@@ -40,6 +49,10 @@ class SubmissionController extends Controller
 
         return Inertia::render('Submissions/Index', [
             'submissions' => $submissions,
+            'filters' => [
+                'username' => $username,
+                'verdict' => $verdict,
+            ],
         ]);
     }
 
