@@ -88,7 +88,7 @@ fn evaluate_blocking(
     driver: &dyn LanguageDriver,
     payload: EvaluateRequest,
 ) -> Result<EvaluateResponse, String> {
-    let work_dir = TempDir::new().map_err(|e| format!("TempDir error: {e}"))?;
+    let work_dir = create_isolated_dir()?;
     let compile = prepare_and_compile(work_dir.path(), driver, &payload.source_code)?;
     if !compile.success {
         return Ok(EvaluateResponse { request_id, compiled: false, compile_output: compile.message, results: vec![] });
@@ -98,4 +98,11 @@ fn evaluate_blocking(
         .map(|tc| execute_test_case(&run_spec, &tc.stdin, &tc.expected_output, payload.time_limit_ms, payload.memory_limit_kb))
         .collect();
     Ok(EvaluateResponse { request_id, compiled: true, compile_output: None, results })
+}
+
+fn create_isolated_dir() -> Result<TempDir, String> {
+    let base = std::env::var("MCPCBOX_RUN_DIR")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|_| std::env::temp_dir());
+    TempDir::new_in(base).map_err(|e| format!("TempDir error: {e}"))
 }

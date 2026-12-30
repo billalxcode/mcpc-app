@@ -22,6 +22,7 @@ services:
       - '.:/var/www/html'
     networks:
       - sail
+      - mcpcbox_net
     depends_on:
       - pgsql
       - redis
@@ -31,14 +32,24 @@ services:
     build:
       context: ./packages/mcpcbox
       dockerfile: Dockerfile
-    ports:
-      - '${FORWARD_MCPCBOX_PORT:-2359}:2359'
+    user: '10001:10001'
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    mem_limit: 1g
+    cpus: 2.0
+    tmpfs:
+      - '/var/lib/mcpcbox/runs:rw,nosuid,nodev,size=256m,mode=0700,uid=10001,gid=10001'
     environment:
       MCPCBOX_ADDR: '0.0.0.0:2359'
+      MCPCBOX_RUN_DIR: '/var/lib/mcpcbox/runs'
       MCPCBOX_SECRET: '${MCPCBOX_SECRET:-}'
       MCPCBOX_MAX_CONCURRENT: '${MCPCBOX_MAX_CONCURRENT:-4}'
     networks:
-      - sail
+      - mcpcbox_net
     restart: unless-stopped
     healthcheck:
       test:
@@ -148,6 +159,9 @@ services:
 networks:
   sail:
     driver: bridge
+  mcpcbox_net:
+    driver: bridge
+    internal: true
 
 volumes:
   sail-pgsql:

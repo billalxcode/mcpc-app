@@ -19,7 +19,7 @@ pub fn execute_test_case(
     time_limit_ms: u64,
     memory_limit_kb: u64,
 ) -> TestCaseResult {
-    let Ok(run_dir) = TempDir::new() else {
+    let Ok(run_dir) = create_run_dir() else {
         return system_error();
     };
     let limits = build_limits(time_limit_ms, memory_limit_kb, spec.max_procs);
@@ -29,6 +29,13 @@ pub fn execute_test_case(
     feed_stdin(&mut child, stdin_data);
     let rx = capture_stdout(&mut child);
     await_and_classify(child.id() as libc::pid_t, rx, expected_output, time_limit_ms, memory_limit_kb)
+}
+
+fn create_run_dir() -> std::io::Result<TempDir> {
+    let base = std::env::var("MCPCBOX_RUN_DIR")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|_| std::env::temp_dir());
+    TempDir::new_in(base)
 }
 
 fn build_limits(time_limit_ms: u64, memory_limit_kb: u64, max_procs: u64) -> SandboxLimits {

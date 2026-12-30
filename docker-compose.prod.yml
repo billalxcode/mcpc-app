@@ -14,7 +14,10 @@ services:
     depends_on:
       - postgres
       - redis
-      - judge0-server
+      - mcpcbox
+    networks:
+      - backend
+      - mcpcbox_net
     volumes:
       - app_storage:/var/www/html/storage
     logging: *default-logging
@@ -27,7 +30,10 @@ services:
     depends_on:
       - postgres
       - redis
-      - judge0-server
+      - mcpcbox
+    networks:
+      - backend
+      - mcpcbox_net
     volumes:
       - app_storage:/var/www/html/storage
     logging: *default-logging
@@ -41,6 +47,33 @@ services:
       - "8080:8080"
     depends_on:
       - redis
+    networks:
+      - backend
+    logging: *default-logging
+
+  mcpcbox:
+    build:
+      context: ./packages/mcpcbox
+      dockerfile: Dockerfile
+    user: "10001:10001"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    mem_limit: 1g
+    cpus: 2.0
+    tmpfs:
+      - "/var/lib/mcpcbox/runs:rw,nosuid,nodev,size=256m,mode=0700,uid=10001,gid=10001"
+    environment:
+      MCPCBOX_ADDR: "0.0.0.0:2359"
+      MCPCBOX_RUN_DIR: "/var/lib/mcpcbox/runs"
+      MCPCBOX_SECRET: "${MCPCBOX_SECRET:-}"
+      MCPCBOX_MAX_CONCURRENT: "${MCPCBOX_MAX_CONCURRENT:-4}"
+    networks:
+      - mcpcbox_net
+    restart: unless-stopped
     logging: *default-logging
 
   postgres:
@@ -50,6 +83,8 @@ services:
       POSTGRES_DB: mcpc
       POSTGRES_USER: mcpc
       POSTGRES_PASSWORD: mcpc_secret_password
+    networks:
+      - backend
     volumes:
       - postgres_data:/var/lib/postgresql/data
     logging: *default-logging
@@ -57,23 +92,31 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
+    networks:
+      - backend
     volumes:
       - redis_data:/data
     logging: *default-logging
 
   judge0-server:
     image: judge0/judge0:1.13.1
+    profiles:
+      - judge0
     volumes:
       - ./judge0.conf:/judge0.conf:ro
     privileged: true
     depends_on:
       - judge0-db
       - judge0-redis
+    networks:
+      - backend
     restart: unless-stopped
     logging: *default-logging
 
   judge0-worker:
     image: judge0/judge0:1.13.1
+    profiles:
+      - judge0
     command: ["./scripts/workers"]
     volumes:
       - ./judge0.conf:/judge0.conf:ro
@@ -81,12 +124,18 @@ services:
     depends_on:
       - judge0-db
       - judge0-redis
+    networks:
+      - backend
     restart: unless-stopped
     logging: *default-logging
 
   judge0-db:
     image: postgres:16-alpine
+    profiles:
+      - judge0
     env_file: judge0.conf
+    networks:
+      - backend
     volumes:
       - judge0_db_data:/var/lib/postgresql/data
     restart: unless-stopped
@@ -94,13 +143,24 @@ services:
 
   judge0-redis:
     image: redis:7-alpine
+    profiles:
+      - judge0
     command: [
       "bash", "-c",
       'docker-entrypoint.sh --appendonly no --requirepass "$$REDIS_PASSWORD"'
     ]
     env_file: judge0.conf
+    networks:
+      - backend
     restart: unless-stopped
     logging: *default-logging
+
+networks:
+  backend:
+    driver: bridge
+  mcpcbox_net:
+    driver: bridge
+    internal: true
 
 volumes:
   app_storage:

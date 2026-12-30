@@ -42,3 +42,14 @@
 | **Privilege Escalation** | User non-root `mcpcbox`, `env_clear()`, dan `PR_SET_NO_NEW_PRIVS` di Linux. |
 | **Request Flood / Payload Besar** | `DefaultBodyLimit::max(2 MB)`, batas `test_cases <= 100`, `source_code <= 256 KB`, dan `tokio::sync::Semaphore` untuk membatasi eksekusi paralel. |
 | **Replay / Spoofed Request** | Wajib tanda tangan HMAC-SHA256 dengan jendela waktu 60 detik. |
+
+---
+
+## 4. Isolasi Docker & Jaringan (`docker-compose.yml` & `Dockerfile`)
+
+- **User Non-Root Terisolasi:** Container berjalan sebagai UID/GID `10001` (`--no-create-home`, shell `/usr/sbin/nologin`). Direktori `/root` dan `/home` dikunci (`0700`).
+- **Root Filesystem Read-Only:** `read_only: true` mencegah perubahan pada seluruh sistem file (`/etc`, `/usr`, `/bin`, dll.).
+- **Folder Kerja Khusus (`tmpfs`):** Satu-satunya folder yang bisa ditulisi adalah `/var/lib/mcpcbox/runs` (`tmpfs`, ukuran maksimal `256 MB`, `nosuid`, `nodev`, `mode=0700`, `uid=10001`). Setiap eksekusi dibuatkan sub-folder sementara tersendiri yang otomatis terhapus setelah selesai.
+- **Tanpa Volume Aplikasi:** `mcpcbox` tidak me-mount folder Laravel/database/test case sehingga kode peserta tidak pernah bisa membaca `.env` maupun *test case* soal.
+- **Isolasi Jaringan (`mcpcbox_net`):** Menggunakan Docker network `internal: true` yang hanya terhubung ke `laravel.test` — container `mcpcbox` tidak memiliki akses internet maupun akses ke PostgreSQL/Redis.
+- **Drop Capabilities & Resource Cap:** `cap_drop: [ALL]`, `security_opt: [no-new-privileges:true]`, `pids_limit: 64`, `mem_limit: 1g`, `cpus: 2.0`.
