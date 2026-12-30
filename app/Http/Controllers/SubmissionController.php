@@ -176,4 +176,17 @@ class SubmissionController extends Controller
             ],
         ]);
     }
+
+    public function rejudge(Submission $submission): RedirectResponse
+    {
+        $submission->update([
+            'verdict' => Verdict::Pending,
+            'score' => 0,
+            'compile_output' => null,
+        ]);
+
+        JudgeSubmissionJob::dispatch($submission);
+
+        return back()->with('success', "Submission #{$submission->id} dimasukkan ke antrean rejudge.");
+    }
 }

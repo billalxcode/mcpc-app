@@ -1,7 +1,8 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useEffect } from 'react';
 import VerdictBadge from '@/Components/VerdictBadge';
 import AppLayout from '@/Layouts/AppLayout';
+import type { SharedPageProps } from '@/types';
 
 interface TestCaseResult {
     id: number;
@@ -45,6 +46,9 @@ function formatMs(value: number | null): string {
 }
 
 export default function Show({ submission }: { submission: SubmissionDetail }) {
+    const { auth } = usePage<SharedPageProps>().props;
+    const isStaff =
+        auth.user?.role === 'admin' || auth.user?.role === 'setter';
     const isPending =
         submission.verdict === 'pending' || submission.verdict === 'judging';
 
@@ -99,10 +103,27 @@ export default function Show({ submission }: { submission: SubmissionDetail }) {
                             </p>
                         </div>
 
-                        <div className="text-right font-mono">
-                            <div className="text-xs text-slate-400">Skor</div>
-                            <div className="text-2xl font-bold text-slate-900">
-                                {submission.score}
+                        <div className="flex items-center gap-4">
+                            {isStaff && (
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        router.post(
+                                            `/submissions/${submission.id}/rejudge`,
+                                        )
+                                    }
+                                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                                >
+                                    Rejudge
+                                </button>
+                            )}
+                            <div className="text-right font-mono">
+                                <div className="text-xs text-slate-400">
+                                    Skor
+                                </div>
+                                <div className="text-2xl font-bold text-slate-900">
+                                    {submission.score}
+                                </div>
                             </div>
                         </div>
                     </div>

@@ -66,8 +66,11 @@ Route::patch('/contests/{contest:slug}/clarifications/{clarification}', [Contest
     ->name('contests.clarifications.answer');
 
 Route::post('/problems/{problem:slug}/submit', [SubmissionController::class, 'store'])
-    ->middleware('auth')
+    ->middleware(['auth', 'throttle:submissions'])
     ->name('submissions.store');
+Route::post('/submissions/{submission}/rejudge', [SubmissionController::class, 'rejudge'])
+    ->middleware(['auth', 'role:admin,setter'])
+    ->name('submissions.rejudge');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
@@ -108,6 +111,8 @@ Route::middleware(['auth', 'role:admin,setter'])
         Route::get('/problems/{problem}/edit', [AdminProblemController::class, 'edit'])->name('problems.edit');
         Route::patch('/problems/{problem}', [AdminProblemController::class, 'update'])->name('problems.update');
         Route::delete('/problems/{problem}', [AdminProblemController::class, 'destroy'])->name('problems.destroy');
+        Route::post('/problems/{problem}/rejudge', [AdminProblemController::class, 'rejudgeAll'])
+            ->name('problems.rejudge');
 
         Route::post('/problems/{problem}/subtasks', [AdminProblemController::class, 'storeSubtask'])
             ->name('problems.subtasks.store');

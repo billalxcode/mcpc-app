@@ -331,13 +331,34 @@ export default function Form({ problem }: { problem: ProblemDetail | null }) {
                         Publikasikan soal di Arsip Soal (Problem Archive)
                     </label>
 
-                    <button
-                        type="submit"
-                        disabled={problemForm.processing}
-                        className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
-                    >
-                        {isEditing ? 'Simpan Perubahan' : 'Buat Soal'}
-                    </button>
+                    <div className="flex items-center gap-3">
+                        <button
+                            type="submit"
+                            disabled={problemForm.processing}
+                            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+                        >
+                            {isEditing ? 'Simpan Perubahan' : 'Buat Soal'}
+                        </button>
+                        {isEditing && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    if (
+                                        window.confirm(
+                                            'Rejudge seluruh submission untuk soal ini?',
+                                        )
+                                    ) {
+                                        router.post(
+                                            `/admin/problems/${problem.id}/rejudge`,
+                                        );
+                                    }
+                                }}
+                                className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                            >
+                                Rejudge Semua Submission
+                            </button>
+                        )}
+                    </div>
                 </form>
 
                 {isEditing && problem.scoring_type === 'ioi' && (

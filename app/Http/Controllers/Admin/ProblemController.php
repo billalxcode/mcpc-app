@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\ScoringType;
+use App\Enums\Verdict;
 use App\Http\Controllers\Controller;
+use App\Jobs\JudgeSubmissionJob;
 use App\Models\Problem;
 use App\Models\ProblemSubtask;
 use App\Models\ProblemTestCase;
+use App\Models\Submission;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -124,6 +127,26 @@ class ProblemController extends Controller
         return redirect()
             ->route('admin.problems.index')
             ->with('success', 'Soal berhasil dihapus.');
+    }
+
+    public function rejudgeAll(Problem $problem): RedirectResponse
+    {
+        $count = 0;
+
+        $problem->submissions()->chunkById(100, function ($submissions) use (&$count): void {
+            foreach ($submissions as $submission) {
+                /** @var Submission $submission */
+                $submission->update([
+                    'verdict' => Verdict::Pending,
+                    'score' => 0,
+                    'compile_output' => null,
+                ]);
+                JudgeSubmissionJob::dispatch($submission);
+                $count++;
+            }
+        });
+
+        return back()->with('success', "{$count} submission dijadwalkan untuk rejudge.");
     }
 
     public function storeSubtask(Request $request, Problem $problem): RedirectResponse
