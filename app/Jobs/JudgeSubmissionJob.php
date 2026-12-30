@@ -40,7 +40,7 @@ class JudgeSubmissionJob implements ShouldQueue
                 'score' => 0,
                 'judged_at' => now(),
             ]);
-            SubmissionJudged::dispatch($submission);
+            $this->broadcastSafely($submission);
 
             return;
         }
@@ -71,7 +71,7 @@ class JudgeSubmissionJob implements ShouldQueue
                 'compile_output' => $evaluation['compile_output'],
                 'judged_at' => now(),
             ]);
-            SubmissionJudged::dispatch($submission);
+            $this->broadcastSafely($submission);
 
             return;
         }
@@ -137,7 +137,7 @@ class JudgeSubmissionJob implements ShouldQueue
             'judged_at' => now(),
         ]);
 
-        SubmissionJudged::dispatch($submission);
+        $this->broadcastSafely($submission);
     }
 
     public function failed(Throwable $exception): void
@@ -150,7 +150,16 @@ class JudgeSubmissionJob implements ShouldQueue
                 'score' => 0,
                 'judged_at' => now(),
             ]);
+            $this->broadcastSafely($submission);
+        }
+    }
+
+    protected function broadcastSafely(Submission $submission): void
+    {
+        try {
             SubmissionJudged::dispatch($submission);
+        } catch (Throwable) {
+            // Do not fail grading if the WebSocket server is unavailable.
         }
     }
 
