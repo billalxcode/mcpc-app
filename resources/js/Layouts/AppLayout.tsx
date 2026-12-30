@@ -49,6 +49,12 @@ export default function AppLayout({ children }: PropsWithChildren) {
                             >
                                 Submissions
                             </Link>
+                            <Link
+                                href="/leaderboard"
+                                className="text-slate-700 hover:text-blue-600"
+                            >
+                                Leaderboard
+                            </Link>
                             {(user?.role === 'admin' ||
                                 user?.role === 'setter') && (
                                 <>

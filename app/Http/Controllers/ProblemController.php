@@ -102,12 +102,22 @@ class ProblemController extends Controller
             ])
             ->values();
 
+        $hasSolved = $user !== null && Submission::query()
+            ->where('user_id', $user->id)
+            ->where('problem_id', $problem->id)
+            ->where('verdict', Verdict::Accepted)
+            ->exists();
+
+        $canViewEditorial = $user !== null && ($user->isSetterOrAdmin() || $hasSolved);
+
         return Inertia::render('Problems/Show', [
             'problem' => [
                 'id' => $problem->id,
                 'slug' => $problem->slug,
                 'title' => $problem->title,
                 'statement_md' => $problem->statement_md,
+                'editorial_md' => $canViewEditorial ? $problem->editorial_md : null,
+                'can_view_editorial' => $canViewEditorial,
                 'time_limit_ms' => $problem->time_limit_ms,
                 'memory_limit_kb' => $problem->memory_limit_kb,
                 'scoring_type' => $problem->scoring_type->value,

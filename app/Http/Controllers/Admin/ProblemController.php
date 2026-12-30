@@ -81,6 +81,7 @@ class ProblemController extends Controller
                 'slug' => $problem->slug,
                 'title' => $problem->title,
                 'statement_md' => $problem->statement_md,
+                'editorial_md' => $problem->editorial_md ?? '',
                 'time_limit_ms' => $problem->time_limit_ms,
                 'memory_limit_kb' => $problem->memory_limit_kb,
                 'scoring_type' => $problem->scoring_type->value,
@@ -181,6 +182,70 @@ class ProblemController extends Controller
         return back()->with('success', 'Test case berhasil diunggah.');
     }
 
+    public function storeTestCasesZip(Request $request, Problem $problem): RedirectResponse
+    {
+        $validated = $request->validate([
+            'archive' => ['required', 'file', 'mimes:zip', 'max:51200'],
+            'subtask_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('problem_subtasks', 'id')->where('problem_id', $problem->id),
+            ],
+        ]);
+
+        $zip = new \ZipArchive;
+        if ($zip->open($request->file('archive')->getRealPath()) !== true) {
+            return back()->withErrors(['archive' => 'Gagal membuka file ZIP.']);
+        }
+
+        $pairs = [];
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $name = $zip->getNameIndex($i);
+            if (! is_string($name) || str_contains($name, '..') || str_ends_with($name, '/')) {
+                continue;
+            }
+
+            $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+            if ($ext !== 'in' && $ext !== 'out') {
+                continue;
+            }
+
+            $base = pathinfo($name, PATHINFO_DIRNAME).'/'.pathinfo($name, PATHINFO_FILENAME);
+            $pairs[$base][$ext] = $zip->getFromIndex($i);
+        }
+        $zip->close();
+
+        ksort($pairs, SORT_NATURAL);
+
+        $nextOrder = ($problem->testCases()->max('order') ?? 0) + 1;
+        $directory = "test-cases/{$problem->id}";
+        $imported = 0;
+
+        foreach ($pairs as $contents) {
+            if (! isset($contents['in'], $contents['out']) || ! is_string($contents['in']) || ! is_string($contents['out'])) {
+                continue;
+            }
+
+            $prefix = Str::uuid()->toString();
+            $inPath = "{$directory}/{$prefix}.in";
+            $outPath = "{$directory}/{$prefix}.out";
+
+            Storage::disk('local')->put($inPath, $contents['in']);
+            Storage::disk('local')->put($outPath, $contents['out']);
+
+            $problem->testCases()->create([
+                'subtask_id' => $validated['subtask_id'] ?? null,
+                'input_path' => $inPath,
+                'output_path' => $outPath,
+                'is_sample' => false,
+                'order' => $nextOrder++,
+            ]);
+            $imported++;
+        }
+
+        return back()->with('success', "{$imported} pasang test case berhasil diimpor dari ZIP.");
+    }
+
     public function destroyTestCase(Problem $problem, ProblemTestCase $testCase): RedirectResponse
     {
         if ($testCase->problem_id !== $problem->id) {
@@ -208,6 +273,7 @@ class ProblemController extends Controller
                 Rule::unique('problems', 'slug')->ignore($problemId),
             ],
             'statement_md' => ['required', 'string'],
+            'editorial_md' => ['nullable', 'string'],
             'time_limit_ms' => ['required', 'integer', 'min:100', 'max:10000'],
             'memory_limit_kb' => ['required', 'integer', 'min:16384', 'max:1048576'],
             'scoring_type' => ['required', Rule::enum(ScoringType::class)],

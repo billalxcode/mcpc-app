@@ -1,5 +1,5 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import type { FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import MarkdownRenderer from '@/Components/MarkdownRenderer';
 import AppLayout from '@/Layouts/AppLayout';
 import type { SharedPageProps } from '@/types';
@@ -55,6 +55,36 @@ export default function Show({
         question: '',
     });
 
+    const [countdown, setCountdown] = useState('');
+
+    useEffect(() => {
+        const updateTimer = () => {
+            const now = Date.now();
+            const start = new Date(contest.start_at).getTime();
+            const end = new Date(contest.end_at).getTime();
+            const target = now < start ? start : now < end ? end : null;
+
+            if (target === null) {
+                setCountdown('Kontes telah berakhir');
+                return;
+            }
+
+            const diffSec = Math.max(0, Math.floor((target - now) / 1000));
+            const hrs = String(Math.floor(diffSec / 3600)).padStart(2, '0');
+            const mins = String(Math.floor((diffSec % 3600) / 60)).padStart(
+                2,
+                '0',
+            );
+            const secs = String(diffSec % 60).padStart(2, '0');
+            const prefix = now < start ? 'Mulai dalam' : 'Sisa waktu';
+            setCountdown(`${prefix}: ${hrs}:${mins}:${secs}`);
+        };
+
+        updateTimer();
+        const timer = setInterval(updateTimer, 1000);
+        return () => clearInterval(timer);
+    }, [contest.start_at, contest.end_at]);
+
     const register = () => {
         router.post(`/contests/${contest.slug}/register`);
     };
@@ -95,6 +125,11 @@ export default function Show({
                                     'id-ID',
                                 )}
                             </p>
+                            {countdown && (
+                                <p className="mt-2 inline-block rounded bg-slate-900 px-2.5 py-1 font-mono text-xs font-semibold text-white">
+                                    {countdown}
+                                </p>
+                            )}
                         </div>
 
                         <div className="flex items-center gap-3">

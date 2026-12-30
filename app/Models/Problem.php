@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'slug',
     'title',
     'statement_md',
+    'editorial_md',
     'time_limit_ms',
     'memory_limit_kb',
     'scoring_type',

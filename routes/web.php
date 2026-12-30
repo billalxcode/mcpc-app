@@ -9,6 +9,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\ContestController;
 use App\Http\Controllers\CourseController;
+use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\ProblemController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SubmissionController;
@@ -37,6 +38,7 @@ Route::get('/', function () {
 
 Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
 Route::get('/courses/{course:slug}', [CourseController::class, 'show'])->name('courses.show');
+Route::get('/leaderboard', [LeaderboardController::class, 'index'])->name('leaderboard.index');
 
 Route::get('/problems', [ProblemController::class, 'index'])->name('problems.index');
 Route::get('/problems/{problem:slug}', [ProblemController::class, 'show'])->name('problems.show');
@@ -109,6 +111,8 @@ Route::middleware(['auth', 'role:admin,setter'])
 
         Route::post('/problems/{problem}/test-cases', [AdminProblemController::class, 'storeTestCase'])
             ->name('problems.test-cases.store');
+        Route::post('/problems/{problem}/test-cases/zip', [AdminProblemController::class, 'storeTestCasesZip'])
+            ->name('problems.test-cases.zip');
         Route::delete('/problems/{problem}/test-cases/{testCase}', [AdminProblemController::class, 'destroyTestCase'])
             ->name('problems.test-cases.destroy');
 

@@ -21,6 +21,7 @@ interface ProblemDetail {
     slug: string;
     title: string;
     statement_md: string;
+    editorial_md: string;
     time_limit_ms: number;
     memory_limit_kb: number;
     scoring_type: 'icpc' | 'ioi';
@@ -36,6 +37,7 @@ export default function Form({ problem }: { problem: ProblemDetail | null }) {
         title: problem?.title ?? '',
         slug: problem?.slug ?? '',
         statement_md: problem?.statement_md ?? '',
+        editorial_md: problem?.editorial_md ?? '',
         time_limit_ms: problem?.time_limit_ms ?? 1000,
         memory_limit_kb: problem?.memory_limit_kb ?? 262144,
         scoring_type: problem?.scoring_type ?? 'icpc',
@@ -57,6 +59,14 @@ export default function Form({ problem }: { problem: ProblemDetail | null }) {
         output_file: null,
         subtask_id: '',
         is_sample: false,
+    });
+
+    const zipForm = useForm<{
+        archive: File | null;
+        subtask_id: string;
+    }>({
+        archive: null,
+        subtask_id: '',
     });
 
     const submitProblem = (e: FormEvent) => {
@@ -84,6 +94,16 @@ export default function Form({ problem }: { problem: ProblemDetail | null }) {
             preserveScroll: true,
             forceFormData: true,
             onSuccess: () => testCaseForm.reset(),
+        });
+    };
+
+    const submitZip = (e: FormEvent) => {
+        e.preventDefault();
+        if (!problem) return;
+        zipForm.post(`/admin/problems/${problem.id}/test-cases/zip`, {
+            preserveScroll: true,
+            forceFormData: true,
+            onSuccess: () => zipForm.reset(),
         });
     };
 
@@ -217,6 +237,21 @@ export default function Form({ problem }: { problem: ProblemDetail | null }) {
                                 problemForm.setData('statement_md', e.target.value)
                             }
                             required
+                            className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-slate-700">
+                            Editorial / Pembahasan (Opsional, Markdown + LaTeX)
+                        </label>
+                        <textarea
+                            rows={6}
+                            value={problemForm.data.editorial_md}
+                            onChange={(e) =>
+                                problemForm.setData('editorial_md', e.target.value)
+                            }
+                            placeholder="Pembahasan algoritma & kompleksitas..."
                             className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
                         />
                     </div>
@@ -437,6 +472,62 @@ export default function Form({ problem }: { problem: ProblemDetail | null }) {
                                     className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
                                 >
                                     Unggah Test Case
+                                </button>
+                            </div>
+                        </form>
+
+                        <form
+                            onSubmit={submitZip}
+                            className="grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-3 items-end"
+                        >
+                            <div>
+                                <label className="block text-xs font-medium text-slate-600">
+                                    Batch Upload ZIP (berisi pasangan .in &amp; .out)
+                                </label>
+                                <input
+                                    type="file"
+                                    accept=".zip"
+                                    onChange={(e) =>
+                                        zipForm.setData(
+                                            'archive',
+                                            e.target.files?.[0] ?? null,
+                                        )
+                                    }
+                                    required
+                                    className="mt-1 block w-full text-xs"
+                                />
+                            </div>
+                            {problem.scoring_type === 'ioi' && (
+                                <div>
+                                    <label className="block text-xs font-medium text-slate-600">
+                                        Subtask
+                                    </label>
+                                    <select
+                                        value={zipForm.data.subtask_id}
+                                        onChange={(e) =>
+                                            zipForm.setData(
+                                                'subtask_id',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className="mt-1 block w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm"
+                                    >
+                                        <option value="">Tanpa Subtask</option>
+                                        {problem.subtasks.map((st) => (
+                                            <option key={st.id} value={st.id}>
+                                                {st.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            )}
+                            <div>
+                                <button
+                                    type="submit"
+                                    disabled={zipForm.processing}
+                                    className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-60"
+                                >
+                                    Impor ZIP
                                 </button>
                             </div>
                         </form>

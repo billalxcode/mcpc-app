@@ -19,6 +19,8 @@ interface ProblemDetail {
     slug: string;
     title: string;
     statement_md: string;
+    editorial_md?: string | null;
+    can_view_editorial?: boolean;
     time_limit_ms: number;
     memory_limit_kb: number;
     scoring_type: 'icpc' | 'ioi';
@@ -202,6 +204,17 @@ export default function Show({
                                         </div>
                                     </div>
                                 ))}
+                            </div>
+                        )}
+
+                        {problem.can_view_editorial && problem.editorial_md && (
+                            <div className="rounded-xl border border-emerald-200 bg-white p-6 space-y-3">
+                                <h2 className="text-base font-bold text-emerald-900">
+                                    Editorial / Pembahasan
+                                </h2>
+                                <MarkdownRenderer
+                                    content={problem.editorial_md}
+                                />
                             </div>
                         )}
                     </div>
