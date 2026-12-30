@@ -18,7 +18,12 @@ export type IconName =
     | 'book'
     | 'check-circle'
     | 'layers'
-    | 'search';
+    | 'search'
+    | 'arrow-left'
+    | 'maximize'
+    | 'minimize'
+    | 'copy'
+    | 'upload';
 
 const ICON_PATHS: Record<IconName, readonly string[]> = {
     'folder-problem': [
@@ -83,6 +88,11 @@ const ICON_PATHS: Record<IconName, readonly string[]> = {
     ],
     layers: ['m12 3 9 4.5-9 4.5-9-4.5L12 3Z', 'm3 12 9 4.5 9-4.5', 'm3 16.5 9 4.5 9-4.5'],
     search: ['M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z', 'm21 21-4.3-4.3'],
+    'arrow-left': ['M19 12H5', 'm12 19-7-7 7-7'],
+    maximize: ['M15 3h6v6', 'M9 21H3v-6', 'M21 3l-7 7', 'M3 21l7-7'],
+    minimize: ['M4 14h6v6', 'M20 10h-6V4', 'M14 10l7-7', 'M3 21l7-7'],
+    copy: ['M9 9h10v10H9z', 'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'],
+    upload: ['M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4', 'm17 8-5-5-5 5', 'M12 3v12'],
 };
 
 export default function Icon({
