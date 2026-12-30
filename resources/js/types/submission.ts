@@ -1,0 +1,44 @@
+import type { ScoringType } from './problem';
+
+export interface SubmissionSummary {
+    id: number;
+    verdict: string;
+    verdict_label: string;
+    score: number;
+    created_at: string | null;
+}
+
+export interface SubmissionRow extends SubmissionSummary {
+    username: string;
+    is_majalengka_verified: boolean;
+    problem_slug: string;
+    problem_title: string;
+    language_code: string;
+    max_time_ms: number | null;
+    max_memory_kb: number | null;
+}
+
+export interface TestCaseResult {
+    id: number;
+    order: number;
+    subtask_name: string | null;
+    verdict: string;
+    verdict_label: string;
+    time_ms: number | null;
+    cpu_time_ms: number | null;
+    wall_time_ms: number | null;
+    memory_kb: number | null;
+}
+
+export interface SubmissionDetail extends SubmissionRow {
+    user_id: number;
+    scoring_type: ScoringType;
+    compile_time_ms: number | null;
+    total_eval_time_ms: number | null;
+    queue_wait_ms: number | null;
+    compile_output: string | null;
+    source_code: string | null;
+    can_view_source: boolean;
+    judged_at: string | null;
+    results: TestCaseResult[];
+}
