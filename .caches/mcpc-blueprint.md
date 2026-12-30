@@ -71,3 +71,18 @@
 4. **Fase 4 — Halaman Soal & Editor:** Daftar soal, tampilan soal (Markdown + KaTeX), Monaco Editor C++, dan daftar *submission* live.
 5. **Fase 5 — Contest Engine & Live Scoreboard:** Registrasi kontes, timer, klarifikasi, dan *scoreboard* ICPC/IOI dengan filter `All` vs `Majalengka Regional`.
 6. **Fase 6 — Courses & Sponsor Showcase:** Modul kurikulum terstruktur dan halaman/slot sponsor.
+
+
+---
+
+## 6. Catatan Pengembangan Lanjutan: Custom C++ Grader Worker
+
+Untuk menggantikan ketergantungan pada image `judge0/judge0` yang berukuran multi-GB dan hanya tersedia di `linux/amd64`, rencanakan pembuatan **Custom C++ Grader Worker** ringan (~150–250 MB, mendukung `arm64` & `amd64` native):
+
+- **Struktur Layanan:** 1 container Docker khusus di folder `grader/` (berisi `g++`, `isolate`/resource limiter, dan HTTP runner ringan di Go atau Python).
+- **Keunggulan Teknis:**
+  - Compile `g++ -std=c++17 / c++20 -O2` **1 kali per submission** (bukan per test case), lalu eksekusi binary terhadap semua test case.
+  - Tidak membutuhkan `judge0-db` maupun `judge0-redis` terpisah.
+  - Siap dikembangkan untuk *custom checker* (special judge) dan *interactive problem* ala TLX/OSN.
+- **Integrasi Laravel:**
+  - Buat `GraderClientInterface` di `app/Services/Grader/` beserta `CustomGraderClient` agar bisa dipilih lewat `.env` (`GRADER_DRIVER=custom` vs `judge0`) tanpa mengubah alur `JudgeSubmissionJob`.

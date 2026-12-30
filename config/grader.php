@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'driver' => env('GRADER_DRIVER', 'mcpcbox'),
+
+    'mcpcbox' => [
+        'url' => rtrim((string) env('MCPCBOX_URL', 'http://localhost:2359'), '/'),
+        'token' => env('MCPCBOX_TOKEN'),
+    ],
+
     'judge0' => [
         'url' => rtrim((string) env('JUDGE0_URL', 'http://localhost:2358'), '/'),
         'api_key' => env('JUDGE0_API_KEY'),

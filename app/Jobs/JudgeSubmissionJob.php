@@ -8,7 +8,7 @@ use App\Events\SubmissionJudged;
 use App\Models\ProblemSubtask;
 use App\Models\ProblemTestCase;
 use App\Models\Submission;
-use App\Services\Grader\Judge0Client;
+use App\Services\Grader\GraderClientInterface;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Collection;
@@ -23,7 +23,7 @@ class JudgeSubmissionJob implements ShouldQueue
 
     public function __construct(public Submission $submission) {}
 
-    public function handle(Judge0Client $judge0): void
+    public function handle(GraderClientInterface $grader): void
     {
         $submission = $this->submission->fresh(['problem.subtasks', 'problem.testCases']);
 
@@ -47,30 +47,28 @@ class JudgeSubmissionJob implements ShouldQueue
 
         $submission->update(['verdict' => Verdict::Judging]);
 
-        $languageId = (int) config("grader.languages.{$submission->language_code}.judge0_id", 54);
-        $cpuTimeLimit = max(0.1, $problem->time_limit_ms / 1000);
         $disk = Storage::disk('local');
 
-        $batchItems = $testCases->map(fn (ProblemTestCase $tc): array => [
-            'source_code' => $submission->source_code,
-            'language_id' => $languageId,
+        $payloadTestCases = $testCases->map(fn (ProblemTestCase $tc): array => [
             'stdin' => $disk->exists($tc->input_path) ? (string) $disk->get($tc->input_path) : '',
             'expected_output' => $disk->exists($tc->output_path) ? (string) $disk->get($tc->output_path) : '',
-            'cpu_time_limit' => $cpuTimeLimit,
-            'memory_limit' => $problem->memory_limit_kb,
         ])->all();
 
-        $results = $judge0->evaluateBatch($batchItems);
+        $evaluation = $grader->evaluate(
+            $submission->language_code,
+            $submission->source_code,
+            $problem->time_limit_ms,
+            $problem->memory_limit_kb,
+            $payloadTestCases,
+        );
 
         $submission->results()->delete();
 
-        $firstResult = $results[0] ?? null;
-
-        if ($firstResult !== null && $firstResult['verdict'] === Verdict::CompilationError) {
+        if (! $evaluation['compiled']) {
             $submission->update([
                 'verdict' => Verdict::CompilationError,
                 'score' => 0,
-                'compile_output' => $firstResult['compile_output'],
+                'compile_output' => $evaluation['compile_output'],
                 'judged_at' => now(),
             ]);
             SubmissionJudged::dispatch($submission);
@@ -78,6 +76,7 @@ class JudgeSubmissionJob implements ShouldQueue
             return;
         }
 
+        $results = $evaluation['results'];
         $maxTimeMs = 0;
         $maxMemoryKb = 0;
         $verdictByTestCaseId = [];
@@ -88,7 +87,6 @@ class JudgeSubmissionJob implements ShouldQueue
                 'verdict' => Verdict::SystemError,
                 'time_ms' => null,
                 'memory_kb' => null,
-                'compile_output' => null,
             ];
 
             /** @var Verdict $verdict */

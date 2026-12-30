@@ -1,0 +1,43 @@
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Deserialize)]
+pub struct EvaluateRequest {
+    pub language: String,
+    pub source_code: String,
+    pub time_limit_ms: u64,
+    pub memory_limit_kb: u64,
+    pub test_cases: Vec<TestCaseInput>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct TestCaseInput {
+    pub stdin: String,
+    pub expected_output: String,
+}
+
+#[derive(Debug, Serialize)]
+pub struct EvaluateResponse {
+    pub compiled: bool,
+    pub compile_output: Option<String>,
+    pub results: Vec<TestCaseResult>,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+#[allow(dead_code)]
+pub enum Verdict {
+    Accepted,
+    WrongAnswer,
+    TimeLimitExceeded,
+    MemoryLimitExceeded,
+    RuntimeError,
+    CompilationError,
+    SystemError,
+}
+
+#[derive(Debug, Serialize)]
+pub struct TestCaseResult {
+    pub verdict: Verdict,
+    pub time_ms: Option<u64>,
+    pub memory_kb: Option<u64>,
+}

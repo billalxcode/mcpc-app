@@ -7,7 +7,7 @@ use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
-class Judge0Client
+class Judge0Client implements GraderClientInterface
 {
     public function __construct(
         protected ?string $baseUrl = null,
@@ -19,6 +19,47 @@ class Judge0Client
         $this->apiKey = $apiKey ?? config('grader.judge0.api_key');
         $this->pollIntervalMs = $pollIntervalMs ?? (int) config('grader.judge0.poll_interval_ms', 500);
         $this->maxPollAttempts = $maxPollAttempts ?? (int) config('grader.judge0.max_poll_attempts', 30);
+    }
+
+    public function evaluate(
+        string $languageCode,
+        string $sourceCode,
+        int $timeLimitMs,
+        int $memoryLimitKb,
+        array $testCases,
+    ): array {
+        $languageId = (int) config("grader.languages.{$languageCode}.judge0_id", 54);
+        $cpuTimeLimit = max(0.1, $timeLimitMs / 1000);
+
+        $batchItems = array_map(fn (array $tc): array => [
+            'source_code' => $sourceCode,
+            'language_id' => $languageId,
+            'stdin' => $tc['stdin'],
+            'expected_output' => $tc['expected_output'],
+            'cpu_time_limit' => $cpuTimeLimit,
+            'memory_limit' => $memoryLimitKb,
+        ], $testCases);
+
+        $results = $this->evaluateBatch($batchItems);
+        $first = $results[0] ?? null;
+
+        if ($first !== null && $first['verdict'] === Verdict::CompilationError) {
+            return [
+                'compiled' => false,
+                'compile_output' => $first['compile_output'],
+                'results' => [],
+            ];
+        }
+
+        return [
+            'compiled' => true,
+            'compile_output' => null,
+            'results' => array_map(fn (array $r): array => [
+                'verdict' => $r['verdict'],
+                'time_ms' => $r['time_ms'],
+                'memory_kb' => $r['memory_kb'],
+            ], $results),
+        ];
     }
 
     /**

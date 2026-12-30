@@ -25,7 +25,27 @@ services:
     depends_on:
       - pgsql
       - redis
-      - judge0-server
+      - mcpcbox
+
+  mcpcbox:
+    build:
+      context: ./packages/mcpcbox
+      dockerfile: Dockerfile
+    ports:
+      - '${FORWARD_MCPCBOX_PORT:-2359}:2359'
+    environment:
+      MCPCBOX_ADDR: '0.0.0.0:2359'
+      MCPCBOX_TOKEN: '${MCPCBOX_TOKEN:-}'
+    networks:
+      - sail
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'grep -q 0937 /proc/net/tcp || exit 1'
+      interval: 10s
+      timeout: 5s
+      retries: 3
 
   pgsql:
     image: 'postgres:16-alpine'
@@ -71,6 +91,8 @@ services:
 
   judge0-server:
     image: 'judge0/judge0:1.13.1'
+    profiles:
+      - judge0
     volumes:
       - './judge0.conf:/judge0.conf:ro'
     ports:
@@ -85,6 +107,8 @@ services:
 
   judge0-worker:
     image: 'judge0/judge0:1.13.1'
+    profiles:
+      - judge0
     command: ['./scripts/workers']
     volumes:
       - './judge0.conf:/judge0.conf:ro'
@@ -98,6 +122,8 @@ services:
 
   judge0-db:
     image: 'postgres:16-alpine'
+    profiles:
+      - judge0
     env_file: judge0.conf
     volumes:
       - 'judge0_db_data:/var/lib/postgresql/data'
@@ -107,6 +133,8 @@ services:
 
   judge0-redis:
     image: 'redis:7-alpine'
+    profiles:
+      - judge0
     command:
       - bash
       - '-c'

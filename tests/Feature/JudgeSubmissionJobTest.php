@@ -7,6 +7,7 @@ use App\Jobs\JudgeSubmissionJob;
 use App\Models\Problem;
 use App\Models\Submission;
 use App\Services\Grader\Judge0Client;
+use App\Services\Grader\McpcboxClient;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
@@ -130,4 +131,36 @@ test('compilation error stores decoded compile output and zero score', function 
     expect($submission->verdict)->toBe(Verdict::CompilationError)
         ->and($submission->score)->toBe(0)
         ->and($submission->compile_output)->toContain('expected ";"');
+});
+
+test('mcpcbox client grades submission in a single evaluate call', function () {
+    Storage::fake('local');
+    Event::fake([SubmissionJudged::class]);
+
+    $problem = Problem::factory()->create(['scoring_type' => ScoringType::Icpc]);
+    Storage::disk('local')->put('tc/1.in', "2 3\n");
+    Storage::disk('local')->put('tc/1.out', "5\n");
+    $problem->testCases()->create(['input_path' => 'tc/1.in', 'output_path' => 'tc/1.out', 'order' => 1]);
+
+    $submission = Submission::factory()->create(['problem_id' => $problem->id]);
+
+    Http::fake([
+        '*/evaluate' => Http::response([
+            'compiled' => true,
+            'compile_output' => null,
+            'results' => [
+                ['verdict' => 'accepted', 'time_ms' => 11, 'memory_kb' => 2400],
+            ],
+        ], 200),
+    ]);
+
+    (new JudgeSubmissionJob($submission))->handle(new McpcboxClient('http://mcpcbox:2359'));
+
+    $submission->refresh();
+    expect($submission->verdict)->toBe(Verdict::Accepted)
+        ->and($submission->score)->toBe(100)
+        ->and($submission->max_time_ms)->toBe(11)
+        ->and($submission->max_memory_kb)->toBe(2400);
+
+    Event::assertDispatched(SubmissionJudged::class);
 });

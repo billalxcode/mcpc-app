@@ -1,0 +1,15 @@
+[package]
+name = "mcpcbox"
+version = "0.1.0"
+edition = "2021"
+description = "Lightweight C++ sandbox and grader worker for MCPC"
+
+[dependencies]
+axum = "0.8"
+libc = "0.2"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tempfile = "3.14"
+tokio = { version = "1.42", features = ["full"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
