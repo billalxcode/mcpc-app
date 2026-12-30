@@ -2,9 +2,12 @@ import type { ScoringType } from './problem';
 
 export interface SubmissionSummary {
     id: number;
+    language_code?: string;
     verdict: string;
     verdict_label: string;
     score: number;
+    max_time_ms?: number | null;
+    max_memory_kb?: number | null;
     created_at: string | null;
 }
 
