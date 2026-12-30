@@ -10,6 +10,8 @@ interface TestCaseResult {
     verdict: string;
     verdict_label: string;
     time_ms: number | null;
+    cpu_time_ms: number | null;
+    wall_time_ms: number | null;
     memory_kb: number | null;
 }
 
@@ -27,12 +29,19 @@ interface SubmissionDetail {
     score: number;
     max_time_ms: number | null;
     max_memory_kb: number | null;
+    compile_time_ms: number | null;
+    total_eval_time_ms: number | null;
+    queue_wait_ms: number | null;
     compile_output: string | null;
     source_code: string | null;
     can_view_source: boolean;
     judged_at: string | null;
     created_at: string | null;
     results: TestCaseResult[];
+}
+
+function formatMs(value: number | null): string {
+    return value !== null ? `${value} ms` : '-';
 }
 
 export default function Show({ submission }: { submission: SubmissionDetail }) {
@@ -61,55 +70,71 @@ export default function Show({ submission }: { submission: SubmissionDetail }) {
             <Head title={`Submission #${submission.id}`} />
 
             <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-6">
-                    <div>
-                        <div className="flex items-center gap-3">
-                            <h1 className="font-mono text-xl font-bold text-slate-900">
-                                Submission #{submission.id}
-                            </h1>
-                            <VerdictBadge
-                                verdict={submission.verdict}
-                                label={submission.verdict_label}
-                            />
-                        </div>
-                        <p className="mt-1 text-sm text-slate-600">
-                            Soal:{' '}
-                            <Link
-                                href={`/problems/${submission.problem_slug}`}
-                                className="font-semibold text-blue-600 hover:underline"
-                            >
-                                {submission.problem_title}
-                            </Link>{' '}
-                            &bull; Oleh <strong>{submission.username}</strong>{' '}
-                            &bull; Bahasa{' '}
-                            <span className="font-mono">
-                                {submission.language_code}
-                            </span>
-                        </p>
-                    </div>
-
-                    <div className="flex gap-6 text-right font-mono text-sm">
+                <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
                         <div>
+                            <div className="flex items-center gap-3">
+                                <h1 className="font-mono text-xl font-bold text-slate-900">
+                                    Submission #{submission.id}
+                                </h1>
+                                <VerdictBadge
+                                    verdict={submission.verdict}
+                                    label={submission.verdict_label}
+                                />
+                            </div>
+                            <p className="mt-1 text-sm text-slate-600">
+                                Soal:{' '}
+                                <Link
+                                    href={`/problems/${submission.problem_slug}`}
+                                    className="font-semibold text-blue-600 hover:underline"
+                                >
+                                    {submission.problem_title}
+                                </Link>{' '}
+                                &bull; Oleh{' '}
+                                <strong>{submission.username}</strong> &bull;
+                                Bahasa{' '}
+                                <span className="font-mono">
+                                    {submission.language_code}
+                                </span>
+                            </p>
+                        </div>
+
+                        <div className="text-right font-mono">
                             <div className="text-xs text-slate-400">Skor</div>
-                            <div className="text-lg font-bold text-slate-900">
+                            <div className="text-2xl font-bold text-slate-900">
                                 {submission.score}
                             </div>
                         </div>
-                        <div>
-                            <div className="text-xs text-slate-400">
-                                Max Time
-                            </div>
-                            <div className="font-semibold text-slate-800">
-                                {submission.max_time_ms !== null
-                                    ? `${submission.max_time_ms} ms`
-                                    : '-'}
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3 border-t border-slate-100 pt-4 font-mono text-xs sm:grid-cols-5">
+                        <div className="rounded-lg bg-slate-50 px-3 py-2">
+                            <div className="text-slate-400">Queue Wait</div>
+                            <div className="mt-0.5 font-semibold text-slate-800">
+                                {formatMs(submission.queue_wait_ms)}
                             </div>
                         </div>
-                        <div>
-                            <div className="text-xs text-slate-400">
-                                Max Memory
+                        <div className="rounded-lg bg-slate-50 px-3 py-2">
+                            <div className="text-slate-400">Compile Time</div>
+                            <div className="mt-0.5 font-semibold text-slate-800">
+                                {formatMs(submission.compile_time_ms)}
                             </div>
-                            <div className="font-semibold text-slate-800">
+                        </div>
+                        <div className="rounded-lg bg-slate-50 px-3 py-2">
+                            <div className="text-slate-400">Max Exec Time</div>
+                            <div className="mt-0.5 font-semibold text-slate-800">
+                                {formatMs(submission.max_time_ms)}
+                            </div>
+                        </div>
+                        <div className="rounded-lg bg-slate-50 px-3 py-2">
+                            <div className="text-slate-400">Total Grader</div>
+                            <div className="mt-0.5 font-semibold text-slate-800">
+                                {formatMs(submission.total_eval_time_ms)}
+                            </div>
+                        </div>
+                        <div className="rounded-lg bg-slate-50 px-3 py-2">
+                            <div className="text-slate-400">Max Memory</div>
+                            <div className="mt-0.5 font-semibold text-slate-800">
                                 {submission.max_memory_kb !== null
                                     ? `${submission.max_memory_kb} KB`
                                     : '-'}
@@ -139,7 +164,8 @@ export default function Show({ submission }: { submission: SubmissionDetail }) {
                                         <th className="px-4 py-3">Subtask</th>
                                     )}
                                     <th className="px-4 py-3">Verdict</th>
-                                    <th className="px-4 py-3">Waktu</th>
+                                    <th className="px-4 py-3">CPU Time</th>
+                                    <th className="px-4 py-3">Wall Time</th>
                                     <th className="px-4 py-3">Memori</th>
                                 </tr>
                             </thead>
@@ -161,9 +187,10 @@ export default function Show({ submission }: { submission: SubmissionDetail }) {
                                             />
                                         </td>
                                         <td className="px-4 py-2.5 font-mono text-xs text-slate-600">
-                                            {res.time_ms !== null
-                                                ? `${res.time_ms} ms`
-                                                : '-'}
+                                            {formatMs(res.cpu_time_ms)}
+                                        </td>
+                                        <td className="px-4 py-2.5 font-mono text-xs text-slate-600">
+                                            {formatMs(res.wall_time_ms)}
                                         </td>
                                         <td className="px-4 py-2.5 font-mono text-xs text-slate-600">
                                             {res.memory_kb !== null

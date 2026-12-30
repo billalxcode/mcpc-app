@@ -29,6 +29,8 @@ class McpcboxClient implements GraderClientInterface
             return [
                 'compiled' => true,
                 'compile_output' => null,
+                'compile_time_ms' => 0,
+                'total_time_ms' => 0,
                 'results' => [],
             ];
         }
@@ -55,10 +57,15 @@ class McpcboxClient implements GraderClientInterface
             throw new RuntimeException('Invalid JSON response from mcpcbox.');
         }
 
+        $compileTimeMs = isset($data['compile_time_ms']) ? (int) $data['compile_time_ms'] : null;
+        $totalTimeMs = isset($data['total_time_ms']) ? (int) $data['total_time_ms'] : null;
+
         if (! (bool) ($data['compiled'] ?? false)) {
             return [
                 'compiled' => false,
                 'compile_output' => isset($data['compile_output']) ? (string) $data['compile_output'] : null,
+                'compile_time_ms' => $compileTimeMs,
+                'total_time_ms' => $totalTimeMs,
                 'results' => [],
             ];
         }
@@ -68,12 +75,14 @@ class McpcboxClient implements GraderClientInterface
         return [
             'compiled' => true,
             'compile_output' => null,
+            'compile_time_ms' => $compileTimeMs,
+            'total_time_ms' => $totalTimeMs,
             'results' => $results,
         ];
     }
 
     /**
-     * @return array{verdict: Verdict, time_ms: int|null, memory_kb: int|null}
+     * @return array{verdict: Verdict, time_ms: int|null, cpu_time_ms: int|null, wall_time_ms: int|null, memory_kb: int|null}
      */
     protected function mapResult(mixed $row): array
     {
@@ -81,6 +90,8 @@ class McpcboxClient implements GraderClientInterface
             return [
                 'verdict' => Verdict::SystemError,
                 'time_ms' => null,
+                'cpu_time_ms' => null,
+                'wall_time_ms' => null,
                 'memory_kb' => null,
             ];
         }
@@ -88,6 +99,8 @@ class McpcboxClient implements GraderClientInterface
         return [
             'verdict' => Verdict::tryFrom((string) ($row['verdict'] ?? '')) ?? Verdict::SystemError,
             'time_ms' => isset($row['time_ms']) ? (int) $row['time_ms'] : null,
+            'cpu_time_ms' => isset($row['cpu_time_ms']) ? (int) $row['cpu_time_ms'] : null,
+            'wall_time_ms' => isset($row['wall_time_ms']) ? (int) $row['wall_time_ms'] : null,
             'memory_kb' => isset($row['memory_kb']) ? (int) $row['memory_kb'] : null,
         ];
     }

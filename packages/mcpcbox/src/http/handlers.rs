@@ -88,16 +88,17 @@ fn evaluate_blocking(
     driver: &dyn LanguageDriver,
     payload: EvaluateRequest,
 ) -> Result<EvaluateResponse, String> {
+    let started = std::time::Instant::now();
     let work_dir = create_isolated_dir()?;
     let compile = prepare_and_compile(work_dir.path(), driver, &payload.source_code)?;
     if !compile.success {
-        return Ok(EvaluateResponse { request_id, compiled: false, compile_output: compile.message, results: vec![] });
+        return Ok(EvaluateResponse { request_id, compiled: false, compile_output: compile.message, compile_time_ms: compile.compile_time_ms, total_time_ms: started.elapsed().as_millis() as u64, results: vec![] });
     }
     let run_spec = driver.run_spec(work_dir.path());
     let results = payload.test_cases.iter()
         .map(|tc| execute_test_case(&run_spec, &tc.stdin, &tc.expected_output, payload.time_limit_ms, payload.memory_limit_kb))
         .collect();
-    Ok(EvaluateResponse { request_id, compiled: true, compile_output: None, results })
+    Ok(EvaluateResponse { request_id, compiled: true, compile_output: None, compile_time_ms: compile.compile_time_ms, total_time_ms: started.elapsed().as_millis() as u64, results })
 }
 
 fn create_isolated_dir() -> Result<TempDir, String> {

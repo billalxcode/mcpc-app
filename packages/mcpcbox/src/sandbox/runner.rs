@@ -98,7 +98,7 @@ fn await_and_classify(
     let cpu_ms = extract_cpu_ms(&rusage);
     let memory_kb = extract_memory_kb(&rusage);
     let time_ms = cpu_ms.max(wall_ms.min(time_limit_ms + 1));
-    classify_outcome(status, timed_out, cpu_ms, time_ms, memory_kb, time_limit_ms, memory_limit_kb, rx, expected_output)
+    classify_outcome(status, timed_out, cpu_ms, wall_ms, time_ms, memory_kb, time_limit_ms, memory_limit_kb, rx, expected_output)
 }
 
 fn wait_with_watchdog(
@@ -132,6 +132,7 @@ fn classify_outcome(
     status: libc::c_int,
     timed_out: bool,
     cpu_ms: u64,
+    wall_ms: u64,
     time_ms: u64,
     memory_kb: u64,
     time_limit_ms: u64,
@@ -141,17 +142,27 @@ fn classify_outcome(
 ) -> TestCaseResult {
     let exit_status = std::process::ExitStatus::from_raw(status);
     if timed_out || cpu_ms > time_limit_ms || exit_status.signal() == Some(libc::SIGXCPU) {
-        return TestCaseResult { verdict: Verdict::TimeLimitExceeded, time_ms: Some(time_limit_ms), memory_kb: Some(memory_kb) };
+        return make_result(Verdict::TimeLimitExceeded, time_limit_ms, cpu_ms, wall_ms, memory_kb);
     }
     if memory_kb > memory_limit_kb {
-        return TestCaseResult { verdict: Verdict::MemoryLimitExceeded, time_ms: Some(time_ms), memory_kb: Some(memory_kb) };
+        return make_result(Verdict::MemoryLimitExceeded, time_ms, cpu_ms, wall_ms, memory_kb);
     }
     if !exit_status.success() {
-        return TestCaseResult { verdict: Verdict::RuntimeError, time_ms: Some(time_ms), memory_kb: Some(memory_kb) };
+        return make_result(Verdict::RuntimeError, time_ms, cpu_ms, wall_ms, memory_kb);
     }
     let bytes = rx.recv_timeout(Duration::from_millis(200)).unwrap_or_default();
     let verdict = if compare_outputs(&String::from_utf8_lossy(&bytes), expected) { Verdict::Accepted } else { Verdict::WrongAnswer };
-    TestCaseResult { verdict, time_ms: Some(time_ms), memory_kb: Some(memory_kb) }
+    make_result(verdict, time_ms, cpu_ms, wall_ms, memory_kb)
+}
+
+fn make_result(verdict: Verdict, time_ms: u64, cpu_ms: u64, wall_ms: u64, memory_kb: u64) -> TestCaseResult {
+    TestCaseResult {
+        verdict,
+        time_ms: Some(time_ms),
+        cpu_time_ms: Some(cpu_ms),
+        wall_time_ms: Some(wall_ms),
+        memory_kb: Some(memory_kb),
+    }
 }
 
 fn extract_cpu_ms(rusage: &libc::rusage) -> u64 {
@@ -174,6 +185,8 @@ fn system_error() -> TestCaseResult {
     TestCaseResult {
         verdict: Verdict::SystemError,
         time_ms: None,
+        cpu_time_ms: None,
+        wall_time_ms: None,
         memory_kb: None,
     }
 }

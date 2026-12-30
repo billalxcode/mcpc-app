@@ -48,6 +48,9 @@ class SubmissionJudged implements ShouldBroadcastNow
             'score' => $this->submission->score,
             'max_time_ms' => $this->submission->max_time_ms,
             'max_memory_kb' => $this->submission->max_memory_kb,
+            'compile_time_ms' => $this->submission->compile_time_ms,
+            'total_eval_time_ms' => $this->submission->total_eval_time_ms,
+            'queue_wait_ms' => $this->submission->queue_wait_ms,
             'judged_at' => $this->submission->judged_at?->toIso8601String(),
         ];
     }

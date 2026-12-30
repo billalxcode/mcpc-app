@@ -39,9 +39,11 @@ test('icpc submission is judged as accepted when all test cases pass', function 
             'request_id' => 'req-1',
             'compiled' => true,
             'compile_output' => null,
+            'compile_time_ms' => 145,
+            'total_time_ms' => 185,
             'results' => [
-                ['verdict' => 'accepted', 'time_ms' => 15, 'memory_kb' => 2048],
-                ['verdict' => 'accepted', 'time_ms' => 25, 'memory_kb' => 3072],
+                ['verdict' => 'accepted', 'time_ms' => 15, 'cpu_time_ms' => 12, 'wall_time_ms' => 15, 'memory_kb' => 2048],
+                ['verdict' => 'accepted', 'time_ms' => 25, 'cpu_time_ms' => 20, 'wall_time_ms' => 25, 'memory_kb' => 3072],
             ],
         ], 200),
     ]);
@@ -53,7 +55,12 @@ test('icpc submission is judged as accepted when all test cases pass', function 
         ->and($submission->score)->toBe(100)
         ->and($submission->max_time_ms)->toBe(25)
         ->and($submission->max_memory_kb)->toBe(3072)
-        ->and($submission->results)->toHaveCount(2);
+        ->and($submission->compile_time_ms)->toBe(145)
+        ->and($submission->total_eval_time_ms)->toBe(185)
+        ->and($submission->queue_wait_ms)->not->toBeNull()
+        ->and($submission->results)->toHaveCount(2)
+        ->and($submission->results[0]->cpu_time_ms)->toBe(12)
+        ->and($submission->results[0]->wall_time_ms)->toBe(15);
 
     Http::assertSent(fn ($request): bool => $request->hasHeader('X-Mcpcbox-Timestamp')
         && $request->hasHeader('X-Mcpcbox-Signature')

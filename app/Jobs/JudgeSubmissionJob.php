@@ -31,6 +31,11 @@ class JudgeSubmissionJob implements ShouldQueue
             return;
         }
 
+        $startedAt = now();
+        $queueWaitMs = $submission->created_at
+            ? (int) max(0, $submission->created_at->diffInMilliseconds($startedAt))
+            : null;
+
         $problem = $submission->problem;
         $testCases = $problem->testCases;
 
@@ -38,6 +43,7 @@ class JudgeSubmissionJob implements ShouldQueue
             $submission->update([
                 'verdict' => Verdict::SystemError,
                 'score' => 0,
+                'queue_wait_ms' => $queueWaitMs,
                 'judged_at' => now(),
             ]);
             $this->broadcastSafely($submission);
@@ -68,6 +74,9 @@ class JudgeSubmissionJob implements ShouldQueue
             $submission->update([
                 'verdict' => Verdict::CompilationError,
                 'score' => 0,
+                'compile_time_ms' => $evaluation['compile_time_ms'],
+                'total_eval_time_ms' => $evaluation['total_time_ms'],
+                'queue_wait_ms' => $queueWaitMs,
                 'compile_output' => $evaluation['compile_output'],
                 'judged_at' => now(),
             ]);
@@ -86,12 +95,16 @@ class JudgeSubmissionJob implements ShouldQueue
             $result = $results[$index] ?? [
                 'verdict' => Verdict::SystemError,
                 'time_ms' => null,
+                'cpu_time_ms' => null,
+                'wall_time_ms' => null,
                 'memory_kb' => null,
             ];
 
             /** @var Verdict $verdict */
             $verdict = $result['verdict'];
             $timeMs = $result['time_ms'];
+            $cpuTimeMs = $result['cpu_time_ms'] ?? $timeMs;
+            $wallTimeMs = $result['wall_time_ms'] ?? $timeMs;
             $memoryKb = $result['memory_kb'];
 
             if ($memoryKb !== null && $memoryKb > $problem->memory_limit_kb && $verdict === Verdict::Accepted) {
@@ -116,6 +129,8 @@ class JudgeSubmissionJob implements ShouldQueue
                 'test_case_id' => $testCase->id,
                 'verdict' => $verdict,
                 'time_ms' => $timeMs,
+                'cpu_time_ms' => $cpuTimeMs,
+                'wall_time_ms' => $wallTimeMs,
                 'memory_kb' => $memoryKb,
             ]);
         }
@@ -133,6 +148,9 @@ class JudgeSubmissionJob implements ShouldQueue
             'score' => $score,
             'max_time_ms' => $maxTimeMs,
             'max_memory_kb' => $maxMemoryKb,
+            'compile_time_ms' => $evaluation['compile_time_ms'],
+            'total_eval_time_ms' => $evaluation['total_time_ms'],
+            'queue_wait_ms' => $queueWaitMs,
             'compile_output' => null,
             'judged_at' => now(),
         ]);

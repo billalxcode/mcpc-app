@@ -20,6 +20,8 @@ pub struct EvaluateResponse {
     pub request_id: String,
     pub compiled: bool,
     pub compile_output: Option<String>,
+    pub compile_time_ms: Option<u64>,
+    pub total_time_ms: u64,
     pub results: Vec<TestCaseResult>,
 }
 
@@ -40,5 +42,7 @@ pub enum Verdict {
 pub struct TestCaseResult {
     pub verdict: Verdict,
     pub time_ms: Option<u64>,
+    pub cpu_time_ms: Option<u64>,
+    pub wall_time_ms: Option<u64>,
     pub memory_kb: Option<u64>,
 }

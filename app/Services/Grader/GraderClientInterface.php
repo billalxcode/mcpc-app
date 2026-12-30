@@ -13,9 +13,13 @@ interface GraderClientInterface
      * @return array{
      *     compiled: bool,
      *     compile_output: string|null,
+     *     compile_time_ms: int|null,
+     *     total_time_ms: int|null,
      *     results: array<int, array{
      *         verdict: Verdict,
      *         time_ms: int|null,
+     *         cpu_time_ms: int|null,
+     *         wall_time_ms: int|null,
      *         memory_kb: int|null,
      *     }>
      * }

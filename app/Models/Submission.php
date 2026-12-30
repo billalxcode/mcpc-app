@@ -20,6 +20,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'score',
     'max_time_ms',
     'max_memory_kb',
+    'compile_time_ms',
+    'total_eval_time_ms',
+    'queue_wait_ms',
     'compile_output',
     'judged_at',
 ])]
@@ -35,6 +38,9 @@ class Submission extends Model
             'score' => 'integer',
             'max_time_ms' => 'integer',
             'max_memory_kb' => 'integer',
+            'compile_time_ms' => 'integer',
+            'total_eval_time_ms' => 'integer',
+            'queue_wait_ms' => 'integer',
             'judged_at' => 'datetime',
         ];
     }
