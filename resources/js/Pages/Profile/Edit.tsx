@@ -1,6 +1,10 @@
 import { Head, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
-import FormField from '@/Components/ui/FormField';
+import Button from '@/Components/atoms/Button';
+import { FormInput } from '@/Components/atoms/FormControls';
+import Pill from '@/Components/atoms/Pill';
+import SurfaceCard from '@/Components/atoms/SurfaceCard';
+import FormField from '@/Components/molecules/FormField';
 import MajalengkaBadge from '@/Components/ui/MajalengkaBadge';
 import AppLayout from '@/Layouts/AppLayout';
 
@@ -13,8 +17,6 @@ interface ProfileData {
     is_majalengka_verified: boolean;
     majalengka_verified_at: string | null;
 }
-
-const INPUT_CLS = 'block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none';
 
 export default function Edit({ profile }: { profile: ProfileData }) {
     const { data, setData, patch, processing, errors } = useForm({
@@ -32,25 +34,28 @@ export default function Edit({ profile }: { profile: ProfileData }) {
         <AppLayout>
             <Head title="Profil Peserta" />
             <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
-                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
-                    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-5">
+                <SurfaceCard className="sm:p-8">
+                    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#EAECEF] pb-5">
                         <div>
-                            <h1 className="text-xl font-bold text-slate-900">Profil Peserta</h1>
-                            <p className="mt-1 font-mono text-sm text-slate-500">@{profile.username} &bull; {profile.email}</p>
+                            <h1 className="text-2xl font-medium tracking-[-0.02em] text-[#141416]">Profil Peserta</h1>
+                            <div className="mt-1.5 flex flex-wrap items-center gap-2 font-mono text-xs text-[#767A82]">
+                                <span>@{profile.username}</span>
+                                <span className="font-sans">({profile.email})</span>
+                            </div>
                         </div>
-                        {profile.is_majalengka_verified ? <MajalengkaBadge verified /> : <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">Kategori Umum</span>}
+                        {profile.is_majalengka_verified ? <MajalengkaBadge verified /> : <Pill tone="neutral">Kategori Umum</Pill>}
                     </div>
                     <form onSubmit={submit} className="mt-6 space-y-4">
-                        <FormField label="Nama Lengkap" htmlFor="name" error={errors.name}><input id="name" type="text" value={data.name} onChange={(e) => setData('name', e.target.value)} required className={INPUT_CLS} /></FormField>
+                        <FormField label="Nama Lengkap" htmlFor="name" error={errors.name}><FormInput id="name" type="text" value={data.name} onChange={(e) => setData('name', e.target.value)} required /></FormField>
                         <div className="grid gap-4 sm:grid-cols-2">
-                            <FormField label="Sekolah / Kampus / Komunitas" htmlFor="institution" error={errors.institution}><input id="institution" type="text" value={data.institution} onChange={(e) => setData('institution', e.target.value)} className={INPUT_CLS} /></FormField>
-                            <FormField label="Kota / Kabupaten" htmlFor="city" error={errors.city}><input id="city" type="text" value={data.city} onChange={(e) => setData('city', e.target.value)} className={INPUT_CLS} /></FormField>
+                            <FormField label="Sekolah, Kampus, atau Komunitas" htmlFor="institution" error={errors.institution}><FormInput id="institution" type="text" value={data.institution} onChange={(e) => setData('institution', e.target.value)} /></FormField>
+                            <FormField label="Kota atau Kabupaten" htmlFor="city" error={errors.city}><FormInput id="city" type="text" value={data.city} onChange={(e) => setData('city', e.target.value)} /></FormField>
                         </div>
                         <div className="pt-2">
-                            <button type="submit" disabled={processing} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60">{processing ? 'Menyimpan...' : 'Simpan Profil'}</button>
+                            <Button type="submit" variant="obsidian" disabled={processing}>{processing ? 'Menyimpan...' : 'Simpan Profil'}</Button>
                         </div>
                     </form>
-                </div>
+                </SurfaceCard>
             </div>
         </AppLayout>
     );

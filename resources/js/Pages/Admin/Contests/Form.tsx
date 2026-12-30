@@ -1,11 +1,11 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
-import ContestProblemsCard, {
-    type AttachedProblem,
-    type AvailableProblem,
-} from '@/Components/admin/contests/ContestProblemsCard';
-import FormField from '@/Components/ui/FormField';
-import PageHeader from '@/Components/ui/PageHeader';
+import ContestProblemsCard, { type AttachedProblem, type AvailableProblem } from '@/Components/admin/contests/ContestProblemsCard';
+import Button from '@/Components/atoms/Button';
+import { FormCheckbox, FormInput, FormSelect, FormTextarea } from '@/Components/atoms/FormControls';
+import SurfaceCard from '@/Components/atoms/SurfaceCard';
+import FormField from '@/Components/molecules/FormField';
+import PageHeader from '@/Components/molecules/PageHeader';
 import AppLayout from '@/Layouts/AppLayout';
 import type { ScoringType } from '@/types/problem';
 
@@ -46,13 +46,7 @@ function buildInitialValues(contest: ContestAdminDetail | null): ContestFormValu
     };
 }
 
-export default function Form({
-    contest,
-    availableProblems,
-}: {
-    contest: ContestAdminDetail | null;
-    availableProblems: AvailableProblem[];
-}) {
+export default function Form({ contest, availableProblems }: { contest: ContestAdminDetail | null; availableProblems: AvailableProblem[] }) {
     const isEditing = contest !== null;
     const form = useForm<ContestFormValues>(buildInitialValues(contest));
 
@@ -68,129 +62,34 @@ export default function Form({
     return (
         <AppLayout>
             <Head title={isEditing ? `Edit: ${contest.title}` : 'Buat Kontes'} />
-
-            <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 space-y-8">
+            <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-8">
                 <PageHeader
-                    title={
-                        isEditing
-                            ? `Edit Kontes: ${contest.title}`
-                            : 'Buat Kontes Baru'
-                    }
-                    actions={
-                        <Link
-                            href="/admin/contests"
-                            className="text-sm font-medium text-slate-600 hover:text-slate-900"
-                        >
-                            &larr; Kembali
-                        </Link>
-                    }
+                    title={isEditing ? `Edit Kontes: ${contest.title}` : 'Buat Kontes Baru'}
+                    actions={<Link href="/admin/contests" className="text-xs font-medium text-[#767A82] hover:text-[#141416]">Kembali ke Daftar Kontes</Link>}
                 />
-
-                <form
-                    onSubmit={submitContest}
-                    className="rounded-xl border border-slate-200 bg-white p-6 space-y-4"
-                >
-                    <div className="grid gap-4 sm:grid-cols-2">
-                        <FormField label="Judul Kontes" error={form.errors.title}>
-                            <input
-                                type="text"
-                                value={form.data.title}
-                                onChange={(e) => form.setData('title', e.target.value)}
-                                required
-                                className="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                            />
-                        </FormField>
-
-                        <FormField label="Slug" error={form.errors.slug}>
-                            <input
-                                type="text"
-                                value={form.data.slug}
-                                onChange={(e) => form.setData('slug', e.target.value)}
-                                required
-                                className="block w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
-                            />
-                        </FormField>
-                    </div>
-
-                    <div className="grid gap-4 sm:grid-cols-4">
-                        <FormField label="Format">
-                            <select
-                                value={form.data.type}
-                                onChange={(e) =>
-                                    form.setData('type', e.target.value as ScoringType)
-                                }
-                                className="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                            >
-                                <option value="icpc">ICPC</option>
-                                <option value="ioi">IOI</option>
-                            </select>
-                        </FormField>
-
-                        <FormField label="Mulai">
-                            <input
-                                type="datetime-local"
-                                value={form.data.start_at}
-                                onChange={(e) => form.setData('start_at', e.target.value)}
-                                required
-                                className="block w-full rounded-lg border border-slate-300 px-2 py-2 text-xs"
-                            />
-                        </FormField>
-
-                        <FormField label="Selesai">
-                            <input
-                                type="datetime-local"
-                                value={form.data.end_at}
-                                onChange={(e) => form.setData('end_at', e.target.value)}
-                                required
-                                className="block w-full rounded-lg border border-slate-300 px-2 py-2 text-xs"
-                            />
-                        </FormField>
-
-                        <FormField label="Freeze (Opsional)">
-                            <input
-                                type="datetime-local"
-                                value={form.data.freeze_at}
-                                onChange={(e) => form.setData('freeze_at', e.target.value)}
-                                className="block w-full rounded-lg border border-slate-300 px-2 py-2 text-xs"
-                            />
-                        </FormField>
-                    </div>
-
-                    <FormField label="Deskripsi / Peraturan (Markdown)">
-                        <textarea
-                            rows={5}
-                            value={form.data.description_md}
-                            onChange={(e) => form.setData('description_md', e.target.value)}
-                            className="block w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
-                        />
-                    </FormField>
-
-                    <label className="flex items-center gap-2 text-sm text-slate-700">
-                        <input
-                            type="checkbox"
-                            checked={form.data.is_public}
-                            onChange={(e) => form.setData('is_public', e.target.checked)}
-                            className="rounded border-slate-300 text-blue-600"
-                        />
-                        Publikasikan kontes
-                    </label>
-
-                    <button
-                        type="submit"
-                        disabled={form.processing}
-                        className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
-                    >
-                        {isEditing ? 'Simpan Kontes' : 'Buat Kontes'}
-                    </button>
-                </form>
-
-                {isEditing && (
-                    <ContestProblemsCard
-                        contestId={contest.id}
-                        problems={contest.problems}
-                        availableProblems={availableProblems}
-                    />
-                )}
+                <SurfaceCard>
+                    <form onSubmit={submitContest} className="space-y-4">
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <FormField label="Judul Kontes" error={form.errors.title}><FormInput type="text" value={form.data.title} onChange={(e) => form.setData('title', e.target.value)} required /></FormField>
+                            <FormField label="Slug" error={form.errors.slug}><FormInput type="text" value={form.data.slug} onChange={(e) => form.setData('slug', e.target.value)} required className="font-mono" /></FormField>
+                        </div>
+                        <div className="grid gap-4 sm:grid-cols-4">
+                            <FormField label="Format">
+                                <FormSelect value={form.data.type} onChange={(e) => form.setData('type', e.target.value as ScoringType)}>
+                                    <option value="icpc">ICPC</option>
+                                    <option value="ioi">IOI</option>
+                                </FormSelect>
+                            </FormField>
+                            <FormField label="Mulai"><FormInput type="datetime-local" value={form.data.start_at} onChange={(e) => form.setData('start_at', e.target.value)} required className="text-xs" /></FormField>
+                            <FormField label="Selesai"><FormInput type="datetime-local" value={form.data.end_at} onChange={(e) => form.setData('end_at', e.target.value)} required className="text-xs" /></FormField>
+                            <FormField label="Freeze (Opsional)"><FormInput type="datetime-local" value={form.data.freeze_at} onChange={(e) => form.setData('freeze_at', e.target.value)} className="text-xs" /></FormField>
+                        </div>
+                        <FormField label="Deskripsi dan Peraturan (Markdown)"><FormTextarea rows={5} value={form.data.description_md} onChange={(e) => form.setData('description_md', e.target.value)} className="font-mono text-xs" /></FormField>
+                        <FormCheckbox label="Publikasikan kontes" checked={form.data.is_public} onChange={(v) => form.setData('is_public', v)} />
+                        <div className="pt-2"><Button type="submit" variant="obsidian" disabled={form.processing}>{isEditing ? 'Simpan Kontes' : 'Buat Kontes'}</Button></div>
+                    </form>
+                </SurfaceCard>
+                {isEditing && <ContestProblemsCard contestId={contest.id} problems={contest.problems} availableProblems={availableProblems} />}
             </div>
         </AppLayout>
     );

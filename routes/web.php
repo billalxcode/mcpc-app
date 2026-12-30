@@ -9,33 +9,15 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\ContestController;
 use App\Http\Controllers\CourseController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\ProblemController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SubmissionController;
 use App\Http\Controllers\UserProfileController;
-use App\Models\Sponsor;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Storage;
-use Inertia\Inertia;
 
-Route::get('/', function () {
-    $sponsors = Sponsor::query()
-        ->where('is_active', true)
-        ->orderBy('order')
-        ->get()
-        ->map(fn (Sponsor $sponsor): array => [
-            'id' => $sponsor->id,
-            'name' => $sponsor->name,
-            'logo_url' => $sponsor->logo_path ? Storage::disk('public')->url($sponsor->logo_path) : null,
-            'website_url' => $sponsor->website_url,
-            'tier' => $sponsor->tier,
-        ]);
-
-    return Inertia::render('Home', [
-        'sponsors' => $sponsors,
-    ]);
-})->name('home');
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
 Route::get('/courses/{course:slug}', [CourseController::class, 'show'])->name('courses.show');

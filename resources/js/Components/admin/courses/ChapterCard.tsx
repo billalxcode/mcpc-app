@@ -1,5 +1,9 @@
 import { router, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
+import Button from '@/Components/atoms/Button';
+import { FormInput, FormSelect, FormTextarea } from '@/Components/atoms/FormControls';
+import Pill from '@/Components/atoms/Pill';
+import SurfaceCard from '@/Components/atoms/SurfaceCard';
 
 export interface AdminChapterItem {
     id: number;
@@ -37,36 +41,39 @@ export default function ChapterCard({
     };
 
     return (
-        <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-6">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h2 className="font-bold text-slate-900">{chapter.title}</h2>
-                <button type="button" onClick={() => router.delete(`/admin/courses/${courseId}/chapters/${chapter.id}`, { preserveScroll: true })} className="text-xs text-red-600 hover:underline">Hapus Bab</button>
+        <SurfaceCard className="space-y-4">
+            <div className="flex items-center justify-between border-b border-[#EAECEF] pb-3.5">
+                <h2 className="text-[17px] font-medium text-[#141416]">{chapter.title}</h2>
+                <button type="button" onClick={() => router.delete(`/admin/courses/${courseId}/chapters/${chapter.id}`, { preserveScroll: true })} className="text-xs font-medium text-[#C82333] hover:underline">Hapus Bab</button>
             </div>
-            <div className="divide-y divide-slate-100 text-sm">
+            <div className="divide-y divide-[#EAECEF] text-sm">
                 {chapter.items.map((item) => (
-                    <div key={item.id} className="flex items-center justify-between py-2">
-                        <span><span className="mr-2 rounded bg-slate-100 px-2 py-0.5 font-mono text-xs uppercase text-slate-600">{item.type}</span>{item.title}</span>
-                        <button type="button" onClick={() => router.delete(`/admin/courses/${courseId}/chapters/${chapter.id}/items/${item.id}`, { preserveScroll: true })} className="text-xs text-red-600 hover:underline">Hapus</button>
+                    <div key={item.id} className="flex items-center justify-between py-2.5">
+                        <div className="flex items-center gap-2.5">
+                            <Pill tone={item.type === 'lesson' ? 'neutral' : 'cobalt'} className="font-mono uppercase">{item.type}</Pill>
+                            <span className="text-[#141416]">{item.title}</span>
+                        </div>
+                        <button type="button" onClick={() => router.delete(`/admin/courses/${courseId}/chapters/${chapter.id}/items/${item.id}`, { preserveScroll: true })} className="text-xs font-medium text-[#C82333] hover:underline">Hapus</button>
                     </div>
                 ))}
             </div>
-            <form onSubmit={submit} className="space-y-3 border-t border-slate-100 pt-4">
+            <form onSubmit={submit} className="space-y-3 border-t border-[#EAECEF] pt-4">
                 <div className="grid gap-3 sm:grid-cols-3">
-                    <input type="text" placeholder="Judul materi/latihan" value={form.data.title} onChange={(e) => form.setData('title', e.target.value)} required className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm sm:col-span-2" />
-                    <select value={form.data.type} onChange={(e) => form.setData('type', e.target.value as 'lesson' | 'problem')} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+                    <FormInput type="text" placeholder="Judul materi atau latihan" value={form.data.title} onChange={(e) => form.setData('title', e.target.value)} required className="sm:col-span-2" />
+                    <FormSelect value={form.data.type} onChange={(e) => form.setData('type', e.target.value as 'lesson' | 'problem')}>
                         <option value="lesson">Materi (Markdown)</option>
                         <option value="problem">Soal Latihan</option>
-                    </select>
+                    </FormSelect>
                 </div>
                 {form.data.type === 'lesson' ? (
-                    <textarea rows={4} placeholder="Isi materi Markdown + LaTeX..." value={form.data.content_md} onChange={(e) => form.setData('content_md', e.target.value)} className="block w-full rounded-lg border border-slate-300 px-3 py-1.5 font-mono text-xs" />
+                    <FormTextarea rows={4} placeholder="Isi materi Markdown + LaTeX..." value={form.data.content_md} onChange={(e) => form.setData('content_md', e.target.value)} className="font-mono text-xs" />
                 ) : (
-                    <select value={form.data.problem_id} onChange={(e) => form.setData('problem_id', e.target.value)} className="block w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+                    <FormSelect value={form.data.problem_id} onChange={(e) => form.setData('problem_id', e.target.value)}>
                         {problems.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
-                    </select>
+                    </FormSelect>
                 )}
-                <button type="submit" className="rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white">+ Tambah ke Bab</button>
+                <Button type="submit" variant="obsidian" size="sm">+ Tambah ke Bab</Button>
             </form>
-        </div>
+        </SurfaceCard>
     );
 }

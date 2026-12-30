@@ -1,4 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
+import SurfaceCard from '@/Components/atoms/SurfaceCard';
 import ClarificationsSection from '@/Components/contests/ClarificationsSection';
 import ContestHeaderCard from '@/Components/contests/ContestHeaderCard';
 import AppLayout from '@/Layouts/AppLayout';
@@ -21,27 +22,29 @@ export default function Show({
     return (
         <AppLayout>
             <Head title={contest.title} />
-            <div className="mx-auto max-w-6xl space-y-8 px-4 py-10 sm:px-6">
+            <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-8">
                 <ContestHeaderCard contest={contest} isAuthenticated={auth.user !== null} />
                 {contest.can_see_problems ? (
-                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-                        <div className="border-b border-slate-200 bg-slate-50 px-6 py-3">
-                            <h2 className="text-sm font-bold text-slate-900">Daftar Soal Kontes</h2>
+                    <SurfaceCard padding="none" className="overflow-hidden">
+                        <div className="border-b border-[#EAECEF] bg-[#F6F7F9] px-6 py-3.5">
+                            <h2 className="text-sm font-medium text-[#141416]">Daftar Soal Kontes</h2>
                         </div>
-                        <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-                            <tbody className="divide-y divide-slate-100">
+                        <table className="min-w-full divide-y divide-[#EAECEF] text-left text-sm">
+                            <tbody className="divide-y divide-[#EAECEF]">
                                 {problems.map((p) => (
-                                    <tr key={p.id}>
-                                        <td className="w-16 px-6 py-3 font-mono font-bold text-slate-700">{p.label}</td>
-                                        <td className="px-4 py-3"><Link href={`/contests/${contest.slug}/problems/${p.label}`} className="font-semibold text-blue-700 hover:underline">{p.title}</Link></td>
-                                        <td className="px-6 py-3 text-right font-mono text-xs text-slate-500">{p.time_limit_ms} ms / {formatMb(p.memory_limit_kb)}</td>
+                                    <tr key={p.id} className="hover:bg-[#F6F7F9]">
+                                        <td className="w-16 px-6 py-3.5 font-mono font-semibold text-[#141416]">{p.label}</td>
+                                        <td className="px-4 py-3.5"><Link href={`/contests/${contest.slug}/problems/${p.label}`} className="font-medium text-[#141416] hover:text-[#1A76FF]">{p.title}</Link></td>
+                                        <td className="px-6 py-3.5 text-right font-mono text-xs text-[#767A82] tabular-kpi">{p.time_limit_ms} ms, {formatMb(p.memory_limit_kb)}</td>
                                     </tr>
                                 ))}
                             </tbody>
                         </table>
-                    </div>
+                    </SurfaceCard>
                 ) : (
-                    <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">Soal kontes akan terbuka otomatis saat kontes dimulai.</div>
+                    <SurfaceCard className="text-center text-sm text-[#767A82]">
+                        Soal kontes akan terbuka otomatis saat kontes dimulai.
+                    </SurfaceCard>
                 )}
                 <ClarificationsSection contestSlug={contest.slug} problems={problems} clarifications={clarifications} isAuthenticated={auth.user !== null} isStaff={isStaff} />
             </div>

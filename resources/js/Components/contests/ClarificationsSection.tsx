@@ -1,14 +1,12 @@
 import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
+import Button from '@/Components/atoms/Button';
+import { FormCheckbox, FormInput, FormSelect } from '@/Components/atoms/FormControls';
+import Pill from '@/Components/atoms/Pill';
+import SurfaceCard from '@/Components/atoms/SurfaceCard';
 import type { ClarificationRow, ContestProblemRow } from '@/types/contest';
 
-function ClarificationAnswerForm({
-    contestSlug,
-    clarificationId,
-}: {
-    contestSlug: string;
-    clarificationId: number;
-}) {
+function ClarificationAnswerForm({ contestSlug, clarificationId }: { contestSlug: string; clarificationId: number }) {
     const form = useForm({ answer: '', is_public: true });
     const submit = (e: FormEvent) => {
         e.preventDefault();
@@ -16,23 +14,15 @@ function ClarificationAnswerForm({
     };
 
     return (
-        <form onSubmit={submit} className="mt-3 flex flex-wrap gap-2">
-            <input type="text" value={form.data.answer} onChange={(e) => form.setData('answer', e.target.value)} placeholder="Jawaban juri..." required className="flex-1 rounded border border-slate-300 bg-white px-2.5 py-1 text-xs" />
-            <label className="flex items-center gap-1 text-xs text-slate-600">
-                <input type="checkbox" checked={form.data.is_public} onChange={(e) => form.setData('is_public', e.target.checked)} /> Publik
-            </label>
-            <button type="submit" className="rounded bg-blue-600 px-3 py-1 text-xs font-semibold text-white">Jawab</button>
+        <form onSubmit={submit} className="mt-3 flex flex-wrap items-center gap-2.5">
+            <FormInput type="text" value={form.data.answer} onChange={(e) => form.setData('answer', e.target.value)} placeholder="Jawaban juri..." required className="flex-1 !py-1.5 text-xs" />
+            <FormCheckbox label="Publik" checked={form.data.is_public} onChange={(v) => form.setData('is_public', v)} />
+            <Button type="submit" variant="obsidian" size="sm">Jawab</Button>
         </form>
     );
 }
 
-function AskClarificationForm({
-    contestSlug,
-    problems,
-}: {
-    contestSlug: string;
-    problems: ContestProblemRow[];
-}) {
+function AskClarificationForm({ contestSlug, problems }: { contestSlug: string; problems: ContestProblemRow[] }) {
     const form = useForm({ problem_id: '', question: '' });
     const submit = (e: FormEvent) => {
         e.preventDefault();
@@ -40,15 +30,15 @@ function AskClarificationForm({
     };
 
     return (
-        <form onSubmit={submit} className="space-y-3 border-b border-slate-100 pb-4">
+        <form onSubmit={submit} className="space-y-3 border-b border-[#EAECEF] pb-4">
             <div className="grid gap-3 sm:grid-cols-3">
-                <select value={form.data.problem_id} onChange={(e) => form.setData('problem_id', e.target.value)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+                <FormSelect value={form.data.problem_id} onChange={(e) => form.setData('problem_id', e.target.value)}>
                     <option value="">Umum / Teknis</option>
                     {problems.map((p) => <option key={p.id} value={p.id}>{p.label}. {p.title}</option>)}
-                </select>
-                <input type="text" value={form.data.question} onChange={(e) => form.setData('question', e.target.value)} placeholder="Tulis pertanyaan untuk juri..." required className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm sm:col-span-2" />
+                </FormSelect>
+                <FormInput type="text" value={form.data.question} onChange={(e) => form.setData('question', e.target.value)} placeholder="Tulis pertanyaan untuk juri..." required className="sm:col-span-2" />
             </div>
-            <button type="submit" className="rounded-lg bg-slate-900 px-4 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">Kirim Klarifikasi</button>
+            <Button type="submit" variant="obsidian" size="sm">Kirim Klarifikasi</Button>
         </form>
     );
 }
@@ -67,22 +57,25 @@ export default function ClarificationsSection({
     isStaff: boolean;
 }) {
     return (
-        <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-6">
-            <h2 className="text-base font-bold text-slate-900">Klarifikasi ({clarifications.length})</h2>
+        <SurfaceCard className="space-y-4">
+            <h2 className="text-[17px] font-medium text-[#141416]">Klarifikasi ({clarifications.length})</h2>
             {isAuthenticated && <AskClarificationForm contestSlug={contestSlug} problems={problems} />}
             <div className="space-y-3">
                 {clarifications.map((clar) => (
-                    <div key={clar.id} className="rounded-lg border border-slate-100 bg-slate-50 p-4 text-sm">
-                        <div className="flex items-center justify-between text-xs text-slate-500">
-                            <span><strong>{clar.username}</strong> &bull; {clar.problem_title ?? 'Umum'}</span>
-                            {clar.is_public && <span className="rounded bg-blue-100 px-2 py-0.5 text-[10px] font-semibold text-blue-700">Publik</span>}
+                    <div key={clar.id} className="rounded-2xl border border-[#EAECEF] bg-[#F6F7F9] p-4 text-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#767A82]">
+                            <div className="flex items-center gap-2">
+                                <span className="font-semibold text-[#141416]">{clar.username}</span>
+                                <span>topik: {clar.problem_title ?? 'Umum'}</span>
+                            </div>
+                            {clar.is_public && <Pill tone="cobalt">Publik</Pill>}
                         </div>
-                        <p className="mt-1 font-medium text-slate-900">{clar.question}</p>
-                        {clar.answer && <p className="mt-2 border-t border-slate-200 pt-2 text-slate-700"><strong>Juri:</strong> {clar.answer}</p>}
+                        <p className="mt-1.5 font-medium text-[#141416]">{clar.question}</p>
+                        {clar.answer && <p className="mt-2.5 border-t border-[#EAECEF] pt-2.5 text-[#4C4C4C]"><strong>Juri:</strong> {clar.answer}</p>}
                         {isStaff && !clar.answer && <ClarificationAnswerForm contestSlug={contestSlug} clarificationId={clar.id} />}
                     </div>
                 ))}
             </div>
-        </div>
+        </SurfaceCard>
     );
 }

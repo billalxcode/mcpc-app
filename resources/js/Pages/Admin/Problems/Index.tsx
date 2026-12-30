@@ -1,5 +1,10 @@
-import { Head, Link, router } from '@inertiajs/react';
-import PageHeader from '@/Components/ui/PageHeader';
+import { Head, router } from '@inertiajs/react';
+import Button from '@/Components/atoms/Button';
+import Icon from '@/Components/atoms/Icon';
+import Pill from '@/Components/atoms/Pill';
+import SurfaceCard from '@/Components/atoms/SurfaceCard';
+import EmptyStateCard from '@/Components/molecules/EmptyStateCard';
+import PageHeader from '@/Components/molecules/PageHeader';
 import AppLayout from '@/Layouts/AppLayout';
 import type { ScoringType } from '@/types/problem';
 import { formatMb } from '@/utils/format';
@@ -24,61 +29,24 @@ function deleteProblem(id: number, title: string): void {
     router.delete(`/admin/problems/${id}`);
 }
 
-function ProblemStatusBadge({ isPublic }: { isPublic: boolean }) {
-    const style = isPublic
-        ? 'bg-emerald-100 text-emerald-700'
-        : 'bg-amber-100 text-amber-700';
-
-    return (
-        <span
-            className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${style}`}
-        >
-            {isPublic ? 'Publik' : 'Draft'}
-        </span>
-    );
-}
-
 function ProblemRowItem({ problem }: { problem: ProblemRow }) {
     return (
-        <tr>
-            <td className="px-4 py-3">
-                <div className="font-medium text-slate-900">
-                    {problem.title}
-                </div>
-                <div className="font-mono text-xs text-slate-500">
-                    /{problem.slug}
-                </div>
+        <tr className="hover:bg-[#F6F7F9]">
+            <td className="px-5 py-3.5">
+                <div className="font-medium text-[#141416]">{problem.title}</div>
+                <div className="font-mono text-xs text-[#767A82]">/{problem.slug}</div>
             </td>
-            <td className="px-4 py-3 font-mono text-xs uppercase">
-                <span className="rounded bg-slate-100 px-2 py-0.5 text-slate-700">
-                    {problem.scoring_type}
-                </span>
+            <td className="px-5 py-3.5"><Pill tone="chip" className="font-mono uppercase">{problem.scoring_type}</Pill></td>
+            <td className="px-5 py-3.5 font-mono text-xs text-[#4C4C4C] tabular-kpi">{problem.time_limit_ms} ms, {formatMb(problem.memory_limit_kb)}</td>
+            <td className="px-5 py-3.5 text-xs text-[#4C4C4C] tabular-kpi">
+                {problem.test_cases_count} TC{problem.scoring_type === 'ioi' ? ` (${problem.subtasks_count} Subtask)` : ''}
             </td>
-            <td className="px-4 py-3 text-xs text-slate-600">
-                {problem.time_limit_ms} ms / {formatMb(problem.memory_limit_kb)}
+            <td className="px-5 py-3.5">
+                <Pill tone={problem.is_public ? 'emerald' : 'neutral'}>{problem.is_public ? 'Publik' : 'Draft'}</Pill>
             </td>
-            <td className="px-4 py-3 text-slate-600">
-                {problem.test_cases_count} TC
-                {problem.scoring_type === 'ioi' &&
-                    ` (${problem.subtasks_count} Subtask)`}
-            </td>
-            <td className="px-4 py-3">
-                <ProblemStatusBadge isPublic={problem.is_public} />
-            </td>
-            <td className="px-4 py-3 text-right space-x-2">
-                <Link
-                    href={`/admin/problems/${problem.id}/edit`}
-                    className="rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                >
-                    Edit
-                </Link>
-                <button
-                    type="button"
-                    onClick={() => deleteProblem(problem.id, problem.title)}
-                    className="rounded-md px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
-                >
-                    Hapus
-                </button>
+            <td className="px-5 py-3.5 text-right space-x-2">
+                <Button variant="outline" size="sm" href={`/admin/problems/${problem.id}/edit`}>Edit</Button>
+                <Button variant="danger" size="sm" onClick={() => deleteProblem(problem.id, problem.title)}>Hapus</Button>
             </td>
         </tr>
     );
@@ -88,54 +56,38 @@ export default function Index({ problems }: { problems: ProblemRow[] }) {
     return (
         <AppLayout>
             <Head title="Kelola Soal" />
-
-            <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+            <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-8">
                 <PageHeader
                     title="Bank Soal (Problem Setter)"
-                    subtitle="Kelola soal, batasan waktu/memori, subtask IOI, dan test case."
+                    subtitle="Kelola soal, batasan waktu atau memori, subtask IOI, dan test case."
                     actions={
-                        <Link
-                            href="/admin/problems/create"
-                            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
-                        >
-                            + Buat Soal
-                        </Link>
+                        <Button variant="obsidian" href="/admin/problems/create">
+                            <Icon name="plus" className="h-3.5 w-3.5" />
+                            <span>Buat Soal</span>
+                        </Button>
                     }
                 />
-
-                <div className="mt-6 overflow-x-auto rounded-xl border border-slate-200 bg-white">
-                    <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-                        <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                            <tr>
-                                <th className="px-4 py-3">Judul</th>
-                                <th className="px-4 py-3">Mode</th>
-                                <th className="px-4 py-3">Limit</th>
-                                <th className="px-4 py-3">Test Case</th>
-                                <th className="px-4 py-3">Status</th>
-                                <th className="px-4 py-3 text-right">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100">
-                            {problems.map((problem) => (
-                                <ProblemRowItem
-                                    key={problem.id}
-                                    problem={problem}
-                                />
-                            ))}
-                            {problems.length === 0 && (
+                {problems.length === 0 ? (
+                    <EmptyStateCard title="Belum ada soal" reason="Mulai dengan membuat soal pertama di bank soal MCPC." actionLabel="Buat Soal" actionHref="/admin/problems/create" />
+                ) : (
+                    <SurfaceCard padding="none" className="overflow-x-auto">
+                        <table className="min-w-full divide-y divide-[#EAECEF] text-left text-sm">
+                            <thead className="bg-[#F6F7F9] text-xs font-medium uppercase tracking-wide text-[#767A82]">
                                 <tr>
-                                    <td
-                                        colSpan={6}
-                                        className="px-4 py-8 text-center text-slate-500"
-                                    >
-                                        Belum ada soal. Klik &ldquo;Buat
-                                        Soal&rdquo; untuk memulai.
-                                    </td>
+                                    <th className="px-5 py-3.5">Judul</th>
+                                    <th className="px-5 py-3.5">Mode</th>
+                                    <th className="px-5 py-3.5">Limit</th>
+                                    <th className="px-5 py-3.5">Test Case</th>
+                                    <th className="px-5 py-3.5">Status</th>
+                                    <th className="px-5 py-3.5 text-right">Aksi</th>
                                 </tr>
-                            )}
-                        </tbody>
-                    </table>
-                </div>
+                            </thead>
+                            <tbody className="divide-y divide-[#EAECEF]">
+                                {problems.map((problem) => <ProblemRowItem key={problem.id} problem={problem} />)}
+                            </tbody>
+                        </table>
+                    </SurfaceCard>
+                )}
             </div>
         </AppLayout>
     );

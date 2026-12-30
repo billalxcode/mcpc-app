@@ -1,6 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useMemo } from 'react';
 import ScoreboardTable from '@/Components/contests/ScoreboardTable';
+import PageHeader from '@/Components/molecules/PageHeader';
 import RegionToggle from '@/Components/ui/RegionToggle';
 import { useEchoReload } from '@/hooks/useEchoReload';
 import AppLayout from '@/Layouts/AppLayout';
@@ -26,16 +27,17 @@ export default function Scoreboard({
     return (
         <AppLayout>
             <Head title={`Scoreboard - ${contest.title}`} />
-            <div className="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6">
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div>
-                        <Link href={`/contests/${contest.slug}`} className="text-xs font-medium text-blue-600 hover:underline">&larr; Kembali ke Kontes</Link>
-                        <h1 className="mt-1 text-xl font-bold text-slate-900">Scoreboard: {contest.title}</h1>
+            <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-8">
+                <div>
+                    <Link href={`/contests/${contest.slug}`} className="text-xs font-medium text-[#767A82] hover:text-[#141416]">
+                        Kembali ke Kontes
+                    </Link>
+                    <div className="mt-2">
+                        <PageHeader title={`Scoreboard: ${contest.title}`} actions={<RegionToggle region={region} onChange={switchRegion} />} />
                     </div>
-                    <RegionToggle region={region} onChange={switchRegion} />
                 </div>
                 {scoreboard.is_frozen && (
-                    <div className="rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800">
+                    <div className="rounded-2xl border border-[#C7DDFF] bg-[#EAF2FF] px-5 py-3 text-sm text-[#125AD6]">
                         Scoreboard sedang dalam masa <strong>Freeze</strong> menjelang akhir kontes.
                     </div>
                 )}
