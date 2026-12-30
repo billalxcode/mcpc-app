@@ -78,6 +78,7 @@ mod tests {
         let req = EvaluateRequest {
             language: "rust".into(),
             source_code: "fn main(){}".into(),
+            checker_code: None,
             time_limit_ms: 1000,
             memory_limit_kb: 262144,
             test_cases: vec![TestCaseInput { stdin: "".into(), expected_output: "".into() }],
@@ -92,14 +93,28 @@ mod tests {
         let cpp = reg.get("cpp20").unwrap();
         let c_out = prepare_and_compile(cpp_dir.path(), cpp.as_ref(), "#include <iostream>\nint main(){int a,b;std::cin>>a>>b;std::cout<<a+b;}").unwrap();
         assert!(c_out.success);
-        let res = execute_test_case(&cpp.run_spec(cpp_dir.path()), "4 5\n", "9\n", 1000, 262144);
+        let res = execute_test_case(&cpp.run_spec(cpp_dir.path()), None, "4 5\n", "9\n", 1000, 262144);
         assert_eq!(res.verdict, Verdict::Accepted);
 
         let py_dir = TempDir::new().unwrap();
         let py = reg.get("python3").unwrap();
         assert!(prepare_and_compile(py_dir.path(), py.as_ref(), "a,b=map(int,input().split());print(a+b)").unwrap().success);
-        let py_res = execute_test_case(&py.run_spec(py_dir.path()), "4 5\n", "9\n", 1000, 262144);
+        let py_res = execute_test_case(&py.run_spec(py_dir.path()), None, "4 5\n", "9\n", 1000, 262144);
         assert_eq!(py_res.verdict, Verdict::Accepted);
+    }
+
+    #[test]
+    fn evaluates_with_custom_checker() {
+        let reg = LanguageRegistry::default_registry();
+        let cpp = reg.get("cpp20").unwrap();
+        let dir = TempDir::new().unwrap();
+        let checker_code = "#include <fstream>\nint main(int,char** argv){std::ifstream in(argv[1]),act(argv[3]);int s,a,b;in>>s;if(!(act>>a>>b))return 1;return (a+b==s)?0:1;}";
+        let checker_bin = crate::sandbox::checker::compile_checker(dir.path(), checker_code).unwrap();
+        assert!(prepare_and_compile(dir.path(), cpp.as_ref(), "#include <iostream>\nint main(){std::cout<<\"3 7\";}").unwrap().success);
+        let ac = execute_test_case(&cpp.run_spec(dir.path()), Some(&checker_bin), "10\n", "", 1000, 262144);
+        assert_eq!(ac.verdict, Verdict::Accepted);
+        let wa = execute_test_case(&cpp.run_spec(dir.path()), Some(&checker_bin), "99\n", "", 1000, 262144);
+        assert_eq!(wa.verdict, Verdict::WrongAnswer);
     }
 
     #[test]
@@ -111,7 +126,7 @@ mod tests {
 
         let tle_dir = TempDir::new().unwrap();
         assert!(prepare_and_compile(tle_dir.path(), cpp.as_ref(), "int main(){while(true){}}").unwrap().success);
-        let tle = execute_test_case(&cpp.run_spec(tle_dir.path()), "", "", 150, 262144);
+        let tle = execute_test_case(&cpp.run_spec(tle_dir.path()), None, "", "", 150, 262144);
         assert_eq!(tle.verdict, Verdict::TimeLimitExceeded);
     }
 }

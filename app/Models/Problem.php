@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'title',
     'statement_md',
     'editorial_md',
+    'checker_code',
     'time_limit_ms',
     'memory_limit_kb',
     'scoring_type',

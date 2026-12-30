@@ -9,11 +9,13 @@ use tempfile::TempDir;
 
 use crate::domain::models::{TestCaseResult, Verdict};
 use crate::languages::RunCommandSpec;
+use crate::sandbox::checker::run_checker;
 use crate::sandbox::comparator::compare_outputs;
 use crate::security::limits::{apply_process_isolation, SandboxLimits};
 
 pub fn execute_test_case(
     spec: &RunCommandSpec,
+    checker_bin: Option<&Path>,
     stdin_data: &str,
     expected_output: &str,
     time_limit_ms: u64,
@@ -28,7 +30,7 @@ pub fn execute_test_case(
     };
     feed_stdin(&mut child, stdin_data);
     let rx = capture_stdout(&mut child);
-    await_and_classify(child.id() as libc::pid_t, rx, expected_output, time_limit_ms, memory_limit_kb)
+    await_and_classify(child.id() as libc::pid_t, rx, checker_bin, stdin_data, expected_output, time_limit_ms, memory_limit_kb)
 }
 
 fn create_run_dir() -> std::io::Result<TempDir> {
@@ -84,9 +86,12 @@ fn capture_stdout(child: &mut Child) -> Receiver<Vec<u8>> {
     rx
 }
 
+#[allow(clippy::too_many_arguments)]
 fn await_and_classify(
     pid: libc::pid_t,
     rx: Receiver<Vec<u8>>,
+    checker_bin: Option<&Path>,
+    stdin_data: &str,
     expected_output: &str,
     time_limit_ms: u64,
     memory_limit_kb: u64,
@@ -98,7 +103,7 @@ fn await_and_classify(
     let cpu_ms = extract_cpu_ms(&rusage);
     let memory_kb = extract_memory_kb(&rusage);
     let time_ms = cpu_ms.max(wall_ms.min(time_limit_ms + 1));
-    classify_outcome(status, timed_out, cpu_ms, wall_ms, time_ms, memory_kb, time_limit_ms, memory_limit_kb, rx, expected_output)
+    classify_outcome(status, timed_out, cpu_ms, wall_ms, time_ms, memory_kb, time_limit_ms, memory_limit_kb, rx, checker_bin, stdin_data, expected_output)
 }
 
 fn wait_with_watchdog(
@@ -138,6 +143,8 @@ fn classify_outcome(
     time_limit_ms: u64,
     memory_limit_kb: u64,
     rx: Receiver<Vec<u8>>,
+    checker_bin: Option<&Path>,
+    stdin_data: &str,
     expected: &str,
 ) -> TestCaseResult {
     let exit_status = std::process::ExitStatus::from_raw(status);
@@ -151,7 +158,12 @@ fn classify_outcome(
         return make_result(Verdict::RuntimeError, time_ms, cpu_ms, wall_ms, memory_kb);
     }
     let bytes = rx.recv_timeout(Duration::from_millis(200)).unwrap_or_default();
-    let verdict = if compare_outputs(&String::from_utf8_lossy(&bytes), expected) { Verdict::Accepted } else { Verdict::WrongAnswer };
+    let actual = String::from_utf8_lossy(&bytes);
+    let passed = match checker_bin {
+        Some(bin) => run_checker(bin, stdin_data, expected, &actual),
+        None => compare_outputs(&actual, expected),
+    };
+    let verdict = if passed { Verdict::Accepted } else { Verdict::WrongAnswer };
     make_result(verdict, time_ms, cpu_ms, wall_ms, memory_kb)
 }
 

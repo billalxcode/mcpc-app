@@ -13,6 +13,7 @@ use uuid::Uuid;
 use crate::domain::error::ApiError;
 use crate::domain::models::{EvaluateRequest, EvaluateResponse};
 use crate::languages::LanguageDriver;
+use crate::sandbox::checker::compile_checker;
 use crate::sandbox::compiler::prepare_and_compile;
 use crate::sandbox::runner::execute_test_case;
 use crate::security::hmac::verify_request_signature;
@@ -94,9 +95,13 @@ fn evaluate_blocking(
     if !compile.success {
         return Ok(EvaluateResponse { request_id, compiled: false, compile_output: compile.message, compile_time_ms: compile.compile_time_ms, total_time_ms: started.elapsed().as_millis() as u64, results: vec![] });
     }
+    let checker_bin = payload.checker_code.as_deref()
+        .filter(|c| !c.trim().is_empty())
+        .map(|code| compile_checker(work_dir.path(), code))
+        .transpose()?;
     let run_spec = driver.run_spec(work_dir.path());
     let results = payload.test_cases.iter()
-        .map(|tc| execute_test_case(&run_spec, &tc.stdin, &tc.expected_output, payload.time_limit_ms, payload.memory_limit_kb))
+        .map(|tc| execute_test_case(&run_spec, checker_bin.as_deref(), &tc.stdin, &tc.expected_output, payload.time_limit_ms, payload.memory_limit_kb))
         .collect();
     Ok(EvaluateResponse { request_id, compiled: true, compile_output: None, compile_time_ms: compile.compile_time_ms, total_time_ms: started.elapsed().as_millis() as u64, results })
 }

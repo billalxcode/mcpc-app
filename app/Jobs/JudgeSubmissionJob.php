@@ -66,6 +66,7 @@ class JudgeSubmissionJob implements ShouldQueue
             $problem->time_limit_ms,
             $problem->memory_limit_kb,
             $payloadTestCases,
+            $problem->checker_code,
         );
 
         $submission->results()->delete();

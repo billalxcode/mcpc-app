@@ -22,6 +22,7 @@ interface ProblemDetail {
     title: string;
     statement_md: string;
     editorial_md: string;
+    checker_code: string;
     time_limit_ms: number;
     memory_limit_kb: number;
     scoring_type: 'icpc' | 'ioi';
@@ -40,6 +41,7 @@ export default function Form({ problem }: { problem: ProblemDetail | null }) {
         slug: problem?.slug ?? '',
         statement_md: problem?.statement_md ?? '',
         editorial_md: problem?.editorial_md ?? '',
+        checker_code: problem?.checker_code ?? '',
         time_limit_ms: problem?.time_limit_ms ?? 1000,
         memory_limit_kb: problem?.memory_limit_kb ?? 262144,
         scoring_type: problem?.scoring_type ?? 'icpc',
@@ -299,6 +301,21 @@ export default function Form({ problem }: { problem: ProblemDetail | null }) {
                             }
                             placeholder="Pembahasan algoritma & kompleksitas..."
                             className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-slate-700">
+                            Custom Checker C++ (Opsional — argv[1]=in, argv[2]=expected, argv[3]=actual)
+                        </label>
+                        <textarea
+                            rows={5}
+                            value={problemForm.data.checker_code}
+                            onChange={(e) =>
+                                problemForm.setData('checker_code', e.target.value)
+                            }
+                            placeholder="Kosongkan untuk perbandingan teks standar. Exit 0 = AC, non-zero = WA."
+                            className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs"
                         />
                     </div>
 

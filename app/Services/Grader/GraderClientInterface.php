@@ -30,5 +30,6 @@ interface GraderClientInterface
         int $timeLimitMs,
         int $memoryLimitKb,
         array $testCases,
+        ?string $checkerCode = null,
     ): array;
 }

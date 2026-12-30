@@ -24,6 +24,7 @@ class McpcboxClient implements GraderClientInterface
         int $timeLimitMs,
         int $memoryLimitKb,
         array $testCases,
+        ?string $checkerCode = null,
     ): array {
         if ($testCases === []) {
             return [
@@ -38,6 +39,7 @@ class McpcboxClient implements GraderClientInterface
         $body = json_encode([
             'language' => $languageCode,
             'source_code' => $sourceCode,
+            'checker_code' => $checkerCode !== null && trim($checkerCode) !== '' ? $checkerCode : null,
             'time_limit_ms' => $timeLimitMs,
             'memory_limit_kb' => $memoryLimitKb,
             'test_cases' => array_values($testCases),

@@ -4,6 +4,8 @@ use serde::{Deserialize, Serialize};
 pub struct EvaluateRequest {
     pub language: String,
     pub source_code: String,
+    #[serde(default)]
+    pub checker_code: Option<String>,
     pub time_limit_ms: u64,
     pub memory_limit_kb: u64,
     pub test_cases: Vec<TestCaseInput>,
