@@ -24,7 +24,7 @@ impl LanguageDriver for PythonDriver {
                 "-I".into(),
                 work_dir.join("main.py").to_string_lossy().into_owned(),
             ],
-            max_procs: 4,
+            max_procs: 32,
         }
     }
 }

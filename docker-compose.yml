@@ -42,7 +42,7 @@ services:
     mem_limit: 1g
     cpus: 2.0
     tmpfs:
-      - '/var/lib/mcpcbox/runs:rw,nosuid,nodev,size=256m,mode=0700,uid=10001,gid=10001'
+      - '/var/lib/mcpcbox/runs:rw,exec,nosuid,nodev,size=256m,mode=0700,uid=10001,gid=10001'
     environment:
       MCPCBOX_ADDR: '0.0.0.0:2359'
       MCPCBOX_RUN_DIR: '/var/lib/mcpcbox/runs'

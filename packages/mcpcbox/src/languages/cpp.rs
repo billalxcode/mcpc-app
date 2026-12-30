@@ -27,7 +27,7 @@ impl LanguageDriver for CppDriver {
         RunCommandSpec {
             program: work_dir.join("main"),
             args: vec![],
-            max_procs: 1,
+            max_procs: 16,
         }
     }
 }
