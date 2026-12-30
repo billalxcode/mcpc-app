@@ -1,7 +1,15 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 
-export default function Home() {
+interface SponsorItem {
+    id: number;
+    name: string;
+    logo_url: string | null;
+    website_url: string | null;
+    tier: string;
+}
+
+export default function Home({ sponsors = [] }: { sponsors?: SponsorItem[] }) {
     return (
         <AppLayout>
             <Head title="Beranda" />
@@ -22,6 +30,26 @@ export default function Home() {
                             Mendukung format kontes ICPC maupun IOI/OSN
                             berbasis subtask.
                         </p>
+                        <div className="mt-7 flex flex-wrap gap-3">
+                            <Link
+                                href="/courses"
+                                className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+                            >
+                                Mulai Belajar
+                            </Link>
+                            <Link
+                                href="/problems"
+                                className="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                            >
+                                Jelajahi Soal
+                            </Link>
+                            <Link
+                                href="/contests"
+                                className="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                            >
+                                Lihat Kontes
+                            </Link>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -59,6 +87,36 @@ export default function Home() {
                     </div>
                 </div>
             </section>
+
+            {sponsors.length > 0 && (
+                <section className="border-t border-slate-200 bg-white py-10">
+                    <div className="mx-auto max-w-6xl px-4 sm:px-6">
+                        <p className="text-center text-xs font-semibold uppercase tracking-wider text-slate-400">
+                            Didukung Oleh Partner &amp; Sponsor Daerah
+                        </p>
+                        <div className="mt-6 flex flex-wrap items-center justify-center gap-8">
+                            {sponsors.map((sponsor) => (
+                                <a
+                                    key={sponsor.id}
+                                    href={sponsor.website_url ?? '#'}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:border-blue-300"
+                                >
+                                    {sponsor.logo_url && (
+                                        <img
+                                            src={sponsor.logo_url}
+                                            alt={sponsor.name}
+                                            className="h-6 w-auto object-contain"
+                                        />
+                                    )}
+                                    <span>{sponsor.name}</span>
+                                </a>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            )}
         </AppLayout>
     );
 }

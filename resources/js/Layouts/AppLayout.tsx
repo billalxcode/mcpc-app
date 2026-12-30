@@ -25,9 +25,12 @@ export default function AppLayout({ children }: PropsWithChildren) {
                             <span>MCPC</span>
                         </Link>
                         <nav className="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex">
-                            <span className="cursor-not-allowed text-slate-400">
+                            <Link
+                                href="/courses"
+                                className="text-slate-700 hover:text-blue-600"
+                            >
                                 Courses
-                            </span>
+                            </Link>
                             <Link
                                 href="/problems"
                                 className="text-slate-700 hover:text-blue-600"
@@ -50,26 +53,40 @@ export default function AppLayout({ children }: PropsWithChildren) {
                                 user?.role === 'setter') && (
                                 <>
                                     <Link
+                                        href="/admin/courses"
+                                        className="text-slate-700 hover:text-blue-600"
+                                    >
+                                        Kursus
+                                    </Link>
+                                    <Link
                                         href="/admin/problems"
                                         className="text-slate-700 hover:text-blue-600"
                                     >
-                                        Kelola Soal
+                                        Soal
                                     </Link>
                                     <Link
                                         href="/admin/contests"
                                         className="text-slate-700 hover:text-blue-600"
                                     >
-                                        Kelola Kontes
+                                        Kontes
                                     </Link>
                                 </>
                             )}
                             {user?.role === 'admin' && (
-                                <Link
-                                    href="/admin/participants"
-                                    className="text-slate-700 hover:text-blue-600"
-                                >
-                                    Verifikasi Wilayah
-                                </Link>
+                                <>
+                                    <Link
+                                        href="/admin/participants"
+                                        className="text-slate-700 hover:text-blue-600"
+                                    >
+                                        Wilayah
+                                    </Link>
+                                    <Link
+                                        href="/admin/sponsors"
+                                        className="text-slate-700 hover:text-blue-600"
+                                    >
+                                        Sponsor
+                                    </Link>
+                                </>
                             )}
                         </nav>
                     </div>

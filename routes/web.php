@@ -1,20 +1,42 @@
 <?php
 
 use App\Http\Controllers\Admin\ContestController as AdminContestController;
+use App\Http\Controllers\Admin\CourseController as AdminCourseController;
 use App\Http\Controllers\Admin\ParticipantVerificationController;
 use App\Http\Controllers\Admin\ProblemController as AdminProblemController;
+use App\Http\Controllers\Admin\SponsorController as AdminSponsorController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\ContestController;
+use App\Http\Controllers\CourseController;
 use App\Http\Controllers\ProblemController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SubmissionController;
+use App\Models\Sponsor;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 
 Route::get('/', function () {
-    return Inertia::render('Home');
+    $sponsors = Sponsor::query()
+        ->where('is_active', true)
+        ->orderBy('order')
+        ->get()
+        ->map(fn (Sponsor $sponsor): array => [
+            'id' => $sponsor->id,
+            'name' => $sponsor->name,
+            'logo_url' => $sponsor->logo_path ? Storage::disk('public')->url($sponsor->logo_path) : null,
+            'website_url' => $sponsor->website_url,
+            'tier' => $sponsor->tier,
+        ]);
+
+    return Inertia::render('Home', [
+        'sponsors' => $sponsors,
+    ]);
 })->name('home');
+
+Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
+Route::get('/courses/{course:slug}', [CourseController::class, 'show'])->name('courses.show');
 
 Route::get('/problems', [ProblemController::class, 'index'])->name('problems.index');
 Route::get('/problems/{problem:slug}', [ProblemController::class, 'show'])->name('problems.show');
@@ -61,6 +83,12 @@ Route::middleware(['auth', 'role:admin'])
             ->name('participants.index');
         Route::patch('/participants/{user}/verify-majalengka', [ParticipantVerificationController::class, 'toggleMajalengkaVerification'])
             ->name('participants.verify-majalengka');
+
+        Route::get('/sponsors', [AdminSponsorController::class, 'index'])->name('sponsors.index');
+        Route::post('/sponsors', [AdminSponsorController::class, 'store'])->name('sponsors.store');
+        Route::patch('/sponsors/{sponsor}/toggle', [AdminSponsorController::class, 'toggleActive'])
+            ->name('sponsors.toggle');
+        Route::delete('/sponsors/{sponsor}', [AdminSponsorController::class, 'destroy'])->name('sponsors.destroy');
     });
 
 Route::middleware(['auth', 'role:admin,setter'])
@@ -94,4 +122,19 @@ Route::middleware(['auth', 'role:admin,setter'])
             ->name('contests.problems.attach');
         Route::delete('/contests/{contest}/problems/{contestProblem}', [AdminContestController::class, 'detachProblem'])
             ->name('contests.problems.detach');
+
+        Route::get('/courses', [AdminCourseController::class, 'index'])->name('courses.index');
+        Route::get('/courses/create', [AdminCourseController::class, 'create'])->name('courses.create');
+        Route::post('/courses', [AdminCourseController::class, 'store'])->name('courses.store');
+        Route::get('/courses/{course}/edit', [AdminCourseController::class, 'edit'])->name('courses.edit');
+        Route::patch('/courses/{course}', [AdminCourseController::class, 'update'])->name('courses.update');
+        Route::delete('/courses/{course}', [AdminCourseController::class, 'destroy'])->name('courses.destroy');
+        Route::post('/courses/{course}/chapters', [AdminCourseController::class, 'storeChapter'])
+            ->name('courses.chapters.store');
+        Route::delete('/courses/{course}/chapters/{chapter}', [AdminCourseController::class, 'destroyChapter'])
+            ->name('courses.chapters.destroy');
+        Route::post('/courses/{course}/chapters/{chapter}/items', [AdminCourseController::class, 'storeItem'])
+            ->name('courses.chapters.items.store');
+        Route::delete('/courses/{course}/chapters/{chapter}/items/{item}', [AdminCourseController::class, 'destroyItem'])
+            ->name('courses.chapters.items.destroy');
     });
