@@ -79,6 +79,10 @@ class ProblemController extends Controller
     {
         return Problem::query()
             ->where('is_public', true)
+            ->withCount([
+                'submissions as submissions_count',
+                'submissions as accepted_count' => fn ($q) => $q->where('verdict', Verdict::Accepted),
+            ])
             ->when($filters['search'] !== '', fn ($q) => $q->where(fn ($sub) => $sub->where('title', 'like', "%{$filters['search']}%")->orWhere('slug', 'like', "%{$filters['search']}%")))
             ->when(in_array($filters['scoring_type'], ['icpc', 'ioi'], true), fn ($q) => $q->where('scoring_type', $filters['scoring_type']))
             ->when(in_array($filters['difficulty'], ['easy', 'medium', 'hard'], true), fn ($q) => $q->where('difficulty', $filters['difficulty']))
@@ -97,6 +101,8 @@ class ProblemController extends Controller
             'scoring_type' => $problem->scoring_type->value, 'difficulty' => $problem->difficulty,
             'tags' => $problem->tags ?? [], 'time_limit_ms' => $problem->time_limit_ms,
             'memory_limit_kb' => $problem->memory_limit_kb, 'solved' => in_array($problem->id, $solvedIds, true),
+            'submissions_count' => (int) ($problem->submissions_count ?? 0),
+            'accepted_count' => (int) ($problem->accepted_count ?? 0),
         ];
     }
 

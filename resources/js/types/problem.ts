@@ -22,6 +22,8 @@ export interface ProblemSummary {
     time_limit_ms: number;
     memory_limit_kb: number;
     solved: boolean;
+    submissions_count?: number;
+    accepted_count?: number;
 }
 
 export interface ProblemDetail {
