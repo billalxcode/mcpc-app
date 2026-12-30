@@ -157,7 +157,7 @@ export default function AppLayout({ children }: PropsWithChildren) {
                         &mdash; Komunitas Pemrograman Kompetitif Majalengka
                     </p>
                     <p className="font-mono text-slate-400">
-                        Laravel 13 &bull; Inertia React &bull; Judge0
+                        Laravel 13 &bull; Inertia React &bull; mcpcbox
                     </p>
                 </div>
             </footer>

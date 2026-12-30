@@ -101,61 +101,6 @@ services:
       retries: 3
       timeout: 5s
 
-  judge0-server:
-    image: 'judge0/judge0:1.13.1'
-    profiles:
-      - judge0
-    volumes:
-      - './judge0.conf:/judge0.conf:ro'
-    ports:
-      - '${FORWARD_JUDGE0_PORT:-2358}:2358'
-    privileged: true
-    depends_on:
-      - judge0-db
-      - judge0-redis
-    networks:
-      - sail
-    restart: unless-stopped
-
-  judge0-worker:
-    image: 'judge0/judge0:1.13.1'
-    profiles:
-      - judge0
-    command: ['./scripts/workers']
-    volumes:
-      - './judge0.conf:/judge0.conf:ro'
-    privileged: true
-    depends_on:
-      - judge0-db
-      - judge0-redis
-    networks:
-      - sail
-    restart: unless-stopped
-
-  judge0-db:
-    image: 'postgres:16-alpine'
-    profiles:
-      - judge0
-    env_file: judge0.conf
-    volumes:
-      - 'judge0_db_data:/var/lib/postgresql/data'
-    networks:
-      - sail
-    restart: unless-stopped
-
-  judge0-redis:
-    image: 'redis:7-alpine'
-    profiles:
-      - judge0
-    command:
-      - bash
-      - '-c'
-      - 'docker-entrypoint.sh --appendonly no --requirepass "$$REDIS_PASSWORD"'
-    env_file: judge0.conf
-    networks:
-      - sail
-    restart: unless-stopped
-
 networks:
   sail:
     driver: bridge
@@ -167,6 +112,4 @@ volumes:
   sail-pgsql:
     driver: local
   sail-redis:
-    driver: local
-  judge0_db_data:
     driver: local
