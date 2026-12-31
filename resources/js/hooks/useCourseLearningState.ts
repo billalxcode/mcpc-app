@@ -32,6 +32,8 @@ export interface CourseLearningStats {
     lessonsTotal: number;
     problemsDone: number;
     problemsTotal: number;
+    testsDone: number;
+    testsTotal: number;
     averageScore: number;
     percent: number;
 }
@@ -109,8 +111,10 @@ export function isItemDone(item: ChapterItemRow, readLessonSet: ReadonlySet<numb
 function computeStats(steps: CourseStep[], readSet: ReadonlySet<number>, course: CourseDetail): CourseLearningStats {
     const readings = steps.filter((s) => normalizeStepType(s.item) === 'reading');
     const labs = steps.filter((s) => normalizeStepType(s.item) === 'practice_lab');
+    const tests = steps.filter((s) => ['quiz', 'examination'].includes(normalizeStepType(s.item)));
     const lessonsDone = readings.filter((s) => isItemDone(s.item, readSet)).length;
     const problemsDone = labs.filter((s) => s.item.solved).length;
+    const testsDone = tests.filter((s) => isItemDone(s.item, readSet)).length;
     const totalCount = steps.length;
     const completedCount = steps.filter((s) => isItemDone(s.item, readSet)).length;
     const percent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
@@ -122,6 +126,8 @@ function computeStats(steps: CourseStep[], readSet: ReadonlySet<number>, course:
         lessonsTotal: readings.length,
         problemsDone,
         problemsTotal: labs.length,
+        testsDone,
+        testsTotal: tests.length,
         averageScore: course.summary?.average_score ?? 0,
         percent,
     };

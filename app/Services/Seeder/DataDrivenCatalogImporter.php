@@ -148,9 +148,12 @@ class DataDrivenCatalogImporter
             'title' => $data['title'], 'description_md' => $data['description_md'] ?? null,
             'order' => (int) ($data['order'] ?? 0), 'is_published' => (bool) ($data['is_published'] ?? true),
         ]);
+        $importedSlugs = [];
         foreach ($data['chapters'] ?? [] as $idx => $chDef) {
+            $importedSlugs[] = $chDef['slug'];
             $this->importChapter($course, $dir, $chDef, $idx + 1, $problems);
         }
+        $course->chapters()->whereNotIn('slug', $importedSlugs)->delete();
 
         return true;
     }
@@ -165,9 +168,11 @@ class DataDrivenCatalogImporter
             ['course_id' => $course->id, 'slug' => $chDef['slug']],
             ['title' => $chDef['title'], 'order' => $order, 'require_previous_chapter' => (bool) ($chDef['require_previous_chapter'] ?? false)],
         );
-        foreach ($chDef['items'] ?? [] as $idx => $itemDef) {
+        $items = $chDef['items'] ?? [];
+        foreach ($items as $idx => $itemDef) {
             $this->importChapterItem($chapter, $courseDir, $itemDef, $idx + 1, $problems);
         }
+        $chapter->items()->where('order', '>', count($items))->delete();
     }
 
     /**
@@ -188,9 +193,28 @@ class DataDrivenCatalogImporter
             'min_correct' => $itemDef['min_correct'] ?? null, 'allow_retake' => (bool) ($itemDef['allow_retake'] ?? true),
             'max_attempts' => $itemDef['max_attempts'] ?? null, 'time_limit_minutes' => $itemDef['time_limit_minutes'] ?? null,
         ]);
-        if (! empty($itemDef['questions']) && $item->questions()->count() === 0) {
-            $this->importQuestions($item, $itemDef['questions']);
+        if (! $item->isAssessment()) {
+            $item->questions()->delete();
+
+            return;
         }
+        if (! empty($itemDef['questions'])) {
+            $this->syncQuestions($item, $itemDef['questions']);
+        }
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $questions
+     */
+    private function syncQuestions(ChapterItem $item, array $questions): void
+    {
+        $existing = $item->questions()->orderBy('order')->pluck('question_md')->all();
+        $incoming = array_map(fn (array $q): string => (string) $q['question_md'], $questions);
+        if ($existing === $incoming) {
+            return;
+        }
+        $item->questions()->delete();
+        $this->importQuestions($item, $questions);
     }
 
     /**

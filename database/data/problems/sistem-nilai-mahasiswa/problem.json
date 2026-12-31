@@ -1,0 +1,15 @@
+{
+  "slug": "sistem-nilai-mahasiswa",
+  "title": "Proyek Akhir: Student Grade Management System",
+  "difficulty": "medium",
+  "scoring_type": "icpc",
+  "time_limit_ms": 1000,
+  "memory_limit_kb": 262144,
+  "tags": ["capstone", "modular", "vector", "string", "module-12"],
+  "is_public": true,
+  "subtasks": [],
+  "cases": [
+    { "order": 1, "is_sample": true, "subtask": null },
+    { "order": 2, "is_sample": false, "subtask": null }
+  ]
+}

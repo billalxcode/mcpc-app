@@ -5,6 +5,7 @@ import HatchedTrack from '@/Components/atoms/HatchedTrack';
 import Icon from '@/Components/atoms/Icon';
 import Pill from '@/Components/atoms/Pill';
 import SurfaceCard from '@/Components/atoms/SurfaceCard';
+import StatusProgressRow from '@/Components/molecules/StatusProgressRow';
 import MiniRatioDonutCard, { type DonutSliceItem } from '@/Components/organisms/dashboard/MiniRatioDonutCard';
 import type { ChapterProgress, CourseLearningStats } from '@/hooks/useCourseLearningState';
 import type { CourseDetail } from '@/types/course';
@@ -43,6 +44,85 @@ function ChapterNodeButton({
                 <HatchedTrack percent={pct} tone={tone} />
             </div>
         </button>
+    );
+}
+
+function calcPercent(done: number, total: number): number {
+    return total > 0 ? Math.round((done / total) * 100) : 0;
+}
+
+function CourseRightStatsColumn({
+    stats,
+    chapterProgress,
+    donutSlices,
+}: {
+    stats: CourseLearningStats;
+    chapterProgress: ChapterProgress[];
+    donutSlices: readonly DonutSliceItem[];
+}) {
+    const completedChapters = chapterProgress.filter((ch) => ch.totalCount > 0 && ch.completedCount === ch.totalCount).length;
+    const unlockedChapters = chapterProgress.filter((ch) => !ch.locked).length;
+
+    return (
+        <div className="flex min-w-0 flex-col gap-5 lg:col-span-4">
+            <MiniRatioDonutCard
+                title="Progres Belajar"
+                centerValue={`${stats.percent}%`}
+                centerLabel={`${stats.completedCount}/${stats.totalCount} selesai`}
+                slices={donutSlices}
+            />
+
+            <div className="grid grid-cols-2 gap-4">
+                <SurfaceCard className="flex flex-col justify-between gap-3 p-4">
+                    <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-medium text-[#767A82]">Rata-rata Skor</span>
+                        <Icon name="trophy" className="h-4 w-4 text-[#0A7A22]" />
+                    </div>
+                    <div className="text-2xl font-medium tracking-[-0.02em] text-[#141416] tabular-kpi">
+                        {stats.averageScore}%
+                    </div>
+                    <span className="text-[11px] text-[#767A82]">Nilai kuis &amp; ujian</span>
+                </SurfaceCard>
+
+                <SurfaceCard className="flex flex-col justify-between gap-3 p-4">
+                    <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-medium text-[#767A82]">Bab Selesai</span>
+                        <Icon name="layers" className="h-4 w-4 text-[#1A76FF]" />
+                    </div>
+                    <div className="text-2xl font-medium tracking-[-0.02em] text-[#141416] tabular-kpi">
+                        {completedChapters}/{chapterProgress.length}
+                    </div>
+                    <span className="text-[11px] text-[#767A82]">{unlockedChapters} bab terbuka</span>
+                </SurfaceCard>
+            </div>
+
+            <SurfaceCard className="flex flex-col gap-3.5 p-5">
+                <div className="flex items-center justify-between">
+                    <h2 className="text-[15px] font-medium text-[#141416]">Rincian Kategori</h2>
+                    <span className="text-xs font-medium text-[#767A82] tabular-kpi">
+                        {stats.completedCount}/{stats.totalCount} item
+                    </span>
+                </div>
+                <StatusProgressRow
+                    label="Materi"
+                    valueText={`${stats.lessonsDone}/${stats.lessonsTotal}`}
+                    percent={calcPercent(stats.lessonsDone, stats.lessonsTotal)}
+                    tone="cobalt"
+                />
+                <StatusProgressRow
+                    label="Practice Lab"
+                    valueText={`${stats.problemsDone}/${stats.problemsTotal}`}
+                    percent={calcPercent(stats.problemsDone, stats.problemsTotal)}
+                    tone="emerald"
+                />
+                <StatusProgressRow
+                    label="Quiz & Ujian"
+                    valueText={`${stats.testsDone}/${stats.testsTotal}`}
+                    percent={calcPercent(stats.testsDone, stats.testsTotal)}
+                    tone="magenta"
+                />
+            </SurfaceCard>
+        </div>
     );
 }
 
@@ -135,14 +215,11 @@ export default function CourseHeroSection({
                     )}
                 </SurfaceCard>
 
-                <div className="h-full min-w-0 lg:col-span-4">
-                    <MiniRatioDonutCard
-                        title="Progres Belajar"
-                        centerValue={`${stats.percent}%`}
-                        centerLabel={`${stats.completedCount}/${stats.totalCount} selesai`}
-                        slices={donutSlices}
-                    />
-                </div>
+                <CourseRightStatsColumn
+                    stats={stats}
+                    chapterProgress={chapterProgress}
+                    donutSlices={donutSlices}
+                />
             </section>
         </div>
     );
