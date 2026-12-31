@@ -1,7 +1,9 @@
+import { router, usePage } from '@inertiajs/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { ChapterItemRow, ChapterRow, CourseDetail } from '@/types/course';
+import type { SharedPageProps } from '@/types';
+import type { ChapterItemRow, ChapterRow, CourseDetail, NormalizedStepType } from '@/types/course';
 
-export type SyllabusFilter = 'all' | 'lesson' | 'problem';
+export type SyllabusFilter = 'all' | NormalizedStepType;
 
 export interface CourseStep {
     item: ChapterItemRow;
@@ -28,7 +30,18 @@ export interface CourseLearningStats {
     lessonsTotal: number;
     problemsDone: number;
     problemsTotal: number;
+    averageScore: number;
     percent: number;
+}
+
+export function normalizeStepType(item: ChapterItemRow): NormalizedStepType {
+    if (item.normalized_type) {
+        return item.normalized_type;
+    }
+    if (item.type === 'problem') {
+        return 'practice_lab';
+    }
+    return item.type === 'lesson' ? 'reading' : item.type;
 }
 
 function flattenSteps(chapters: ChapterRow[]): CourseStep[] {
@@ -36,13 +49,7 @@ function flattenSteps(chapters: ChapterRow[]): CourseStep[] {
     return chapters.flatMap((chapter, chapterIdx) =>
         chapter.items.map((item) => {
             stepNumber += 1;
-            return {
-                item,
-                chapterId: chapter.id,
-                chapterTitle: chapter.title,
-                chapterNumber: chapterIdx + 1,
-                stepNumber,
-            };
+            return { item, chapterId: chapter.id, chapterTitle: chapter.title, chapterNumber: chapterIdx + 1, stepNumber };
         }),
     );
 }
@@ -91,25 +98,29 @@ function syncItemQuery(itemId: number): void {
 }
 
 export function isItemDone(item: ChapterItemRow, readLessonSet: ReadonlySet<number>): boolean {
-    return item.type === 'problem' ? item.solved : readLessonSet.has(item.id);
+    if (item.solved) {
+        return true;
+    }
+    return normalizeStepType(item) === 'reading' && readLessonSet.has(item.id);
 }
 
-function computeStats(steps: CourseStep[], readSet: ReadonlySet<number>): CourseLearningStats {
-    const lessons = steps.filter((s) => s.item.type === 'lesson');
-    const problems = steps.filter((s) => s.item.type === 'problem');
-    const lessonsDone = lessons.filter((s) => readSet.has(s.item.id)).length;
-    const problemsDone = problems.filter((s) => s.item.solved).length;
+function computeStats(steps: CourseStep[], readSet: ReadonlySet<number>, course: CourseDetail): CourseLearningStats {
+    const readings = steps.filter((s) => normalizeStepType(s.item) === 'reading');
+    const labs = steps.filter((s) => normalizeStepType(s.item) === 'practice_lab');
+    const lessonsDone = readings.filter((s) => isItemDone(s.item, readSet)).length;
+    const problemsDone = labs.filter((s) => s.item.solved).length;
     const totalCount = steps.length;
-    const completedCount = lessonsDone + problemsDone;
+    const completedCount = steps.filter((s) => isItemDone(s.item, readSet)).length;
     const percent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
     return {
         completedCount,
         totalCount,
         lessonsDone,
-        lessonsTotal: lessons.length,
+        lessonsTotal: readings.length,
         problemsDone,
-        problemsTotal: problems.length,
+        problemsTotal: labs.length,
+        averageScore: course.summary?.average_score ?? 0,
         percent,
     };
 }
@@ -124,46 +135,53 @@ function computeChapterProgress(chapters: ChapterRow[], readSet: ReadonlySet<num
             order: idx + 1,
             totalCount: ch.items.length,
             completedCount,
-            firstIncompleteStepId: firstIncomplete?.id ?? ch.items[0]?.id ?? null,
+            firstIncompleteStepId: firstIncomplete?.id ?? null,
             firstStepId: ch.items[0]?.id ?? null,
         };
     });
 }
 
 export function useCourseLearningState(course: CourseDetail) {
-    const storageKey = `mcpc_course_read_${course.slug}`;
+    const { auth } = usePage<SharedPageProps>().props;
+    const storageKey = `mcpc:course:${course.slug}:read-lessons`;
     const steps = useMemo(() => flattenSteps(course.chapters), [course.chapters]);
-    const [activeStepId, setActiveStepId] = useState<number | null>(() => resolveInitialStepId(steps));
+    const [activeId, setActiveId] = useState<number | null>(() => resolveInitialStepId(steps));
     const [readIds, setReadIds] = useState<number[]>(() => readStoredIds(storageKey));
     const [filter, setFilter] = useState<SyllabusFilter>('all');
 
-    const readSet = useMemo(() => new Set(readIds), [readIds]);
-    const activeIndex = steps.findIndex((s) => s.item.id === activeStepId);
-    const activeStep = activeIndex >= 0 ? steps[activeIndex] : (steps[0] ?? null);
-    const prevStep = activeIndex > 0 ? steps[activeIndex - 1] : null;
-    const nextStep = activeIndex >= 0 && activeIndex < steps.length - 1 ? steps[activeIndex + 1] : null;
-
     useEffect(() => {
-        writeStoredIds(storageKey, readIds);
-    }, [storageKey, readIds]);
+        setActiveId((cur) => (cur && steps.some((s) => s.item.id === cur) ? cur : (steps[0]?.item.id ?? null)));
+    }, [steps]);
+
+    const readSet = useMemo(() => new Set(readIds), [readIds]);
+    const stats = useMemo(() => computeStats(steps, readSet, course), [steps, readSet, course]);
+    const chapterProgress = useMemo(() => computeChapterProgress(course.chapters, readSet), [course.chapters, readSet]);
+
+    const activeIndex = steps.findIndex((s) => s.item.id === activeId);
+    const activeStep = (activeIndex >= 0 ? steps[activeIndex] : steps[0]) ?? null;
 
     const selectStep = useCallback((itemId: number) => {
-        setActiveStepId(itemId);
+        setActiveId(itemId);
         syncItemQuery(itemId);
     }, []);
 
     const toggleLessonRead = useCallback((itemId: number) => {
-        setReadIds((prev) => (prev.includes(itemId) ? prev.filter((id) => id !== itemId) : [...prev, itemId]));
-    }, []);
-
-    const stats = useMemo(() => computeStats(steps, readSet), [steps, readSet]);
-    const chapterProgress = useMemo(() => computeChapterProgress(course.chapters, readSet), [course.chapters, readSet]);
+        if (auth.user) {
+            router.post(`/courses/${course.slug}/items/${itemId}/complete`, {}, { preserveScroll: true });
+            return;
+        }
+        setReadIds((prev) => {
+            const next = prev.includes(itemId) ? prev.filter((id) => id !== itemId) : [...prev, itemId];
+            writeStoredIds(storageKey, next);
+            return next;
+        });
+    }, [auth.user, course.slug, storageKey]);
 
     return {
         steps,
         activeStep,
-        prevStep,
-        nextStep,
+        prevStep: activeIndex > 0 ? steps[activeIndex - 1] : null,
+        nextStep: activeIndex >= 0 && activeIndex < steps.length - 1 ? steps[activeIndex + 1] : null,
         readSet,
         filter,
         setFilter,

@@ -59,9 +59,11 @@ export default function Show({ course }: { course: CourseDetail }) {
                         />
                         {activeStep && (
                             <CourseWorkspacePane
+                                courseSlug={course.slug}
                                 step={activeStep}
                                 prevStep={prevStep}
                                 nextStep={nextStep}
+                                firstIncompleteId={firstIncomplete?.item.id ?? null}
                                 isRead={readSet.has(activeStep.item.id)}
                                 onToggleRead={() => toggleLessonRead(activeStep.item.id)}
                                 onSelectStep={selectStep}

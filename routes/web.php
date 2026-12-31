@@ -22,6 +22,8 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
 Route::get('/courses/{course:slug}', [CourseController::class, 'show'])->name('courses.show');
+Route::post('/courses/{course:slug}/items/{item}/complete', [CourseController::class, 'completeReading'])->middleware('auth')->name('courses.items.complete');
+Route::post('/courses/{course:slug}/items/{item}/attempt', [CourseController::class, 'submitAttempt'])->middleware('auth')->name('courses.items.attempt');
 Route::get('/leaderboard', [LeaderboardController::class, 'index'])->name('leaderboard.index');
 Route::get('/users/{user:username}', [UserProfileController::class, 'show'])->name('users.show');
 
@@ -139,4 +141,8 @@ Route::middleware(['auth', 'role:admin,setter'])
             ->name('courses.chapters.items.store');
         Route::delete('/courses/{course}/chapters/{chapter}/items/{item}', [AdminCourseController::class, 'destroyItem'])
             ->name('courses.chapters.items.destroy');
+        Route::post('/courses/{course}/items/{item}/questions', [AdminCourseController::class, 'storeQuestion'])
+            ->name('courses.items.questions.store');
+        Route::delete('/courses/{course}/items/{item}/questions/{question}', [AdminCourseController::class, 'destroyQuestion'])
+            ->name('courses.items.questions.destroy');
     });

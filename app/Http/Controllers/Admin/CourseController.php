@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AssessmentQuestion;
 use App\Models\ChapterItem;
 use App\Models\Course;
 use App\Models\CourseChapter;
@@ -38,7 +39,7 @@ class CourseController extends Controller
 
     public function edit(Course $course): Response
     {
-        $course->load('chapters.items.problem:id,title');
+        $course->load(['chapters.items.problem:id,title', 'chapters.items.questions.options']);
 
         return Inertia::render('Admin/Courses/Form', [
             'course' => $this->mapEditPayload($course),
@@ -65,9 +66,14 @@ class CourseController extends Controller
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:120', 'alpha_dash', Rule::unique('course_chapters', 'slug')->where('course_id', $course->id)],
+            'require_previous_chapter' => ['boolean'],
         ]);
         $nextOrder = ($course->chapters()->max('order') ?? 0) + 1;
-        $course->chapters()->create([...$validated, 'order' => $nextOrder]);
+        $course->chapters()->create([
+            'title' => $validated['title'], 'slug' => $validated['slug'],
+            'require_previous_chapter' => (bool) ($validated['require_previous_chapter'] ?? false),
+            'order' => $nextOrder,
+        ]);
 
         return back()->with('success', 'Bab berhasil ditambahkan.');
     }
@@ -84,13 +90,51 @@ class CourseController extends Controller
 
     public function storeItem(Request $request, Course $course, CourseChapter $chapter): RedirectResponse
     {
-        if ($chapter->course_id !== $course->id) {
-            abort(404);
-        }
-        $validated = $request->validate(['title' => ['required', 'string', 'max:255'], 'type' => ['required', Rule::in(['lesson', 'problem'])], 'content_md' => ['nullable', 'string'], 'problem_id' => ['nullable', 'integer', 'exists:problems,id']]);
+        abort_unless($chapter->course_id === $course->id, 404);
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'type' => ['required', Rule::in(['reading', 'practice_lab', 'quiz', 'examination', 'lesson', 'problem'])],
+            'content_md' => ['nullable', 'string'],
+            'problem_id' => ['nullable', 'integer', 'exists:problems,id'],
+            'passing_score' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'min_correct' => ['nullable', 'integer', 'min:0'],
+            'allow_retake' => ['boolean'],
+            'max_attempts' => ['nullable', 'integer', 'min:1'],
+            'time_limit_minutes' => ['nullable', 'integer', 'min:1'],
+        ]);
         $chapter->items()->create($this->buildItemPayload($chapter, $validated));
 
-        return back()->with('success', 'Materi/latihan berhasil ditambahkan.');
+        return back()->with('success', 'Step pembelajaran berhasil ditambahkan.');
+    }
+
+    public function storeQuestion(Request $request, Course $course, ChapterItem $item): RedirectResponse
+    {
+        abort_unless($item->chapter->course_id === $course->id, 404);
+        $validated = $request->validate([
+            'question_md' => ['required', 'string'],
+            'explanation_md' => ['nullable', 'string'],
+            'points' => ['nullable', 'integer', 'min:1'],
+            'options' => ['required', 'array', 'min:2'],
+            'options.*.label' => ['required', 'string'],
+            'options.*.is_correct' => ['boolean'],
+        ]);
+        $question = $item->questions()->create([
+            'question_md' => $validated['question_md'], 'explanation_md' => $validated['explanation_md'] ?? null,
+            'points' => (int) ($validated['points'] ?? 1), 'order' => ($item->questions()->max('order') ?? 0) + 1,
+        ]);
+        foreach ($validated['options'] as $idx => $opt) {
+            $question->options()->create(['label' => $opt['label'], 'is_correct' => (bool) ($opt['is_correct'] ?? false), 'order' => $idx + 1]);
+        }
+
+        return back()->with('success', 'Pertanyaan berhasil ditambahkan.');
+    }
+
+    public function destroyQuestion(Course $course, ChapterItem $item, AssessmentQuestion $question): RedirectResponse
+    {
+        abort_unless($item->chapter->course_id === $course->id && $question->chapter_item_id === $item->id, 404);
+        $question->delete();
+
+        return back()->with('success', 'Pertanyaan dihapus.');
     }
 
     public function destroyItem(Course $course, CourseChapter $chapter, ChapterItem $item): RedirectResponse
@@ -127,11 +171,20 @@ class CourseController extends Controller
      */
     private function buildItemPayload(CourseChapter $chapter, array $validated): array
     {
+        $type = $validated['type'];
+        $isReading = in_array($type, ['reading', 'lesson'], true);
+        $isLab = in_array($type, ['practice_lab', 'problem'], true);
+
         return [
             'title' => $validated['title'],
-            'type' => $validated['type'],
-            'content_md' => $validated['type'] === 'lesson' ? ($validated['content_md'] ?? '') : null,
-            'problem_id' => $validated['type'] === 'problem' ? ($validated['problem_id'] ?? null) : null,
+            'type' => $type,
+            'content_md' => $isReading || in_array($type, ['quiz', 'examination'], true) ? ($validated['content_md'] ?? '') : null,
+            'problem_id' => $isLab ? ($validated['problem_id'] ?? null) : null,
+            'passing_score' => $validated['passing_score'] ?? null,
+            'min_correct' => $validated['min_correct'] ?? null,
+            'allow_retake' => (bool) ($validated['allow_retake'] ?? true),
+            'max_attempts' => $validated['max_attempts'] ?? null,
+            'time_limit_minutes' => $validated['time_limit_minutes'] ?? null,
             'order' => ($chapter->items()->max('order') ?? 0) + 1,
         ];
     }
@@ -146,7 +199,13 @@ class CourseController extends Controller
             'description_md' => $course->description_md ?? '', 'order' => $course->order, 'is_published' => $course->is_published,
             'chapters' => $course->chapters->map(fn (CourseChapter $ch): array => [
                 'id' => $ch->id, 'slug' => $ch->slug, 'title' => $ch->title, 'order' => $ch->order,
-                'items' => $ch->items->map(fn (ChapterItem $i): array => ['id' => $i->id, 'title' => $i->title, 'type' => $i->type, 'problem_title' => $i->problem?->title]),
+                'require_previous_chapter' => $ch->require_previous_chapter,
+                'items' => $ch->items->map(fn (ChapterItem $i): array => [
+                    'id' => $i->id, 'title' => $i->title, 'type' => $i->normalizedType(),
+                    'problem_title' => $i->problem?->title, 'passing_score' => $i->passing_score,
+                    'min_correct' => $i->min_correct, 'allow_retake' => $i->allow_retake,
+                    'max_attempts' => $i->max_attempts, 'questions_count' => $i->questions->count(),
+                ]),
             ]),
         ];
     }

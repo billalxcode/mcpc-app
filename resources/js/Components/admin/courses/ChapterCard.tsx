@@ -8,8 +8,10 @@ import SurfaceCard from '@/Components/atoms/SurfaceCard';
 export interface AdminChapterItem {
     id: number;
     title: string;
-    type: 'lesson' | 'problem';
+    type: 'reading' | 'practice_lab' | 'quiz' | 'examination' | 'lesson' | 'problem';
     problem_title: string | null;
+    passing_score?: number | null;
+    questions_count?: number;
 }
 
 export interface AdminChapter {
@@ -34,7 +36,15 @@ export default function ChapterCard({
     chapter: AdminChapter;
     problems: ProblemOption[];
 }) {
-    const form = useForm({ title: '', type: 'lesson' as 'lesson' | 'problem', content_md: '', problem_id: problems[0]?.id ? String(problems[0].id) : '' });
+    const form = useForm({
+        title: '',
+        type: 'reading' as 'reading' | 'practice_lab' | 'quiz' | 'examination',
+        content_md: '',
+        problem_id: problems[0]?.id ? String(problems[0].id) : '',
+        passing_score: '',
+        min_correct: '',
+        allow_retake: true,
+    });
     const submit = (e: FormEvent) => {
         e.preventDefault();
         form.post(`/admin/courses/${courseId}/chapters/${chapter.id}/items`, { preserveScroll: true, onSuccess: () => form.reset('title', 'content_md') });
@@ -60,17 +70,19 @@ export default function ChapterCard({
             <form onSubmit={submit} className="space-y-3 border-t border-[#EAECEF] pt-4">
                 <div className="grid gap-3 sm:grid-cols-3">
                     <FormInput type="text" placeholder="Judul materi atau latihan" value={form.data.title} onChange={(e) => form.setData('title', e.target.value)} required className="sm:col-span-2" />
-                    <FormSelect value={form.data.type} onChange={(e) => form.setData('type', e.target.value as 'lesson' | 'problem')}>
-                        <option value="lesson">Materi (Markdown)</option>
-                        <option value="problem">Soal Latihan</option>
+                    <FormSelect value={form.data.type} onChange={(e) => form.setData('type', e.target.value as 'reading' | 'practice_lab' | 'quiz' | 'examination')}>
+                        <option value="reading">Reading (Materi)</option>
+                        <option value="practice_lab">Practice Lab (Latihan)</option>
+                        <option value="quiz">Quiz</option>
+                        <option value="examination">Examination (Ujian)</option>
                     </FormSelect>
                 </div>
-                {form.data.type === 'lesson' ? (
-                    <FormTextarea rows={4} placeholder="Isi materi Markdown + LaTeX..." value={form.data.content_md} onChange={(e) => form.setData('content_md', e.target.value)} className="font-mono text-xs" />
-                ) : (
+                {form.data.type === 'practice_lab' ? (
                     <FormSelect value={form.data.problem_id} onChange={(e) => form.setData('problem_id', e.target.value)}>
                         {problems.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
                     </FormSelect>
+                ) : (
+                    <FormTextarea rows={4} placeholder="Isi materi / instruksi Markdown + LaTeX..." value={form.data.content_md} onChange={(e) => form.setData('content_md', e.target.value)} className="font-mono text-xs" />
                 )}
                 <Button type="submit" variant="obsidian" size="sm">+ Tambah ke Bab</Button>
             </form>

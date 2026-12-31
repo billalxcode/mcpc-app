@@ -42,5 +42,8 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/contests/{contest:slug}/virtual', [ContestController::class, 'startVirtual']);
         Route::post('/contests/{contest:slug}/clarifications', [ContestController::class, 'storeClarification']);
         Route::patch('/contests/{contest:slug}/clarifications/{clarification}', [ContestController::class, 'answerClarification']);
+
+        Route::post('/courses/{course:slug}/items/{item}/complete', [CourseController::class, 'completeReading']);
+        Route::post('/courses/{course:slug}/items/{item}/attempt', [CourseController::class, 'submitAttempt']);
     });
 });
