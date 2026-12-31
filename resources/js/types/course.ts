@@ -24,6 +24,18 @@ export interface CourseArchiveStats {
     solvedProblems: number;
 }
 
+export interface CourseProblemMeta {
+    slug: string;
+    title: string;
+    statement_md: string;
+    time_limit_ms: number;
+    memory_limit_kb: number;
+    scoring_type: 'icpc' | 'ioi';
+    difficulty: 'easy' | 'medium' | 'hard';
+    submissions_count: number;
+    accepted_count: number;
+}
+
 export interface ChapterItemRow {
     id: number;
     title: string;
@@ -31,6 +43,7 @@ export interface ChapterItemRow {
     content_md: string | null;
     problem_slug: string | null;
     problem_title: string | null;
+    problem?: CourseProblemMeta | null;
     solved: boolean;
 }
 
