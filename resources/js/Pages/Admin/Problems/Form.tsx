@@ -6,6 +6,7 @@ import Button from '@/Components/atoms/Button';
 import { FormCheckbox, FormInput, FormSelect, FormTextarea } from '@/Components/atoms/FormControls';
 import SurfaceCard from '@/Components/atoms/SurfaceCard';
 import FormField from '@/Components/molecules/FormField';
+import MarkdownPreviewEditor from '@/Components/molecules/MarkdownPreviewEditor';
 import PageHeader from '@/Components/molecules/PageHeader';
 import AppLayout from '@/Layouts/AppLayout';
 import type { Difficulty, ScoringType } from '@/types/problem';
@@ -111,8 +112,12 @@ export default function Form({ problem }: { problem: ProblemAdminDetail | null }
                             </FormField>
                             <FormField label="Tags (pisahkan koma)"><FormInput type="text" value={form.data.tags_input} onChange={(e) => form.setData('tags_input', e.target.value)} placeholder="dasar, dp, graf" /></FormField>
                         </div>
-                        <FormField label="Deskripsi Soal (Markdown + LaTeX)" error={form.errors.statement_md}><FormTextarea rows={10} value={form.data.statement_md} onChange={(e) => form.setData('statement_md', e.target.value)} required className="font-mono text-xs" /></FormField>
-                        <FormField label="Editorial / Pembahasan (Opsional)"><FormTextarea rows={5} value={form.data.editorial_md} onChange={(e) => form.setData('editorial_md', e.target.value)} placeholder="Pembahasan algoritma..." className="font-mono text-xs" /></FormField>
+                        <FormField label="Deskripsi Soal (Markdown + LaTeX + Mermaid)" error={form.errors.statement_md}>
+                            <MarkdownPreviewEditor rows={10} required value={form.data.statement_md} onChange={(val) => form.setData('statement_md', val)} />
+                        </FormField>
+                        <FormField label="Editorial / Pembahasan (Opsional)">
+                            <MarkdownPreviewEditor rows={5} value={form.data.editorial_md} onChange={(val) => form.setData('editorial_md', val)} placeholder="Pembahasan algoritma..." />
+                        </FormField>
                         <FormField label="Custom Checker C++ (Opsional: argv[1]=in, argv[2]=expected, argv[3]=actual)"><FormTextarea rows={4} value={form.data.checker_code} onChange={(e) => form.setData('checker_code', e.target.value)} placeholder="Kosongkan untuk teks standar. Exit 0 = AC." className="font-mono text-xs" /></FormField>
                         <FormCheckbox label="Publikasikan soal di Arsip Soal" checked={form.data.is_public} onChange={(v) => form.setData('is_public', v)} />
                         <div className="flex flex-wrap items-center gap-3 pt-2">

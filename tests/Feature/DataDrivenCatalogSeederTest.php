@@ -20,7 +20,7 @@ test('database seeder imports data-driven problems and courses without dummy dat
         ->and(User::firstOrFail()->username)->toBe('admin')
         ->and(Contest::count())->toBe(0)
         ->and(Sponsor::count())->toBe(0)
-        ->and(Problem::count())->toBe(37)
+        ->and(Problem::count())->toBe(41)
         ->and(Course::count())->toBe(4);
 
     $cpp = Course::where('slug', 'pemrograman-dasar')->with('chapters.items')->firstOrFail();
@@ -34,8 +34,9 @@ test('database seeder imports data-driven problems and courses without dummy dat
         ->and($cpp2->chapters[0]->require_previous_chapter)->toBeFalse()
         ->and($cpp2->chapters[1]->require_previous_chapter)->toBeTrue();
 
-    $comp = Course::where('slug', 'pemrograman-kompetitif-dasar')->firstOrFail();
-    expect($comp->prerequisite_course_id)->toBe($cpp2->id);
+    $comp = Course::where('slug', 'pemrograman-kompetitif-dasar')->with('chapters.items')->firstOrFail();
+    expect($comp->prerequisite_course_id)->toBe($cpp2->id)
+        ->and($comp->chapters)->toHaveCount(8);
 
     $py = Course::where('slug', 'python-dasar')->with('chapters.items')->firstOrFail();
     expect($py->chapters)->toHaveCount(6)
@@ -43,6 +44,6 @@ test('database seeder imports data-driven problems and courses without dummy dat
         ->and($py->chapters[1]->require_previous_chapter)->toBeTrue();
 
     $this->artisan('mcpc:import-catalog')
-        ->expectsOutputToContain('Imported 37 problems and 4 courses.')
+        ->expectsOutputToContain('Imported 41 problems and 4 courses.')
         ->assertSuccessful();
 });

@@ -4,7 +4,8 @@ import ItemAttemptsResetPanel, { type AdminAttemptSummaryRow } from '@/Component
 import ItemPrerequisitePanel, { type AdminPrerequisite, type CourseStepOption } from '@/Components/admin/courses/ItemPrerequisitePanel';
 import ItemQuestionBuilder, { type AdminQuestion } from '@/Components/admin/courses/ItemQuestionBuilder';
 import Button from '@/Components/atoms/Button';
-import { FormCheckbox, FormInput, FormSelect, FormTextarea } from '@/Components/atoms/FormControls';
+import { FormCheckbox, FormInput, FormSelect } from '@/Components/atoms/FormControls';
+import MarkdownPreviewEditor from '@/Components/molecules/MarkdownPreviewEditor';
 import Pill, { type PillTone } from '@/Components/atoms/Pill';
 import SurfaceCard from '@/Components/atoms/SurfaceCard';
 
@@ -168,7 +169,12 @@ export default function ChapterCard({
                         {problems.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
                     </FormSelect>
                 ) : (
-                    <FormTextarea rows={3} placeholder="Isi materi / instruksi Markdown + LaTeX..." value={form.data.content_md} onChange={(e) => form.setData('content_md', e.target.value)} className="font-mono text-xs" />
+                    <MarkdownPreviewEditor
+                        rows={5}
+                        placeholder="Isi materi / instruksi Markdown, LaTeX, Tabel, atau ```mermaid ..."
+                        value={form.data.content_md}
+                        onChange={(val) => form.setData('content_md', val)}
+                    />
                 )}
                 {form.data.type !== 'reading' && (
                     <div className="grid gap-3 sm:grid-cols-5">

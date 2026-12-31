@@ -2,9 +2,10 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import ChapterCard, { type AdminChapter, type ProblemOption } from '@/Components/admin/courses/ChapterCard';
 import Button from '@/Components/atoms/Button';
-import { FormCheckbox, FormInput, FormTextarea } from '@/Components/atoms/FormControls';
+import { FormCheckbox, FormInput } from '@/Components/atoms/FormControls';
 import SurfaceCard from '@/Components/atoms/SurfaceCard';
 import FormField from '@/Components/molecules/FormField';
+import MarkdownPreviewEditor from '@/Components/molecules/MarkdownPreviewEditor';
 import PageHeader from '@/Components/molecules/PageHeader';
 import AppLayout from '@/Layouts/AppLayout';
 
@@ -85,7 +86,9 @@ export default function Form({ course, problems }: { course: CourseAdminDetail |
                             <FormField label="Judul Kursus" error={form.errors.title}><FormInput type="text" value={form.data.title} onChange={(e) => form.setData('title', e.target.value)} required /></FormField>
                             <FormField label="Slug" error={form.errors.slug}><FormInput type="text" value={form.data.slug} onChange={(e) => form.setData('slug', e.target.value)} required className="font-mono" /></FormField>
                         </div>
-                        <FormField label="Deskripsi Singkat"><FormTextarea rows={3} value={form.data.description_md} onChange={(e) => form.setData('description_md', e.target.value)} /></FormField>
+                        <FormField label="Deskripsi Kursus (Markdown + Mermaid)">
+                            <MarkdownPreviewEditor rows={4} value={form.data.description_md} onChange={(val) => form.setData('description_md', val)} />
+                        </FormField>
                         <FormCheckbox label="Publikasikan kursus" checked={form.data.is_published} onChange={(v) => form.setData('is_published', v)} />
                         <div className="pt-2"><Button type="submit" variant="obsidian" disabled={form.processing}>{isEditing ? 'Simpan Perubahan' : 'Buat Kursus'}</Button></div>
                     </form>
