@@ -6,7 +6,6 @@ use App\Enums\ContestType;
 use App\Enums\ScoringType;
 use App\Enums\UserRole;
 use App\Models\Contest;
-use App\Models\Course;
 use App\Models\Problem;
 use App\Models\Sponsor;
 use App\Models\User;
@@ -69,8 +68,13 @@ class DatabaseSeeder extends Seeder
 
         $problemA = $this->seedAPlusB($admin);
         $problemB = $this->seedArraySum($admin);
+        $extraProblems = app(CppBasicProblemsSeeder::class)->seedForAuthor($admin);
 
-        $this->seedCourse($problemA, $problemB);
+        app(CppBasicCourseSeeder::class)->seed([
+            'a-plus-b' => $problemA,
+            'jumlah-subtask' => $problemB,
+            ...$extraProblems,
+        ]);
         $this->seedContests($problemA, $problemB, $mjlUser, $guestUser);
         $this->seedSponsors();
     }
@@ -179,83 +183,6 @@ MD,
             'output_path' => $outPath,
             'is_sample' => $isSample,
             'order' => $order,
-        ]);
-    }
-
-    protected function seedCourse(Problem $problemA, Problem $problemB): void
-    {
-        $course = Course::updateOrCreate(
-            ['slug' => 'pemrograman-dasar'],
-            [
-                'title' => 'Pemrograman Dasar C++',
-                'description_md' => 'Kurikulum pengenalan algoritma dan C++ untuk pemula menuju kompetisi.',
-                'order' => 1,
-                'is_published' => true,
-            ],
-        );
-
-        if ($course->chapters()->count() > 0) {
-            return;
-        }
-
-        $ch1 = $course->chapters()->create([
-            'slug' => 'pendahuluan',
-            'title' => 'Pengenalan & Input/Output',
-            'order' => 1,
-        ]);
-
-        $ch1->items()->create([
-            'title' => 'Struktur Program C++',
-            'type' => 'lesson',
-            'content_md' => <<<'MD'
-## Struktur Dasar C++
-
-Untuk membaca dua bilangan bulat dan mencetak jumlahnya:
-
-```cpp
-#include <iostream>
-using namespace std;
-
-int main() {
-    long long a, b;
-    cin >> a >> b;
-    cout << a + b << "\n";
-    return 0;
-}
-```
-MD,
-            'order' => 1,
-        ]);
-
-        $ch1->items()->create([
-            'title' => 'Latihan: A + B Problem',
-            'type' => 'problem',
-            'problem_id' => $problemA->id,
-            'order' => 2,
-        ]);
-
-        $ch2 = $course->chapters()->create([
-            'slug' => 'perulangan-array',
-            'title' => 'Perulangan & Array',
-            'order' => 2,
-        ]);
-
-        $ch2->items()->create([
-            'title' => 'Menghitung Jumlah Elemen dengan Loop',
-            'type' => 'lesson',
-            'content_md' => <<<'MD'
-## Perulangan & Tipe Data 64-bit
-
-Jika $N \le 10^5$ dan $A_i \le 10^9$, maka total penjumlahan bisa mencapai $10^{14}$. Gunakan `long long` agar tidak terjadi *integer overflow*.
-MD,
-            'order' => 1,
-        ]);
-
-        $ch2->items()->create([
-            'title' => 'Latihan: Penjumlahan Array (Subtask)',
-            'type' => 'problem',
-            'problem_id' => $problemB->id,
-            'order' => 2,
         ]);
     }
 
