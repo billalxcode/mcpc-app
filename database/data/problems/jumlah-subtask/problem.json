@@ -1,0 +1,42 @@
+{
+    "slug": "jumlah-subtask",
+    "title": "Penjumlahan Array (Subtask)",
+    "difficulty": "medium",
+    "scoring_type": "ioi",
+    "time_limit_ms": 1000,
+    "memory_limit_kb": 262144,
+    "tags": [
+        "array",
+        "subtask"
+    ],
+    "is_public": true,
+    "subtasks": [
+        {
+            "name": "Subtask 1 (N <= 10)",
+            "points": 40,
+            "order": 1
+        },
+        {
+            "name": "Subtask 2 (N <= 10^5)",
+            "points": 60,
+            "order": 2
+        }
+    ],
+    "cases": [
+        {
+            "order": 1,
+            "is_sample": true,
+            "subtask": "Subtask 1 (N <= 10)"
+        },
+        {
+            "order": 2,
+            "is_sample": false,
+            "subtask": "Subtask 1 (N <= 10)"
+        },
+        {
+            "order": 3,
+            "is_sample": false,
+            "subtask": "Subtask 2 (N <= 10^5)"
+        }
+    ]
+}

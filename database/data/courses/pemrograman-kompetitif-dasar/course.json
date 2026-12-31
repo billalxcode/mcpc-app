@@ -1,0 +1,194 @@
+{
+    "slug": "pemrograman-kompetitif-dasar",
+    "title": "Pemrograman Kompetitif Dasar",
+    "description_md": "Track lanjutan algoritma kompetisi: analisis kompleksitas Big-O, Prefix Sum, Binary Search, Greedy, Two Pointers, Graf BFS, dan Dynamic Programming dasar.",
+    "order": 2,
+    "is_published": true,
+    "chapters": [
+        {
+            "slug": "kompleksitas-prefix-sum",
+            "title": "Kompleksitas Big-O & Prefix Sum",
+            "require_previous_chapter": false,
+            "items": [
+                {
+                    "title": "Analisis Kompleksitas Waktu (Big-O)",
+                    "type": "reading",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "content_file": "lessons/01-kompleksitas-prefix-sum-01.md"
+                },
+                {
+                    "title": "Prefix Sum 1D untuk Query Rentang O(1)",
+                    "type": "reading",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "content_file": "lessons/01-kompleksitas-prefix-sum-02.md"
+                },
+                {
+                    "title": "Latihan: Jumlah Rentang (Prefix Sum)",
+                    "type": "practice_lab",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "problem_slug": "jumlah-rentang-prefix-sum"
+                },
+                {
+                    "title": "Kuis Bab 1: Kompleksitas & Prefix Sum",
+                    "type": "quiz",
+                    "is_required": true,
+                    "passing_score": 50,
+                    "min_correct": 1,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "questions": [
+                        {
+                            "question_md": "Berapa kompleksitas waktu menjawab 1 query rentang $[L, R]$ menggunakan Prefix Sum?",
+                            "explanation_md": "Setelah prekomputasi $O(N)$, setiap query cukup menghitung `pref[R] - pref[L - 1]` dalam $O(1)$.",
+                            "points": 1,
+                            "options": [
+                                {
+                                    "label": "O(1)",
+                                    "is_correct": true
+                                },
+                                {
+                                    "label": "O(N)",
+                                    "is_correct": false
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "slug": "binary-search",
+            "title": "Binary Search",
+            "require_previous_chapter": true,
+            "items": [
+                {
+                    "title": "Pencarian Biner & lower_bound",
+                    "type": "reading",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "content_file": "lessons/02-binary-search-01.md"
+                },
+                {
+                    "title": "Latihan: Cari Posisi Bilangan",
+                    "type": "practice_lab",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "problem_slug": "cari-posisi-bilangan"
+                }
+            ]
+        },
+        {
+            "slug": "greedy-two-pointers",
+            "title": "Greedy & Two Pointers",
+            "require_previous_chapter": true,
+            "items": [
+                {
+                    "title": "Teknik Two Pointers pada Array Terurut",
+                    "type": "reading",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "content_file": "lessons/03-greedy-two-pointers-01.md"
+                },
+                {
+                    "title": "Latihan: Pasangan Jumlah Target",
+                    "type": "practice_lab",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "problem_slug": "pasangan-jumlah-target"
+                }
+            ]
+        },
+        {
+            "slug": "graf-dp-dasar",
+            "title": "Pengenalan Graf & Dynamic Programming",
+            "require_previous_chapter": true,
+            "items": [
+                {
+                    "title": "Representasi Graf & Breadth-First Search (BFS)",
+                    "type": "reading",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "content_file": "lessons/04-graf-dp-dasar-01.md"
+                },
+                {
+                    "title": "Ujian Akhir: Pemrograman Kompetitif Dasar",
+                    "type": "examination",
+                    "is_required": true,
+                    "passing_score": 70,
+                    "min_correct": 2,
+                    "allow_retake": true,
+                    "max_attempts": 3,
+                    "time_limit_minutes": 15,
+                    "questions": [
+                        {
+                            "question_md": "Algoritma apa yang paling tepat untuk mencari jarak terpendek pada graf tanpa bobot?",
+                            "explanation_md": "BFS menjamin jarak terpendek dalam jumlah sisi pada graf tak berbobot.",
+                            "points": 1,
+                            "options": [
+                                {
+                                    "label": "Breadth-First Search (BFS)",
+                                    "is_correct": true
+                                },
+                                {
+                                    "label": "Bubble Sort",
+                                    "is_correct": false
+                                }
+                            ]
+                        },
+                        {
+                            "question_md": "Kompleksitas waktu algoritma Two Pointers pada array terurut berukuran $N$ adalah...",
+                            "explanation_md": "Masing-masing pointer bergerak maksimal $N$ langkah sehingga totalnya $O(N)$.",
+                            "points": 1,
+                            "options": [
+                                {
+                                    "label": "O(N)",
+                                    "is_correct": true
+                                },
+                                {
+                                    "label": "O(N^2)",
+                                    "is_correct": false
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

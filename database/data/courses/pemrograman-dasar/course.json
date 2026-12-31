@@ -1,0 +1,453 @@
+{
+    "slug": "pemrograman-dasar",
+    "title": "Pemrograman Dasar C++",
+    "description_md": "Kurikulum lengkap C++ modern dalam bahasa Indonesia: dari struktur program, tipe data, percabangan, perulangan, array & vector, string, fungsi & rekursi, hingga STL sorting.",
+    "order": 1,
+    "is_published": true,
+    "chapters": [
+        {
+            "slug": "pendahuluan",
+            "title": "Pengenalan C++ & Input/Output",
+            "require_previous_chapter": false,
+            "items": [
+                {
+                    "title": "Struktur Program C++",
+                    "type": "reading",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "content_file": "lessons/01-pendahuluan-01.md"
+                },
+                {
+                    "title": "Fast I/O dan Format Keluaran",
+                    "type": "reading",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "content_file": "lessons/01-pendahuluan-02.md"
+                },
+                {
+                    "title": "Latihan: A + B Problem",
+                    "type": "practice_lab",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "problem_slug": "a-plus-b"
+                },
+                {
+                    "title": "Kuis Bab 1: Dasar C++ & I/O",
+                    "type": "quiz",
+                    "is_required": true,
+                    "passing_score": 50,
+                    "min_correct": 1,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "content_md": "Jawab pertanyaan berikut untuk menguji pemahaman struktur dasar program C++ dan Fast I/O.",
+                    "questions": [
+                        {
+                            "question_md": "Header standar apa yang digunakan untuk `cin` dan `cout` di C++?",
+                            "explanation_md": "`#include <iostream>` menyediakan objek input/output standar `cin` dan `cout`.",
+                            "points": 1,
+                            "options": [
+                                {
+                                    "label": "<iostream>",
+                                    "is_correct": true
+                                },
+                                {
+                                    "label": "<vector>",
+                                    "is_correct": false
+                                },
+                                {
+                                    "label": "<algorithm>",
+                                    "is_correct": false
+                                }
+                            ]
+                        },
+                        {
+                            "question_md": "Mengapa `\"\\n\"` lebih disarankan daripada `endl` pada pemrograman kompetitif?",
+                            "explanation_md": "`endl` melakukan flush buffer berulang kali sehingga jauh lebih lambat dibanding `\"\\n\"`.",
+                            "points": 1,
+                            "options": [
+                                {
+                                    "label": "Karena `endl` memaksa flush buffer setiap baris",
+                                    "is_correct": true
+                                },
+                                {
+                                    "label": "Karena `\"\\n\"` otomatis mengurutkan output",
+                                    "is_correct": false
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "slug": "variabel-operator",
+            "title": "Variabel, Tipe Data & Operator",
+            "require_previous_chapter": true,
+            "items": [
+                {
+                    "title": "Tipe Data Primitif dan Batas Nilai",
+                    "type": "reading",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "content_file": "lessons/02-variabel-operator-01.md"
+                },
+                {
+                    "title": "Operator Aritmetika, Modulo & Casting",
+                    "type": "reading",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "content_file": "lessons/02-variabel-operator-02.md"
+                },
+                {
+                    "title": "Latihan: Luas & Keliling Persegi Panjang",
+                    "type": "practice_lab",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "problem_slug": "luas-keliling-persegi-panjang"
+                }
+            ]
+        },
+        {
+            "slug": "percabangan",
+            "title": "Percabangan Logika",
+            "require_previous_chapter": true,
+            "items": [
+                {
+                    "title": "Pernyataan if, else if, dan else",
+                    "type": "reading",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "content_file": "lessons/03-percabangan-01.md"
+                },
+                {
+                    "title": "Switch-Case dan Operator Ternary",
+                    "type": "reading",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "content_file": "lessons/03-percabangan-02.md"
+                },
+                {
+                    "title": "Latihan: Ganjil, Genap, atau Nol",
+                    "type": "practice_lab",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "problem_slug": "ganjil-genap-nol"
+                }
+            ]
+        },
+        {
+            "slug": "perulangan",
+            "title": "Perulangan (Loop)",
+            "require_previous_chapter": true,
+            "items": [
+                {
+                    "title": "Perulangan for, while, dan do-while",
+                    "type": "reading",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "content_file": "lessons/04-perulangan-01.md"
+                },
+                {
+                    "title": "Nested Loop, break, dan continue",
+                    "type": "reading",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "content_file": "lessons/04-perulangan-02.md"
+                },
+                {
+                    "title": "Latihan: Jumlah Deret 1 sampai N",
+                    "type": "practice_lab",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "problem_slug": "jumlah-deret"
+                }
+            ]
+        },
+        {
+            "slug": "perulangan-array",
+            "title": "Array & std::vector",
+            "require_previous_chapter": true,
+            "items": [
+                {
+                    "title": "Array Statis dan Menghindari Overflow",
+                    "type": "reading",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "content_file": "lessons/05-perulangan-array-01.md"
+                },
+                {
+                    "title": "Mengenal std::vector Modern",
+                    "type": "reading",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "content_file": "lessons/05-perulangan-array-02.md"
+                },
+                {
+                    "title": "Latihan: Penjumlahan Array (Subtask)",
+                    "type": "practice_lab",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "problem_slug": "jumlah-subtask"
+                },
+                {
+                    "title": "Latihan: Nilai Maksimum & Minimum",
+                    "type": "practice_lab",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "problem_slug": "maksimum-minimum"
+                }
+            ]
+        },
+        {
+            "slug": "string-karakter",
+            "title": "String & Manipulasi Teks",
+            "require_previous_chapter": true,
+            "items": [
+                {
+                    "title": "Menggunakan std::string dan getline",
+                    "type": "reading",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "content_file": "lessons/06-string-karakter-01.md"
+                },
+                {
+                    "title": "Operasi Karakter dan Substring",
+                    "type": "reading",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "content_file": "lessons/06-string-karakter-02.md"
+                },
+                {
+                    "title": "Latihan: Cek Palindrom",
+                    "type": "practice_lab",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "problem_slug": "cek-palindrom"
+                }
+            ]
+        },
+        {
+            "slug": "fungsi-rekursi",
+            "title": "Fungsi & Rekursi",
+            "require_previous_chapter": true,
+            "items": [
+                {
+                    "title": "Fungsi: Pass by Value vs Pass by Reference",
+                    "type": "reading",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "content_file": "lessons/07-fungsi-rekursi-01.md"
+                },
+                {
+                    "title": "Konsep Rekursi dan Base Case",
+                    "type": "reading",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "content_file": "lessons/07-fungsi-rekursi-02.md"
+                },
+                {
+                    "title": "Latihan: Faktorial Modulo",
+                    "type": "practice_lab",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "problem_slug": "faktorial-modulo"
+                }
+            ]
+        },
+        {
+            "slug": "stl-sorting",
+            "title": "Pengenalan STL & Sorting",
+            "require_previous_chapter": true,
+            "items": [
+                {
+                    "title": "std::sort dan std::pair",
+                    "type": "reading",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "content_file": "lessons/08-stl-sorting-01.md"
+                },
+                {
+                    "title": "std::set, std::map, dan Kompleksitas Dasar",
+                    "type": "reading",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "content_file": "lessons/08-stl-sorting-02.md"
+                },
+                {
+                    "title": "Latihan: Urutkan Bilangan",
+                    "type": "practice_lab",
+                    "is_required": true,
+                    "passing_score": null,
+                    "min_correct": null,
+                    "allow_retake": true,
+                    "max_attempts": null,
+                    "time_limit_minutes": null,
+                    "problem_slug": "urutkan-bilangan"
+                },
+                {
+                    "title": "Ujian Akhir: Pemrograman Dasar C++",
+                    "type": "examination",
+                    "is_required": true,
+                    "passing_score": 70,
+                    "min_correct": 2,
+                    "allow_retake": true,
+                    "max_attempts": 3,
+                    "time_limit_minutes": null,
+                    "content_md": "Ujian evaluasi akhir seluruh materi Pemrograman Dasar C++. Minimal skor 70 dan minimal 2 jawaban benar untuk lulus.",
+                    "questions": [
+                        {
+                            "question_md": "Tipe data apa yang aman digunakan untuk menampung hasil perkalian dua bilangan hingga $10^9$?",
+                            "explanation_md": "`long long` (64-bit) menampung hingga $\\pm 9 \\times 10^{18}$, sedangkan `int` akan mengalami overflow.",
+                            "points": 1,
+                            "options": [
+                                {
+                                    "label": "int",
+                                    "is_correct": false
+                                },
+                                {
+                                    "label": "long long",
+                                    "is_correct": true
+                                },
+                                {
+                                    "label": "char",
+                                    "is_correct": false
+                                }
+                            ]
+                        },
+                        {
+                            "question_md": "Berapa kompleksitas waktu `std::sort` untuk mengurutkan $N$ elemen di C++?",
+                            "explanation_md": "`std::sort` menggunakan Introsort dengan kompleksitas waktu $O(N \\log N)$.",
+                            "points": 1,
+                            "options": [
+                                {
+                                    "label": "O(N log N)",
+                                    "is_correct": true
+                                },
+                                {
+                                    "label": "O(N^2)",
+                                    "is_correct": false
+                                },
+                                {
+                                    "label": "O(1)",
+                                    "is_correct": false
+                                }
+                            ]
+                        },
+                        {
+                            "question_md": "Apa fungsi `base case` pada fungsi rekursif?",
+                            "explanation_md": "Base case menghentikan pemanggilan rekursif agar tidak terjadi stack overflow.",
+                            "points": 1,
+                            "options": [
+                                {
+                                    "label": "Menghapus isi vector",
+                                    "is_correct": false
+                                },
+                                {
+                                    "label": "Menghentikan rekursi pada kondisi tertentu",
+                                    "is_correct": true
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
