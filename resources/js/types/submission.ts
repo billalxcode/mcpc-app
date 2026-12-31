@@ -24,6 +24,7 @@ export interface SubmissionSummary {
 
 export interface SubmissionRow extends SubmissionSummary {
     user_name?: string;
+    user_avatar_url?: string | null;
     username: string;
     is_majalengka_verified: boolean;
     problem_slug: string;

@@ -30,7 +30,7 @@ class SubmissionController extends Controller
         ];
 
         $submissions = Submission::query()
-            ->with(['user:id,name,username,is_majalengka_verified', 'problem:id,slug,title', 'contest:id,slug,title'])
+            ->with(['user:id,name,username,avatar_path,is_majalengka_verified', 'problem:id,slug,title', 'contest:id,slug,title'])
             ->when($filters['username'] !== '', fn ($q) => $q->whereHas('user', fn ($u) => $u->where('username', 'like', "%{$filters['username']}%")))
             ->when(Verdict::tryFrom($filters['verdict']) !== null, fn ($q) => $q->where('verdict', $filters['verdict']))
             ->latest()
@@ -115,6 +115,7 @@ class SubmissionController extends Controller
         return [
             'id' => $sub->id,
             'user_name' => $sub->user->name,
+            'user_avatar_url' => $sub->user->avatarUrl(),
             'username' => $sub->user->username,
             'is_majalengka_verified' => $sub->user->is_majalengka_verified,
             'problem_slug' => $sub->problem->slug,

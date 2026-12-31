@@ -8,6 +8,7 @@ export interface AuthUser {
     role: UserRole;
     institution: string | null;
     city: string | null;
+    avatar_url?: string | null;
     is_majalengka_verified: boolean;
 }
 

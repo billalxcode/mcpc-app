@@ -86,7 +86,7 @@ function SubmissionTableRow({ sub }: { sub: SubmissionRow }) {
             </td>
             <td className="px-5 py-3.5">
                 <div className="flex items-center gap-2.5">
-                    <Avatar name={sub.user_name ?? sub.username} size="sm" />
+                    <Avatar name={sub.user_name ?? sub.username} src={sub.user_avatar_url} size="sm" />
                     <div>
                         <Link href={`/users/${sub.username}`} className="font-medium text-[#141416] hover:text-[#1A76FF]">
                             {sub.username}

@@ -33,7 +33,7 @@ class LeaderboardService
     {
         return User::query()
             ->with(['submissions:id,user_id,problem_id,verdict,language_code'])
-            ->get(['id', 'name', 'username', 'institution', 'city', 'is_majalengka_verified']);
+            ->get(['id', 'name', 'username', 'institution', 'city', 'avatar_path', 'is_majalengka_verified']);
     }
 
     /**
@@ -73,7 +73,7 @@ class LeaderboardService
 
         return [
             'user_id' => $user->id, 'username' => $user->username, 'name' => $user->name,
-            'institution' => $user->institution, 'city' => $user->city,
+            'institution' => $user->institution, 'city' => $user->city, 'avatar_url' => $user->avatarUrl(),
             'is_majalengka_verified' => $user->is_majalengka_verified,
             'solved_count' => $accepted->pluck('problem_id')->unique()->count(),
             'accepted_submissions' => $acCount, 'total_submissions' => $total,

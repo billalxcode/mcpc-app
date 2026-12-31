@@ -50,6 +50,7 @@ class UserProfileController extends Controller
             'role' => $user->role->value,
             'institution' => $user->institution,
             'city' => $user->city,
+            'avatar_url' => $user->avatarUrl(),
             'is_majalengka_verified' => $user->is_majalengka_verified,
             'created_at' => $user->created_at?->toIso8601String(),
             'solved_count' => $solvedCount,

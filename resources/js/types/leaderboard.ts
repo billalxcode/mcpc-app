@@ -9,6 +9,7 @@ export interface LeaderboardRow {
     name: string;
     institution: string | null;
     city: string | null;
+    avatar_url?: string | null;
     is_majalengka_verified: boolean;
     solved_count: number;
     accepted_submissions: number;

@@ -135,7 +135,7 @@ export default function UserActionCluster({ user }: { user: AuthUser | null }) {
                     onClick={() => setOpenMenu((cur) => (cur === 'account' ? 'none' : 'account'))}
                     className="rounded-full transition hover:opacity-90"
                 >
-                    <Avatar name={user.name} size="md" />
+                    <Avatar name={user.name} src={user.avatar_url} size="md" />
                 </button>
             </Tooltip>
             {openMenu === 'notifications' && (

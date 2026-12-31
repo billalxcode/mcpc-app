@@ -1,6 +1,5 @@
-import { Head, router } from '@inertiajs/react';
-import { useForm } from '@inertiajs/react';
-import type { FormEvent } from 'react';
+import { Head, router, useForm, usePage } from '@inertiajs/react';
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import Avatar from '@/Components/atoms/Avatar';
 import Button from '@/Components/atoms/Button';
 import { FormInput } from '@/Components/atoms/FormControls';
@@ -23,6 +22,7 @@ interface ProfileData {
     role: string;
     institution: string | null;
     city: string | null;
+    avatar_url?: string | null;
     is_majalengka_verified: boolean;
     majalengka_verified_at: string | null;
     created_at: string | null;
@@ -37,17 +37,56 @@ const ROLE_LABELS: Record<string, string> = {
     user: 'Peserta',
 };
 
+function AvatarUploadControl({ avatarUrl }: { avatarUrl?: string | null }) {
+    const inputRef = useRef<HTMLInputElement>(null);
+    const [busy, setBusy] = useState(false);
+    const { errors } = usePage<{ errors?: { avatar?: string } }>().props;
+
+    const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) {
+            return;
+        }
+        setBusy(true);
+        router.post('/profile/avatar', { avatar: file }, { forceFormData: true, preserveScroll: true, onFinish: () => setBusy(false) });
+        e.target.value = '';
+    };
+
+    const handleRemove = () => {
+        setBusy(true);
+        router.delete('/profile/avatar', { preserveScroll: true, onFinish: () => setBusy(false) });
+    };
+
+    return (
+        <div className="mt-2.5 flex flex-col gap-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+                <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleFileChange} className="sr-only" aria-label="Pilih file foto profil" />
+                <button type="button" disabled={busy} onClick={() => inputRef.current?.click()} className="min-h-[36px] rounded-full bg-[#F2F2F2] px-3 text-xs font-medium text-[#141416] hover:bg-[#E5E7EB] disabled:opacity-50">
+                    {busy ? 'Mengunggah...' : avatarUrl ? 'Ganti Foto' : 'Unggah Foto'}
+                </button>
+                {avatarUrl && (
+                    <button type="button" disabled={busy} onClick={handleRemove} className="min-h-[36px] rounded-full px-3 text-xs font-medium text-[#C82333] hover:bg-[#FEE2E2] disabled:opacity-50">
+                        Hapus Foto
+                    </button>
+                )}
+            </div>
+            {errors?.avatar && <p className="text-xs text-[#C82333]">{errors.avatar}</p>}
+        </div>
+    );
+}
+
 function AccountIdentityHeader({ profile }: { profile: ProfileData }) {
     return (
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#EAECEF] pb-5">
-            <div className="flex min-w-0 items-center gap-3.5">
-                <Avatar name={profile.name} size="md" />
+            <div className="flex min-w-0 items-start gap-4">
+                <Avatar name={profile.name} src={profile.avatar_url} size="lg" />
                 <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                         <h2 className="truncate text-xl font-medium tracking-[-0.02em] text-[#141416]">{profile.name}</h2>
                         <Pill tone="chip">{ROLE_LABELS[profile.role] ?? 'Peserta'}</Pill>
                     </div>
                     <div className="mt-1 font-mono text-xs text-[#767A82]">@{profile.username}</div>
+                    <AvatarUploadControl avatarUrl={profile.avatar_url} />
                 </div>
             </div>
             {profile.is_majalengka_verified ? <MajalengkaBadge verified /> : <Pill tone="neutral">Kategori Umum</Pill>}

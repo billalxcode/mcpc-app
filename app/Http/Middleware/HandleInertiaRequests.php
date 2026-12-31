@@ -46,7 +46,7 @@ class HandleInertiaRequests extends Middleware
         return [
             'id' => $user->id, 'name' => $user->name, 'username' => $user->username, 'email' => $user->email,
             'role' => $user->role->value, 'institution' => $user->institution, 'city' => $user->city,
-            'is_majalengka_verified' => $user->is_majalengka_verified,
+            'avatar_url' => $user->avatarUrl(), 'is_majalengka_verified' => $user->is_majalengka_verified,
         ];
     }
 }

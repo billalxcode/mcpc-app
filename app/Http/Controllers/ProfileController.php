@@ -6,6 +6,7 @@ use App\Enums\Verdict;
 use App\Models\ContestParticipant;
 use App\Models\Submission;
 use App\Models\User;
+use App\Services\Profile\AvatarStorageService;
 use App\Services\Submission\SubmissionAnalyticsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,7 +15,10 @@ use Inertia\Response;
 
 class ProfileController extends Controller
 {
-    public function __construct(private SubmissionAnalyticsService $analytics) {}
+    public function __construct(
+        private SubmissionAnalyticsService $analytics,
+        private AvatarStorageService $avatarStorage,
+    ) {}
 
     public function edit(Request $request): Response
     {
@@ -39,6 +43,23 @@ class ProfileController extends Controller
         return back()->with('success', 'Profil berhasil diperbarui.');
     }
 
+    public function updateAvatar(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'avatar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+        $this->avatarStorage->replaceAvatar($request->user(), $validated['avatar']);
+
+        return back()->with('success', 'Foto profil berhasil diperbarui.');
+    }
+
+    public function destroyAvatar(Request $request): RedirectResponse
+    {
+        $this->avatarStorage->removeAvatar($request->user());
+
+        return back()->with('success', 'Foto profil dihapus.');
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -51,6 +72,7 @@ class ProfileController extends Controller
             'role' => $user->role->value,
             'institution' => $user->institution,
             'city' => $user->city,
+            'avatar_url' => $user->avatarUrl(),
             'is_majalengka_verified' => $user->is_majalengka_verified,
             'majalengka_verified_at' => $user->majalengka_verified_at?->toIso8601String(),
             'created_at' => $user->created_at?->toIso8601String(),

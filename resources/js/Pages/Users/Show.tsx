@@ -21,6 +21,7 @@ interface PublicProfileInfo {
     role: string;
     institution: string | null;
     city: string | null;
+    avatar_url?: string | null;
     is_majalengka_verified: boolean;
     created_at: string | null;
     solved_count: number;
@@ -68,7 +69,7 @@ function ProfileIdentityCard({ profile }: { profile: PublicProfileInfo }) {
         <SurfaceCard className="flex h-full min-w-0 flex-col justify-between gap-4 lg:col-span-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3.5">
-                    <Avatar name={profile.name} size="md" />
+                    <Avatar name={profile.name} src={profile.avatar_url} size="lg" />
                     <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                             <h1 className="truncate text-2xl font-medium tracking-[-0.02em] text-[#141416]">{profile.name}</h1>

@@ -61,7 +61,7 @@ function PodiumColumn({ row, maxSolved }: { row: LeaderboardRow; maxSolved: numb
                 href={`/users/${row.username}`}
                 className="group flex w-full flex-col items-center gap-1.5 text-center"
             >
-                <Avatar name={row.name} size={row.rank === 1 ? 'md' : 'sm'} />
+                <Avatar name={row.name} src={row.avatar_url} size={row.rank === 1 ? 'md' : 'sm'} />
                 <div className="flex max-w-full items-center justify-center gap-1">
                     <span className="truncate text-xs font-semibold text-[#141416] group-hover:text-[#1A76FF]">
                         {row.username}

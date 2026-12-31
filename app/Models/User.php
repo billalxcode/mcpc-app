@@ -20,6 +20,7 @@ use Illuminate\Notifications\Notifiable;
     'role',
     'institution',
     'city',
+    'avatar_path',
     'is_majalengka_verified',
     'majalengka_verified_at',
 ])]
@@ -53,6 +54,15 @@ class User extends Authenticatable
     public function isSetterOrAdmin(): bool
     {
         return $this->role === UserRole::Admin || $this->role === UserRole::Setter;
+    }
+
+    public function avatarUrl(): ?string
+    {
+        if (! $this->avatar_path) {
+            return null;
+        }
+
+        return '/storage/'.ltrim($this->avatar_path, '/');
     }
 
     public function authoredProblems(): HasMany

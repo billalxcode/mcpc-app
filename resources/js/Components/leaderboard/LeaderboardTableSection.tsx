@@ -44,7 +44,7 @@ function LeaderboardTableRow({ row, publicProblemsCount }: { row: LeaderboardRow
             <td className="px-3 py-3.5 sm:px-4">
                 <div className="flex items-center gap-3">
                     <div className="hidden sm:block">
-                        <Avatar name={row.name} size="sm" />
+                        <Avatar name={row.name} src={row.avatar_url} size="sm" />
                     </div>
                     <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-1.5">
