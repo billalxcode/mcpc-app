@@ -84,7 +84,7 @@ fn run_sandboxed_once(
     let Ok(run_dir) = create_run_dir() else {
         return system_error();
     };
-    let limits = build_limits(time_limit_ms, memory_limit_kb, spec.max_procs);
+    let limits = build_limits(time_limit_ms, memory_limit_kb, spec);
     let Ok(mut child) = spawn_sandboxed(spec, run_dir.path(), limits) else {
         return system_error();
     };
@@ -100,11 +100,12 @@ fn create_run_dir() -> std::io::Result<TempDir> {
     TempDir::new_in(base)
 }
 
-fn build_limits(time_limit_ms: u64, memory_limit_kb: u64, max_procs: u64) -> SandboxLimits {
+fn build_limits(time_limit_ms: u64, memory_limit_kb: u64, spec: &RunCommandSpec) -> SandboxLimits {
     SandboxLimits {
         cpu_seconds: ((time_limit_ms + 999) / 1000).saturating_add(1),
         memory_kb: memory_limit_kb,
-        max_procs,
+        extra_virtual_kb: spec.extra_virtual_kb,
+        max_procs: spec.max_procs,
     }
 }
 
@@ -114,6 +115,7 @@ fn spawn_sandboxed(spec: &RunCommandSpec, dir: &Path, limits: SandboxLimits) -> 
         .current_dir(dir)
         .env_clear()
         .env("PATH", "/usr/local/bin:/usr/bin:/bin")
+        .envs(spec.env.iter().map(|(k, v)| (*k, v.as_str())))
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null());

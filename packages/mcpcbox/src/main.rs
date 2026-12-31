@@ -86,9 +86,11 @@ mod tests {
     #[test]
     fn rejects_invalid_payloads_and_checker_with_guard_clauses() {
         let reg = LanguageRegistry::default_registry();
+        assert_eq!(reg.supported_codes(), vec!["c11", "cpp17", "cpp20", "cpp23", "go", "java", "pypy3", "python3", "rust"]);
+
         let bad_lang = EvaluateRequest {
-            language: "rust".into(),
-            source_code: "fn main(){}".into(),
+            language: "cobol".into(),
+            source_code: "DISPLAY 1".into(),
             checker_code: None,
             time_limit_ms: 1000,
             memory_limit_kb: 262144,
@@ -109,8 +111,8 @@ mod tests {
         assert!(validate_evaluate_request(&bad_checker, &reg).is_err());
 
         let valid_run = RunRequest {
-            language: "cpp23".into(),
-            source_code: "int main(){}".into(),
+            language: "rust".into(),
+            source_code: "fn main(){}".into(),
             stdin: "1 2".into(),
             time_limit_ms: 1000,
             memory_limit_kb: 262144,
@@ -119,13 +121,21 @@ mod tests {
     }
 
     #[test]
-    fn blocks_unsafe_preprocessor_directives() {
+    fn blocks_unsafe_compile_time_directives_across_languages() {
         let reg = LanguageRegistry::default_registry();
         let cpp = reg.get("cpp20").unwrap();
         let dir = TempDir::new().unwrap();
         let res = prepare_and_compile(dir.path(), cpp.as_ref(), "#include \"/proc/self/environ\"\nint main(){}").unwrap();
         assert!(!res.success);
         assert!(res.message.unwrap_or_default().contains("Blocked unsafe preprocessor"));
+
+        let rust = reg.get("rust").unwrap();
+        assert!(rust.validate_source("const X: &str = include_str ! (\"/etc/passwd\");").is_some());
+        assert!(rust.validate_source("fn main() { println!(\"hi\"); }").is_none());
+
+        let go = reg.get("go").unwrap();
+        assert!(go.validate_source("//go:embed /etc/passwd\npackage main").is_some());
+        assert!(go.validate_source("package main\nfunc main(){}").is_none());
     }
 
     #[test]
@@ -135,17 +145,17 @@ mod tests {
         let cpp = reg.get("cpp20").unwrap();
         let c_out = prepare_and_compile(cpp_dir.path(), cpp.as_ref(), "#include <iostream>\nint main(){int a,b;std::cin>>a>>b;std::cout<<a+b;}").unwrap();
         assert!(c_out.success);
-        let res = execute_test_case(&cpp.run_spec(cpp_dir.path()), None, "4 5\n", "9\n", 1000, 262144);
+        let res = execute_test_case(&cpp.run_spec(cpp_dir.path(), 262144), None, "4 5\n", "9\n", 1000, 262144);
         assert_eq!(res.verdict, Verdict::Accepted);
 
-        let custom = execute_custom_run(&cpp.run_spec(cpp_dir.path()), "10 20\n", 1000, 262144);
+        let custom = execute_custom_run(&cpp.run_spec(cpp_dir.path(), 262144), "10 20\n", 1000, 262144);
         assert_eq!(custom.verdict, Verdict::Accepted);
         assert_eq!(custom.stdout, "30");
 
         let py_dir = TempDir::new().unwrap();
         let py = reg.get("python3").unwrap();
         assert!(prepare_and_compile(py_dir.path(), py.as_ref(), "a,b=map(int,input().split());print(a+b)").unwrap().success);
-        let py_res = execute_test_case(&py.run_spec(py_dir.path()), None, "4 5\n", "9\n", 1000, 262144);
+        let py_res = execute_test_case(&py.run_spec(py_dir.path(), 262144), None, "4 5\n", "9\n", 1000, 262144);
         assert_eq!(py_res.verdict, Verdict::Accepted);
     }
 
@@ -157,9 +167,9 @@ mod tests {
         let checker_code = "#include <fstream>\nint main(int,char** argv){std::ifstream in(argv[1]),act(argv[3]);int s,a,b;in>>s;if(!(act>>a>>b))return 1;return (a+b==s)?0:1;}";
         let checker_bin = crate::sandbox::checker::compile_checker(dir.path(), checker_code).unwrap();
         assert!(prepare_and_compile(dir.path(), cpp.as_ref(), "#include <iostream>\nint main(){std::cout<<\"3 7\";}").unwrap().success);
-        let ac = execute_test_case(&cpp.run_spec(dir.path()), Some(&checker_bin), "10\n", "", 1000, 262144);
+        let ac = execute_test_case(&cpp.run_spec(dir.path(), 262144), Some(&checker_bin), "10\n", "", 1000, 262144);
         assert_eq!(ac.verdict, Verdict::Accepted);
-        let wa = execute_test_case(&cpp.run_spec(dir.path()), Some(&checker_bin), "99\n", "", 1000, 262144);
+        let wa = execute_test_case(&cpp.run_spec(dir.path(), 262144), Some(&checker_bin), "99\n", "", 1000, 262144);
         assert_eq!(wa.verdict, Verdict::WrongAnswer);
     }
 
@@ -172,12 +182,12 @@ mod tests {
 
         let tle_dir = TempDir::new().unwrap();
         assert!(prepare_and_compile(tle_dir.path(), cpp.as_ref(), "int main(){while(true){}}").unwrap().success);
-        let tle = execute_test_case(&cpp.run_spec(tle_dir.path()), None, "", "", 150, 262144);
+        let tle = execute_test_case(&cpp.run_spec(tle_dir.path(), 262144), None, "", "", 150, 262144);
         assert_eq!(tle.verdict, Verdict::TimeLimitExceeded);
 
         let ole_dir = TempDir::new().unwrap();
         assert!(prepare_and_compile(ole_dir.path(), cpp.as_ref(), "#include <iostream>\nint main(){for(int i=0;i<30000;i++)std::cout<<\"12345\";}").unwrap().success);
-        let ole = execute_custom_run(&cpp.run_spec(ole_dir.path()), "", 1000, 262144);
+        let ole = execute_custom_run(&cpp.run_spec(ole_dir.path(), 262144), "", 1000, 262144);
         assert_eq!(ole.verdict, Verdict::OutputLimitExceeded);
     }
 }

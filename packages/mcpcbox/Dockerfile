@@ -11,7 +11,7 @@ RUN touch src/main.rs && cargo build --release
 
 FROM debian:bookworm-slim AS runtime
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends gcc g++ python3 ca-certificates \
+    && apt-get install -y --no-install-recommends gcc g++ python3 pypy3 rustc golang-go openjdk-17-jdk-headless ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 10001 mcpcbox \
     && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin mcpcbox \

@@ -22,12 +22,13 @@ const TOKEN_HIGHLIGHTER = tagHighlighter([
     { tag: [tags.variableName, tags.propertyName, tags.definition(tags.variableName)], class: 'text-[#E5E7EB]' },
 ]);
 
-const CPP_ALIASES = new Set(['cpp', 'c++', 'cc', 'cxx', 'c', 'h', 'hpp', 'cpp17', 'cpp20', 'cpp23']);
-const PYTHON_ALIASES = new Set(['py', 'python', 'python3']);
+const CPP_ALIASES = new Set(['cpp', 'c++', 'cc', 'cxx', 'c', 'h', 'hpp', 'cpp17', 'cpp20', 'cpp23', 'c11']);
+const C_FAMILY_EXTRA = new Set(['rust', 'rs', 'go', 'golang', 'java']);
+const PYTHON_ALIASES = new Set(['py', 'python', 'python3', 'pypy3']);
 
 function resolveParser(language: string): LRParser | null {
     const key = language.toLowerCase();
-    if (CPP_ALIASES.has(key)) {
+    if (CPP_ALIASES.has(key) || C_FAMILY_EXTRA.has(key)) {
         return cppParser;
     }
     if (PYTHON_ALIASES.has(key)) {
@@ -38,14 +39,26 @@ function resolveParser(language: string): LRParser | null {
 
 export function formatLanguageLabel(language: string): string {
     const key = language.toLowerCase();
-    if (key === 'c') {
+    if (key === 'c' || key === 'c11') {
         return 'C';
     }
     if (CPP_ALIASES.has(key)) {
         return 'C++';
     }
+    if (key === 'pypy3') {
+        return 'PyPy 3';
+    }
     if (PYTHON_ALIASES.has(key)) {
         return 'Python';
+    }
+    if (key === 'rust' || key === 'rs') {
+        return 'Rust';
+    }
+    if (key === 'go' || key === 'golang') {
+        return 'Go';
+    }
+    if (key === 'java') {
+        return 'Java 17';
     }
     return key ? key.toUpperCase() : 'Kode';
 }

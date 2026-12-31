@@ -3,7 +3,11 @@ use std::sync::Arc;
 
 use super::c::CDriver;
 use super::cpp::CppDriver;
+use super::go::GoDriver;
+use super::java::JavaDriver;
+use super::pypy::PyPyDriver;
 use super::python::PythonDriver;
+use super::rust::RustDriver;
 use super::LanguageDriver;
 
 #[derive(Clone)]
@@ -20,6 +24,10 @@ impl LanguageRegistry {
             Arc::new(CppDriver { code: "cpp23", std_flag: "-std=c++23" }),
             Arc::new(CDriver),
             Arc::new(PythonDriver),
+            Arc::new(PyPyDriver),
+            Arc::new(RustDriver),
+            Arc::new(GoDriver),
+            Arc::new(JavaDriver),
         ];
         for driver in list {
             drivers.insert(driver.code(), driver);

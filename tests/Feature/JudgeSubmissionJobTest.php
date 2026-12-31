@@ -13,6 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia;
 
 uses(RefreshDatabase::class);
 
@@ -207,4 +208,15 @@ int main(){std::cout << 42;}',
             'verdict_label' => 'Accepted',
             'stdout' => "42\n",
         ]);
+});
+
+test('problem page exposes all nine hardened grader languages', function () {
+    $problem = Problem::factory()->create(['is_public' => true]);
+
+    $this->get("/problems/{$problem->slug}")
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Problems/Show', shouldExist: false)
+            ->has('languages', 9)
+        );
 });

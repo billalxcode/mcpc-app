@@ -8,6 +8,7 @@ use crate::security::seccomp::apply_sandbox_seccomp;
 pub struct SandboxLimits {
     pub cpu_seconds: u64,
     pub memory_kb: u64,
+    pub extra_virtual_kb: u64,
     pub max_procs: u64,
 }
 
@@ -22,10 +23,10 @@ pub fn apply_process_isolation(limits: SandboxLimits) -> io::Result<()> {
 
 pub fn apply_compiler_isolation() -> io::Result<()> {
     enter_own_process_group()?;
-    apply_rlimit(libc::RLIMIT_CPU, 15)?;
+    apply_rlimit(libc::RLIMIT_CPU, 20)?;
     apply_rlimit(libc::RLIMIT_CORE, 0)?;
-    apply_rlimit(libc::RLIMIT_FSIZE, 32 * 1024 * 1024)?;
-    apply_rlimit(libc::RLIMIT_NOFILE, 64)?;
+    apply_rlimit(libc::RLIMIT_FSIZE, 64 * 1024 * 1024)?;
+    apply_rlimit(libc::RLIMIT_NOFILE, 128)?;
     apply_linux_compiler_limits()
 }
 
@@ -68,7 +69,7 @@ fn apply_rlimit(resource: RlimitResource, value: u64) -> io::Result<()> {
 
 #[cfg(target_os = "linux")]
 fn apply_linux_limits(limits: SandboxLimits) -> io::Result<()> {
-    let as_bytes = limits.memory_kb.saturating_add(131_072).saturating_mul(1024);
+    let as_bytes = limits.memory_kb.saturating_add(limits.extra_virtual_kb).saturating_mul(1024);
     let stack_bytes = limits.memory_kb.saturating_mul(1024).min(as_bytes);
     apply_rlimit(libc::RLIMIT_STACK, stack_bytes)?;
     apply_rlimit(libc::RLIMIT_AS, as_bytes)?;
@@ -85,7 +86,7 @@ fn apply_linux_limits(_limits: SandboxLimits) -> io::Result<()> {
 
 #[cfg(target_os = "linux")]
 fn apply_linux_compiler_limits() -> io::Result<()> {
-    apply_rlimit(libc::RLIMIT_AS, 1024 * 1024 * 1024)?;
+    apply_rlimit(libc::RLIMIT_AS, 2 * 1024 * 1024 * 1024)?;
     disable_dumpable();
     unsafe { libc::prctl(libc::PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0); }
     Ok(())

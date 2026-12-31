@@ -34,6 +34,7 @@ export default function CodeSubmitPanel({
         useCodeSubmissionForm(problemSlug, languages[0]?.code ?? 'cpp20', contestId);
     const [showRunner, setShowRunner] = useState(false);
     const editorHeight = expanded ? '620px' : (showRunner ? '390px' : '500px');
+    const isPython = data.language_code === 'python3' || data.language_code === 'pypy3';
 
     return (
         <SurfaceCard padding="sm" className="flex flex-col gap-3 sm:p-5">
@@ -57,7 +58,7 @@ export default function CodeSubmitPanel({
                             </span>
                             <input
                                 type="file"
-                                accept=".cpp,.cc,.cxx,.c,.py,.txt"
+                                accept=".cpp,.cc,.cxx,.c,.py,.rs,.go,.java,.txt"
                                 onChange={(e) => setData('source_file', e.target.files?.[0] ?? null)}
                                 className="sr-only"
                             />
@@ -103,7 +104,7 @@ export default function CodeSubmitPanel({
                         value={data.source_code}
                         height={editorHeight}
                         theme={oneDark}
-                        extensions={[data.language_code === 'python3' ? python() : cpp()]}
+                        extensions={[isPython ? python() : cpp()]}
                         onChange={(val) => setData('source_code', val)}
                         className="text-[13.5px]"
                     />

@@ -46,7 +46,7 @@ fn write_checker_files(paths: &[PathBuf; 3], stdin_data: &str, expected: &str, a
 }
 
 fn execute_checker_binary(checker_bin: &Path, run_dir: &Path, paths: &[PathBuf; 3]) -> bool {
-    let limits = SandboxLimits { cpu_seconds: 5, memory_kb: 262_144, max_procs: 64 };
+    let limits = SandboxLimits { cpu_seconds: 5, memory_kb: 262_144, extra_virtual_kb: 131_072, max_procs: 64 };
     let mut cmd = Command::new(checker_bin);
     cmd.args([&paths[0], &paths[1], &paths[2]])
         .current_dir(run_dir)

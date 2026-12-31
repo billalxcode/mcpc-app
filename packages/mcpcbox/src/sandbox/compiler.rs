@@ -6,7 +6,7 @@ use std::process::{Child, Command, Stdio};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-use crate::languages::LanguageDriver;
+use crate::languages::{CompileCommandSpec, LanguageDriver};
 use crate::security::limits::{apply_compiler_isolation, kill_process_group};
 
 const MAX_COMPILER_OUTPUT_BYTES: u64 = 65_536;
@@ -22,7 +22,7 @@ pub fn prepare_and_compile(
     driver: &dyn LanguageDriver,
     source_code: &str,
 ) -> Result<CompileOutcome, String> {
-    if let Some(reason) = detect_unsafe_directive(source_code) {
+    if let Some(reason) = driver.validate_source(source_code) {
         return Ok(CompileOutcome { success: false, message: Some(reason), compile_time_ms: Some(0) });
     }
     let source_path = work_dir.join(driver.source_filename());
@@ -31,35 +31,22 @@ pub fn prepare_and_compile(
         return Ok(CompileOutcome { success: true, message: None, compile_time_ms: Some(0) });
     };
     let start = Instant::now();
-    let mut child = spawn_compiler(work_dir, spec.program, &spec.args)?;
-    let outcome = wait_compiler(&mut child, Duration::from_secs(15), start)?;
-    let _ = fs::remove_file(&source_path);
+    let mut child = spawn_compiler(work_dir, &spec)?;
+    let outcome = wait_compiler(&mut child, Duration::from_secs(20), start)?;
+    if driver.is_compiled() {
+        let _ = fs::remove_file(&source_path);
+    }
     Ok(outcome)
 }
 
-pub fn detect_unsafe_directive(source_code: &str) -> Option<String> {
-    for line in source_code.lines() {
-        let trimmed = line.trim_start();
-        if !trimmed.starts_with('#') {
-            continue;
-        }
-        let body = trimmed.trim_start_matches('#').trim_start();
-        if !(body.starts_with("include") || body.starts_with("embed")) {
-            continue;
-        }
-        if body.contains("\"/") || body.contains("</") || body.contains("..") {
-            return Some("Blocked unsafe preprocessor file path directive.".into());
-        }
-    }
-    None
-}
-
-fn spawn_compiler(work_dir: &Path, program: &str, args: &[String]) -> Result<Child, String> {
-    let mut cmd = Command::new(program);
-    cmd.args(args)
+fn spawn_compiler(work_dir: &Path, spec: &CompileCommandSpec) -> Result<Child, String> {
+    let mut cmd = Command::new(spec.program);
+    cmd.args(&spec.args)
         .current_dir(work_dir)
         .env_clear()
         .env("PATH", "/usr/local/bin:/usr/bin:/bin")
+        .env("TMPDIR", work_dir)
+        .envs(spec.env.iter().map(|(k, v)| (*k, v.as_str())))
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
     unsafe { cmd.pre_exec(apply_compiler_isolation); }

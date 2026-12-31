@@ -107,7 +107,7 @@ fn evaluate_blocking(request_id: String, driver: &dyn LanguageDriver, payload: E
         return Ok(EvaluateResponse { request_id, compiled: false, compile_output: compile.message, compile_time_ms: compile.compile_time_ms, total_time_ms: started.elapsed().as_millis() as u64, results: vec![] });
     }
     let checker_bin = compile_optional_checker(work_dir.path(), payload.checker_code.as_deref())?;
-    let results = run_case_suite(&driver.run_spec(work_dir.path()), checker_bin.as_deref(), &payload);
+    let results = run_case_suite(&driver.run_spec(work_dir.path(), payload.memory_limit_kb), checker_bin.as_deref(), &payload);
     Ok(EvaluateResponse { request_id, compiled: true, compile_output: None, compile_time_ms: compile.compile_time_ms, total_time_ms: started.elapsed().as_millis() as u64, results })
 }
 
@@ -140,7 +140,7 @@ fn run_sample_blocking(request_id: String, driver: &dyn LanguageDriver, payload:
     if !compile.success {
         return Ok(RunResponse { request_id, compiled: false, compile_output: compile.message, compile_time_ms: compile.compile_time_ms, verdict: Verdict::CompilationError, stdout: String::new(), time_ms: Some(0), memory_kb: Some(0) });
     }
-    let out = execute_custom_run(&driver.run_spec(work_dir.path()), &payload.stdin, payload.time_limit_ms, payload.memory_limit_kb);
+    let out = execute_custom_run(&driver.run_spec(work_dir.path(), payload.memory_limit_kb), &payload.stdin, payload.time_limit_ms, payload.memory_limit_kb);
     Ok(RunResponse { request_id, compiled: true, compile_output: None, compile_time_ms: compile.compile_time_ms, verdict: out.verdict, stdout: out.stdout, time_ms: out.time_ms, memory_kb: out.memory_kb })
 }
 
