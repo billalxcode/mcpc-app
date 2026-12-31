@@ -1,30 +1,65 @@
 import { Head, Link } from '@inertiajs/react';
+import { useState } from 'react';
+import Avatar from '@/Components/atoms/Avatar';
 import Button from '@/Components/atoms/Button';
-import GlowIconBadge from '@/Components/atoms/GlowIconBadge';
+import GlowIconBadge, { type BadgeTone } from '@/Components/atoms/GlowIconBadge';
 import Pill, { type PillTone } from '@/Components/atoms/Pill';
 import SurfaceCard from '@/Components/atoms/SurfaceCard';
 import EmptyStateCard from '@/Components/molecules/EmptyStateCard';
 import PageHeader from '@/Components/molecules/PageHeader';
 import AppLayout from '@/Layouts/AppLayout';
-import type { ContestSummary } from '@/types/contest';
+import type { ContestArchiveSummary, ContestStatus, ContestSummary } from '@/types/contest';
 import { formatDateTime, formatDurationRange } from '@/utils/format';
 
-const STATUS_MAP: Record<string, { label: string; tone: PillTone }> = {
-    running: { label: 'Berlangsung', tone: 'emerald' },
-    upcoming: { label: 'Akan Datang', tone: 'cobalt' },
-    ended: { label: 'Selesai', tone: 'neutral' },
+type StatusFilter = 'all' | ContestStatus;
+
+const STATUS_MAP: Record<ContestStatus, { label: string; tone: PillTone; badge: BadgeTone }> = {
+    running: { label: 'Berlangsung', tone: 'emerald', badge: 'emerald' },
+    upcoming: { label: 'Akan Datang', tone: 'cobalt', badge: 'cobalt' },
+    ended: { label: 'Selesai', tone: 'neutral', badge: 'magenta' },
 };
 
-function ContestCard({ contest }: { contest: ContestSummary }) {
-    const badge = STATUS_MAP[contest.status] ?? STATUS_MAP.ended;
-    const tone = contest.status === 'running' ? 'emerald' : contest.status === 'upcoming' ? 'cobalt' : 'magenta';
+function StatusFilterCard({
+    label,
+    count,
+    tone,
+    active,
+    onClick,
+}: {
+    label: string;
+    count: number;
+    tone: BadgeTone;
+    active: boolean;
+    onClick: () => void;
+}) {
+    const ring = active ? 'ring-2 ring-[#141416]' : '';
 
     return (
-        <SurfaceCard interactive className="flex flex-col justify-between">
+        <button type="button" onClick={onClick} className="w-full text-left">
+            <SurfaceCard interactive className={`flex items-center justify-between ${ring}`}>
+                <div className="flex items-center gap-3.5">
+                    <GlowIconBadge icon="trophy" tone={tone} />
+                    <div>
+                        <div className="text-xs font-medium text-[#767A82]">{label}</div>
+                        <div className="mt-1 text-2xl font-medium text-[#141416] tabular-kpi">{count}</div>
+                    </div>
+                </div>
+                <Pill tone={active ? 'nav-active' : 'chip'}>{active ? 'Aktif' : 'Filter'}</Pill>
+            </SurfaceCard>
+        </button>
+    );
+}
+
+function ContestCard({ contest }: { contest: ContestSummary }) {
+    const badge = STATUS_MAP[contest.status];
+    const avatars = contest.participant_avatars ?? [];
+
+    return (
+        <SurfaceCard interactive className="flex flex-col justify-between gap-5">
             <div>
                 <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                        <GlowIconBadge icon="trophy" tone={tone} />
+                        <GlowIconBadge icon="trophy" tone={badge.badge} />
                         <Pill tone={badge.tone}>{badge.label}</Pill>
                     </div>
                     <span className="font-mono text-xs font-semibold uppercase text-[#767A82]">{contest.type}</span>
@@ -34,7 +69,7 @@ function ContestCard({ contest }: { contest: ContestSummary }) {
                 </h2>
                 <div className="mt-3 grid grid-cols-2 gap-2 rounded-2xl bg-[#F6F7F9] p-3.5 text-xs">
                     <div>
-                        <div className="text-[#767A82]">Jadwal Mulai</div>
+                        <div className="text-[#767A82]">Mulai</div>
                         <div className="mt-0.5 font-medium text-[#141416] tabular-kpi">{formatDateTime(contest.start_at)}</div>
                     </div>
                     <div>
@@ -45,10 +80,17 @@ function ContestCard({ contest }: { contest: ContestSummary }) {
                     </div>
                 </div>
             </div>
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-                <span className="text-xs text-[#767A82] tabular-kpi">{contest.participants_count} peserta terdaftar</span>
+            <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                    <Button variant="obsidian" size="sm" href={`/contests/${contest.slug}`}>Buka Kontes</Button>
+                    {avatars.length > 0 && (
+                        <div className="flex -space-x-1.5">
+                            {avatars.map((name) => <Avatar key={name} name={name} size="sm" />)}
+                        </div>
+                    )}
+                    <span className="text-xs text-[#767A82] tabular-kpi">{contest.participants_count} peserta</span>
+                </div>
+                <div className="flex items-center gap-2">
+                    <Button variant="obsidian" size="sm" href={`/contests/${contest.slug}`}>Buka</Button>
                     {contest.status !== 'upcoming' && (
                         <Button variant="outline" size="sm" href={`/contests/${contest.slug}/scoreboard`}>Scoreboard</Button>
                     )}
@@ -58,19 +100,28 @@ function ContestCard({ contest }: { contest: ContestSummary }) {
     );
 }
 
-export default function Index({ contests }: { contests: ContestSummary[] }) {
-    const gridCols = contests.length <= 2 ? 'md:grid-cols-2' : 'md:grid-cols-2 lg:grid-cols-3';
+export default function Index({ contests, summary }: { contests: ContestSummary[]; summary: ContestArchiveSummary }) {
+    const [filter, setFilter] = useState<StatusFilter>('all');
+    const toggle = (status: ContestStatus) => setFilter((cur) => (cur === status ? 'all' : status));
+    const filtered = filter === 'all' ? contests : contests.filter((c) => c.status === filter);
 
     return (
         <AppLayout>
-            <Head title="Daftar Kontes" />
+            <Head title="Kontes" />
             <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-8">
-                <PageHeader title="Kontes MCPC" subtitle="Kompetisi pemrograman berkala dengan dukungan format ICPC dan IOI." />
-                {contests.length === 0 ? (
-                    <EmptyStateCard icon="trophy" title="Belum ada kontes tersedia" reason="Jadwal kompetisi berikutnya sedang dipersiapkan oleh panitia MCPC." actionLabel="Latihan Soal Archive" actionHref="/problems" />
+                <PageHeader title="Kontes" />
+
+                <section aria-label="Filter status kontes" className="grid gap-4 sm:grid-cols-3">
+                    <StatusFilterCard label="Berlangsung" count={summary.running} tone="emerald" active={filter === 'running'} onClick={() => toggle('running')} />
+                    <StatusFilterCard label="Akan Datang" count={summary.upcoming} tone="cobalt" active={filter === 'upcoming'} onClick={() => toggle('upcoming')} />
+                    <StatusFilterCard label="Selesai" count={summary.ended} tone="magenta" active={filter === 'ended'} onClick={() => toggle('ended')} />
+                </section>
+
+                {filtered.length === 0 ? (
+                    <EmptyStateCard icon="trophy" title="Belum ada kontes di kategori ini" reason="Pilih filter status lain untuk melihat daftar kontes." />
                 ) : (
-                    <div className={`grid gap-6 ${gridCols}`}>
-                        {contests.map((contest) => <ContestCard key={contest.id} contest={contest} />)}
+                    <div className={`grid gap-6 ${filtered.length <= 2 ? 'md:grid-cols-2' : 'md:grid-cols-2 lg:grid-cols-3'}`}>
+                        {filtered.map((contest) => <ContestCard key={contest.id} contest={contest} />)}
                     </div>
                 )}
             </div>

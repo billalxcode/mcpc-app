@@ -5,14 +5,17 @@ import Button from '@/Components/atoms/Button';
 import { FormInput } from '@/Components/atoms/FormControls';
 import Icon from '@/Components/atoms/Icon';
 import SurfaceCard from '@/Components/atoms/SurfaceCard';
+import BentoKpiCard from '@/Components/molecules/BentoKpiCard';
 import EmptyStateCard from '@/Components/molecules/EmptyStateCard';
 import PageHeader from '@/Components/molecules/PageHeader';
 import Pagination from '@/Components/molecules/Pagination';
 import SegmentedSwitcher, { type SegmentOption } from '@/Components/molecules/SegmentedSwitcher';
+import ActivityTrendCard from '@/Components/organisms/dashboard/ActivityTrendCard';
+import VerdictStatusCard from '@/Components/organisms/dashboard/VerdictStatusCard';
 import VerdictBadge from '@/Components/VerdictBadge';
 import AppLayout from '@/Layouts/AppLayout';
 import type { PaginatedData } from '@/types/pagination';
-import type { SubmissionRow } from '@/types/submission';
+import type { SubmissionArchiveAnalytics, SubmissionRow } from '@/types/submission';
 import { formatDateTime, formatKb, formatMs } from '@/utils/format';
 
 interface SubmissionFilters {
@@ -63,11 +66,7 @@ function SubmissionFilterBar({ filters }: { filters: SubmissionFilters }) {
                 )}
             </form>
 
-            <SegmentedSwitcher
-                value={filters.verdict}
-                options={VERDICT_OPTIONS}
-                onChange={(verdict) => visitSubmissions({ ...filters, username, verdict })}
-            />
+            <SegmentedSwitcher value={filters.verdict} options={VERDICT_OPTIONS} onChange={(verdict) => visitSubmissions({ ...filters, username, verdict })} />
         </div>
     );
 }
@@ -102,7 +101,7 @@ function SubmissionTableRow({ sub }: { sub: SubmissionRow }) {
                 </Link>
                 {sub.contest_slug && sub.contest_title && (
                     <div className="mt-0.5 text-[11px] text-[#767A82]">
-                        Kontes: <Link href={`/contests/${sub.contest_slug}`} className="hover:underline">{sub.contest_title}</Link>
+                        <Link href={`/contests/${sub.contest_slug}`} className="hover:underline">{sub.contest_title}</Link>
                     </div>
                 )}
             </td>
@@ -123,16 +122,66 @@ function SubmissionTableRow({ sub }: { sub: SubmissionRow }) {
     );
 }
 
-export default function Index({ submissions, filters }: { submissions: PaginatedData<SubmissionRow>; filters: SubmissionFilters }) {
+export default function Index({
+    submissions,
+    filters,
+    analytics,
+}: {
+    submissions: PaginatedData<SubmissionRow>;
+    filters: SubmissionFilters;
+    analytics: SubmissionArchiveAnalytics;
+}) {
+    const execVal = analytics.performance.avgExecMs !== null ? `${analytics.performance.avgExecMs} ms` : '-';
+    const totalSubs = analytics.verdictStatus.total;
+    const acCount = analytics.verdictStatus.items.find((item) => item.key === 'accepted')?.count ?? 0;
+    const acRate = totalSubs > 0 ? Math.round((acCount / totalSubs) * 100) : 0;
+
     return (
         <AppLayout>
-            <Head title="Daftar Submissions" />
+            <Head title="Submissions" />
             <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-8">
-                <PageHeader title="Riwayat Submissions" subtitle="Evaluasi solusi kode dari seluruh peserta secara langsung." />
+                <PageHeader title="Submissions" />
+
+                <section aria-label="Analitik submission" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    <VerdictStatusCard
+                        title="Distribusi Verdict"
+                        data={analytics.verdictStatus}
+                        onSelectKey={(key) => {
+                            const next = key === 'accepted' ? 'accepted' : key === 'rejected' ? 'wrong_answer' : '';
+                            visitSubmissions({ ...filters, verdict: filters.verdict === next ? '' : next });
+                        }}
+                    />
+                    <ActivityTrendCard data={analytics.activityTrend} />
+                    <div className="grid gap-5 md:col-span-2 md:grid-cols-2 lg:col-span-1 lg:grid-cols-1 lg:grid-rows-2">
+                        <BentoKpiCard
+                            title="Rata-rata Eksekusi"
+                            value={execVal}
+                            icon="clipboard-task"
+                            tone="cobalt"
+                            href="/problems"
+                            actionLabel="Buka arsip soal"
+                            footerIcon="infinity"
+                            footerLabel={`Compile rata-rata ${formatMs(analytics.performance.avgCompileMs)}`}
+                            footerChip={`${analytics.performance.total} total`}
+                        />
+                        <BentoKpiCard
+                            title="Tingkat Accepted"
+                            value={`${acRate}%`}
+                            icon="check-circle"
+                            tone="emerald"
+                            href="/leaderboard"
+                            actionLabel="Lihat peringkat peserta"
+                            footerIcon="trophy"
+                            footerLabel={`${acCount} dari ${totalSubs} submission`}
+                            footerChip={`${acCount} AC`}
+                        />
+                    </div>
+                </section>
+
                 <SubmissionFilterBar filters={filters} />
 
                 {submissions.data.length === 0 ? (
-                    <EmptyStateCard icon="clipboard-task" title="Belum ada submission" reason="Belum ada pengiriman kode yang sesuai dengan filter Anda." actionLabel="Buka Arsip Soal" actionHref="/problems" />
+                    <EmptyStateCard icon="clipboard-task" title="Belum ada submission" reason="Tidak ada submission sesuai filter saat ini." actionLabel="Buka Arsip Soal" actionHref="/problems" />
                 ) : (
                     <SurfaceCard padding="none" className="overflow-x-auto">
                         <table className="min-w-full divide-y divide-[#EAECEF] text-left text-sm">

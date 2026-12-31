@@ -24,29 +24,50 @@ function BreakdownRow({ item }: { item: DifficultyTierStat }) {
     );
 }
 
-export default function DifficultyProgressCard({ data }: { data: DifficultyProgressData }) {
+export default function DifficultyProgressCard({
+    data,
+    title = 'Progres Soal',
+    activeTier,
+    onSelectTier,
+}: {
+    data: DifficultyProgressData;
+    title?: string;
+    activeTier?: string;
+    onSelectTier?: (key: DifficultyTierStat['key']) => void;
+}) {
     const maxCount = Math.max(...data.items.map((item) => item.count), 1);
 
     return (
         <SurfaceCard className="flex min-h-[416px] flex-col justify-between">
             <div className="grid grid-cols-2 items-start gap-4">
                 <div>
-                    <h2 className="text-[17px] font-medium text-[#141416]">Progres Soal</h2>
+                    <h2 className="text-[17px] font-medium text-[#141416]">{title}</h2>
                     <div className="mt-4 text-[40px] font-medium leading-none text-[#141416] tabular-kpi">
                         {data.averagePercent}%
                     </div>
                     <p className="mt-2 text-xs text-[#767A82]">{data.caption}</p>
                 </div>
                 <div className="space-y-3">
-                    {data.items.map((item) => (
-                        <BreakdownRow key={item.key} item={item} />
-                    ))}
+                    {data.items.map((item) =>
+                        onSelectTier ? (
+                            <button
+                                key={item.key}
+                                type="button"
+                                onClick={() => onSelectTier(item.key)}
+                                className={`block w-full rounded-xl px-2 py-1 text-left transition hover:bg-[#F6F7F9] ${activeTier === item.key ? 'bg-[#F2F2F2] ring-1 ring-[#141416]' : ''}`}
+                            >
+                                <BreakdownRow item={item} />
+                            </button>
+                        ) : (
+                            <BreakdownRow key={item.key} item={item} />
+                        ),
+                    )}
                 </div>
             </div>
 
             {data.items.every((item) => item.count === 0) ? (
                 <div className="mt-6 flex h-[160px] items-center justify-center rounded-2xl bg-[#F6F7F9] px-4 text-center text-xs text-[#767A82]">
-                    Belum ada soal publik tersedia di bank soal.
+                    Belum ada soal publik.
                 </div>
             ) : (
                 <div className="mt-6 flex items-end pt-2">

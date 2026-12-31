@@ -52,7 +52,15 @@ function pickDefaultFocus(items: readonly VerdictSegmentStat[]): VerdictSegmentS
     return sorted[0]?.key ?? 'accepted';
 }
 
-export default function VerdictStatusCard({ data }: { data: VerdictStatusData }) {
+export default function VerdictStatusCard({
+    data,
+    title = 'Status Submission',
+    onSelectKey,
+}: {
+    data: VerdictStatusData;
+    title?: string;
+    onSelectKey?: (key: VerdictSegmentStat['key']) => void;
+}) {
     const [mode, setMode] = useState<DisplayMode>('count');
     const [focusKey, setFocusKey] = useState<VerdictSegmentStat['key']>(() => pickDefaultFocus(data.items));
     const activeItem = data.items.find((i) => i.key === focusKey) ?? data.items[0];
@@ -61,7 +69,7 @@ export default function VerdictStatusCard({ data }: { data: VerdictStatusData })
     return (
         <SurfaceCard className="flex min-h-[416px] flex-col justify-between">
             <div className="flex items-center justify-between gap-3">
-                <h2 className="text-[17px] font-medium text-[#141416]">Status Submission</h2>
+                <h2 className="text-[17px] font-medium text-[#141416]">{title}</h2>
                 <SegmentedSwitcher value={mode} options={MODE_OPTIONS} onChange={setMode} />
             </div>
 
@@ -104,7 +112,15 @@ export default function VerdictStatusCard({ data }: { data: VerdictStatusData })
                     const pct = calcPercent(item.count, data.total);
                     const valueText = mode === 'percent' ? `${pct}%` : `${item.count}/${data.total}`;
                     return (
-                        <button key={item.key} type="button" onClick={() => setFocusKey(item.key)} className="block w-full rounded-xl text-left transition hover:opacity-85">
+                        <button
+                            key={item.key}
+                            type="button"
+                            onClick={() => {
+                                setFocusKey(item.key);
+                                onSelectKey?.(item.key);
+                            }}
+                            className="block w-full rounded-xl text-left transition hover:opacity-85"
+                        >
                             <StatusProgressRow label={item.label} valueText={valueText} percent={pct} tone={item.tone} />
                         </button>
                     );

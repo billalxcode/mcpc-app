@@ -5,7 +5,7 @@ import Pill, { type PillTone } from '@/Components/atoms/Pill';
 import SurfaceCard from '@/Components/atoms/SurfaceCard';
 import { useCountdown } from '@/hooks/useCountdown';
 import type { ContestDetail } from '@/types/contest';
-import { formatDateTime } from '@/utils/format';
+import { formatDateTime, formatDurationRange } from '@/utils/format';
 
 const STATUS_LABELS: Record<string, { label: string; tone: PillTone }> = {
     running: { label: 'Berlangsung', tone: 'emerald' },
@@ -62,28 +62,34 @@ export default function ContestHeaderCard({
         : 'bg-[#141416] text-white';
 
     return (
-        <SurfaceCard>
-            <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                    <div className="flex flex-wrap items-center gap-2.5">
-                        <Pill tone={status.tone}>{status.label}</Pill>
-                        <span className="font-mono text-xs font-semibold uppercase text-[#767A82]">{contest.type}</span>
+        <SurfaceCard className="flex h-full flex-col justify-between">
+            <div>
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                        <div className="flex flex-wrap items-center gap-2.5">
+                            <Pill tone={status.tone}>{status.label}</Pill>
+                            <span className="font-mono text-xs font-semibold uppercase text-[#767A82]">{contest.type}</span>
+                        </div>
+                        <h1 className="mt-3 text-[28px] font-normal tracking-[-0.025em] text-[#141416]">{contest.title}</h1>
+                        <p className="mt-1.5 text-xs text-[#767A82]">
+                            {formatDateTime(contest.start_at)} sampai {formatDateTime(contest.end_at)}
+                        </p>
+                        <p className={`mt-3 inline-flex rounded-full px-3.5 py-1 font-mono text-xs font-medium ${countdownStyle}`}>
+                            {countdown}
+                        </p>
                     </div>
-                    <h1 className="mt-3 text-[28px] font-normal tracking-[-0.025em] text-[#141416]">{contest.title}</h1>
-                    <p className="mt-1.5 text-xs text-[#767A82]">
-                        {formatDateTime(contest.start_at)} sampai {formatDateTime(contest.end_at)}
-                    </p>
-                    <p className={`mt-3 inline-flex rounded-full px-3.5 py-1 font-mono text-xs font-medium ${countdownStyle}`}>
-                        {countdown}
-                    </p>
+                    <ContestActionButtons contest={contest} isAuthenticated={isAuthenticated} />
                 </div>
-                <ContestActionButtons contest={contest} isAuthenticated={isAuthenticated} />
+                {contest.description_md && (
+                    <div className="mt-5 border-t border-[#EAECEF] pt-5">
+                        <MarkdownRenderer content={contest.description_md} />
+                    </div>
+                )}
             </div>
-            {contest.description_md && (
-                <div className="mt-5 border-t border-[#EAECEF] pt-5">
-                    <MarkdownRenderer content={contest.description_md} />
-                </div>
-            )}
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[#EAECEF] pt-4 text-xs text-[#767A82]">
+                <span className="tabular-kpi">Durasi {formatDurationRange(contest.start_at, contest.end_at)}</span>
+                <Pill tone="chip" className="font-mono uppercase">{contest.type}</Pill>
+            </div>
         </SurfaceCard>
     );
 }

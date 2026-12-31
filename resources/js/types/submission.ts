@@ -1,4 +1,15 @@
+import type { ActivityTrendData, VerdictStatusData } from './dashboard';
 import type { ScoringType } from './problem';
+
+export interface SubmissionArchiveAnalytics {
+    verdictStatus: VerdictStatusData;
+    activityTrend: ActivityTrendData;
+    performance: {
+        total: number;
+        avgExecMs: number | null;
+        avgCompileMs: number | null;
+    };
+}
 
 export interface SubmissionSummary {
     id: number;

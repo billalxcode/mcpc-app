@@ -2,13 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Verdict;
 use App\Models\Contest;
 use App\Models\ContestClarification;
 use App\Models\ContestParticipant;
 use App\Models\ContestProblem;
+use App\Models\Submission;
 use App\Models\User;
 use App\Services\Contest\ScoreboardService;
 use App\Services\Problem\ProblemViewService;
+use App\Services\Submission\SubmissionAnalyticsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -17,18 +20,30 @@ use Inertia\Response;
 
 class ContestController extends Controller
 {
-    public function __construct(private ProblemViewService $problemView) {}
+    public function __construct(
+        private ProblemViewService $problemView,
+        private SubmissionAnalyticsService $submissionAnalytics,
+    ) {}
 
     public function index(): Response
     {
         $contests = Contest::query()
             ->where('is_public', true)
             ->withCount(['participants', 'problems'])
+            ->with(['participants.user:id,name'])
             ->orderByDesc('start_at')
             ->get()
             ->map(fn (Contest $contest): array => $this->mapContestSummary($contest));
 
-        return Inertia::render('Contests/Index', ['contests' => $contests]);
+        return Inertia::render('Contests/Index', [
+            'contests' => $contests,
+            'summary' => [
+                'running' => $contests->where('status', 'running')->count(),
+                'upcoming' => $contests->where('status', 'upcoming')->count(),
+                'ended' => $contests->where('status', 'ended')->count(),
+                'totalParticipants' => $contests->sum('participants_count'),
+            ],
+        ]);
     }
 
     public function show(Request $request, Contest $contest): Response
@@ -40,11 +55,16 @@ class ContestController extends Controller
 
         $canSeeProblems = now()->gte($contest->start_at) || ($user !== null && $user->isSetterOrAdmin());
         $participant = $user ? $contest->participants()->where('user_id', $user->id)->first() : null;
+        $subQuery = Submission::query()->where('contest_id', $contest->id);
 
         return Inertia::render('Contests/Show', [
             'contest' => $this->mapContestDetail($contest, $participant, $canSeeProblems),
             'problems' => $canSeeProblems ? $this->loadContestProblems($contest) : [],
             'clarifications' => $this->loadClarifications($contest, $user),
+            'analytics' => [
+                'participantsCount' => $contest->participants()->count(),
+                'verdictStatus' => $this->submissionAnalytics->buildVerdictStatus($subQuery),
+            ],
         ]);
     }
 
@@ -149,12 +169,20 @@ class ContestController extends Controller
      */
     private function mapContestSummary(Contest $contest): array
     {
+        $avatars = $contest->participants
+            ->take(3)
+            ->map(fn (ContestParticipant $cp): ?string => $cp->user?->name)
+            ->filter()
+            ->values()
+            ->all();
+
         return [
             'id' => $contest->id, 'slug' => $contest->slug, 'title' => $contest->title,
             'type' => $contest->type->value, 'status' => $this->resolveStatus($contest),
             'start_at' => $contest->start_at->toIso8601String(), 'end_at' => $contest->end_at->toIso8601String(),
             'participants_count' => $contest->participants_count,
             'problems_count' => (int) ($contest->problems_count ?? 0),
+            'participant_avatars' => $avatars,
         ];
     }
 
@@ -181,11 +209,19 @@ class ContestController extends Controller
      */
     private function loadContestProblems(Contest $contest): Collection
     {
+        $acceptedByProblem = Submission::query()
+            ->where('contest_id', $contest->id)
+            ->where('verdict', Verdict::Accepted)
+            ->get(['problem_id', 'user_id'])
+            ->groupBy('problem_id')
+            ->map(fn (Collection $rows): int => $rows->pluck('user_id')->unique()->count());
+
         return $contest->problems()->with('problem:id,slug,title,time_limit_ms,memory_limit_kb,scoring_type')->get()
             ->map(fn (ContestProblem $cp): array => [
                 'id' => $cp->problem_id, 'label' => $cp->label, 'title' => $cp->problem?->title ?? '',
                 'slug' => $cp->problem?->slug ?? '', 'time_limit_ms' => $cp->problem?->time_limit_ms ?? 1000,
                 'memory_limit_kb' => $cp->problem?->memory_limit_kb ?? 262144,
+                'solved_count' => (int) $acceptedByProblem->get($cp->problem_id, 0),
             ]);
     }
 

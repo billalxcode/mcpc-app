@@ -9,6 +9,7 @@ use App\Models\CourseChapter;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -19,12 +20,30 @@ class CourseController extends Controller
         $solvedIds = $this->solvedProblemIds($request->user());
         $courses = Course::query()
             ->where('is_published', true)
-            ->with('chapters.items:id,chapter_id,type,problem_id')
+            ->with(['chapters:id,course_id,slug,title', 'chapters.items:id,chapter_id,type,problem_id'])
             ->orderBy('order')
             ->get()
             ->map(fn (Course $c): array => $this->mapCourseSummary($c, $solvedIds));
 
-        return Inertia::render('Courses/Index', ['courses' => $courses]);
+        return Inertia::render('Courses/Index', [
+            'courses' => $courses,
+            'stats' => $this->aggregateStats($courses),
+        ]);
+    }
+
+    /**
+     * @param  Collection<int, array<string, mixed>>  $courses
+     * @return array<string, int>
+     */
+    private function aggregateStats($courses): array
+    {
+        return [
+            'totalCourses' => $courses->count(),
+            'totalChapters' => $courses->sum('chapters_count'),
+            'totalLessons' => $courses->sum('lessons_count'),
+            'totalProblems' => $courses->sum('problems_count'),
+            'solvedProblems' => $courses->sum('solved_count'),
+        ];
     }
 
     /**
@@ -45,6 +64,11 @@ class CourseController extends Controller
             'lessons_count' => $items->where('type', 'lesson')->count(),
             'problems_count' => $problems->count(),
             'solved_count' => $problems->filter(fn (ChapterItem $i): bool => in_array($i->problem_id, $solvedIds, true))->count(),
+            'chapters' => $course->chapters->map(fn (CourseChapter $ch): array => [
+                'id' => $ch->id,
+                'slug' => $ch->slug,
+                'title' => $ch->title,
+            ])->values(),
         ];
     }
 

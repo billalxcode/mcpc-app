@@ -1,3 +1,9 @@
+export interface CourseChapterChip {
+    id: number;
+    slug: string;
+    title: string;
+}
+
 export interface CourseSummary {
     id: number;
     slug: string;
@@ -7,6 +13,15 @@ export interface CourseSummary {
     lessons_count?: number;
     problems_count?: number;
     solved_count?: number;
+    chapters?: CourseChapterChip[];
+}
+
+export interface CourseArchiveStats {
+    totalCourses: number;
+    totalChapters: number;
+    totalLessons: number;
+    totalProblems: number;
+    solvedProblems: number;
 }
 
 export interface ChapterItemRow {

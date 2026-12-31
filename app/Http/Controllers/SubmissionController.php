@@ -7,6 +7,7 @@ use App\Jobs\JudgeSubmissionJob;
 use App\Models\Problem;
 use App\Models\Submission;
 use App\Models\SubmissionResult;
+use App\Services\Submission\SubmissionAnalyticsService;
 use App\Services\Submission\SubmissionCreationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,7 +17,10 @@ use Inertia\Response;
 
 class SubmissionController extends Controller
 {
-    public function __construct(private SubmissionCreationService $creationService) {}
+    public function __construct(
+        private SubmissionCreationService $creationService,
+        private SubmissionAnalyticsService $analyticsService,
+    ) {}
 
     public function index(Request $request): Response
     {
@@ -34,7 +38,17 @@ class SubmissionController extends Controller
             ->withQueryString()
             ->through(fn (Submission $sub): array => $this->mapListRow($sub));
 
-        return Inertia::render('Submissions/Index', ['submissions' => $submissions, 'filters' => $filters]);
+        $baseQuery = Submission::query();
+
+        return Inertia::render('Submissions/Index', [
+            'submissions' => $submissions,
+            'filters' => $filters,
+            'analytics' => [
+                'verdictStatus' => $this->analyticsService->buildVerdictStatus($baseQuery),
+                'activityTrend' => $this->analyticsService->buildActivityTrend($baseQuery),
+                'performance' => $this->analyticsService->buildPerformanceStats($baseQuery),
+            ],
+        ]);
     }
 
     public function store(Request $request, Problem $problem): RedirectResponse
