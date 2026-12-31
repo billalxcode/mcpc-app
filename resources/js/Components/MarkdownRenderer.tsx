@@ -4,6 +4,7 @@ import ReactMarkdown from 'react-markdown';
 import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
 import SyntaxCodeBlock from '@/Components/atoms/SyntaxCodeBlock';
+import MermaidDiagram from '@/Components/atoms/MermaidDiagram';
 
 function extractCodeText(children: ReactNode): string {
     if (typeof children === 'string') {
@@ -29,6 +30,10 @@ function extractCodeLanguage(children: ReactNode): string {
 function CodeBlock({ children }: { children?: ReactNode }) {
     const raw = extractCodeText(children).replace(/\n$/, '');
     const language = extractCodeLanguage(children);
+
+    if (language.toLowerCase() === 'mermaid') {
+        return <MermaidDiagram code={raw} />;
+    }
 
     return <SyntaxCodeBlock code={raw} language={language} />;
 }
