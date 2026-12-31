@@ -1,11 +1,17 @@
 import { router } from '@inertiajs/react';
 import MarkdownRenderer from '@/Components/MarkdownRenderer';
 import Button from '@/Components/atoms/Button';
-import Pill from '@/Components/atoms/Pill';
+import Pill, { type PillTone } from '@/Components/atoms/Pill';
 import SurfaceCard from '@/Components/atoms/SurfaceCard';
 import { useCountdown } from '@/hooks/useCountdown';
 import type { ContestDetail } from '@/types/contest';
 import { formatDateTime } from '@/utils/format';
+
+const STATUS_LABELS: Record<string, { label: string; tone: PillTone }> = {
+    running: { label: 'Berlangsung', tone: 'emerald' },
+    upcoming: { label: 'Akan Datang', tone: 'cobalt' },
+    ended: { label: 'Selesai', tone: 'neutral' },
+};
 
 function ContestActionButtons({
     contest,
@@ -19,7 +25,11 @@ function ContestActionButtons({
 
     return (
         <div className="flex flex-wrap items-center gap-2.5">
-            <Button variant="outline" size="sm" href={`/contests/${contest.slug}/scoreboard`}>Live Scoreboard</Button>
+            {contest.status !== 'upcoming' && (
+                <Button variant="outline" size="sm" href={`/contests/${contest.slug}/scoreboard`}>
+                    {contest.status === 'running' ? 'Live Scoreboard' : 'Lihat Scoreboard'}
+                </Button>
+            )}
             {canVirtual && (
                 <Button variant="obsidian" size="sm" onClick={() => router.post(`/contests/${contest.slug}/virtual`)}>
                     Mulai Virtual Contest
@@ -46,22 +56,26 @@ export default function ContestHeaderCard({
     isAuthenticated: boolean;
 }) {
     const countdown = useCountdown(contest.start_at, contest.end_at);
+    const status = STATUS_LABELS[contest.status] ?? STATUS_LABELS.ended;
+    const countdownStyle = contest.status === 'ended'
+        ? 'bg-[#F2F2F2] text-[#4C4C4C]'
+        : 'bg-[#141416] text-white';
 
     return (
         <SurfaceCard>
             <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                        <Pill tone="chip" className="font-mono uppercase">{contest.type}</Pill>
-                        <Pill tone={contest.status === 'running' ? 'emerald' : contest.status === 'upcoming' ? 'cobalt' : 'neutral'} className="uppercase">
-                            {contest.status}
-                        </Pill>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                        <Pill tone={status.tone}>{status.label}</Pill>
+                        <span className="font-mono text-xs font-semibold uppercase text-[#767A82]">{contest.type}</span>
                     </div>
                     <h1 className="mt-3 text-[28px] font-normal tracking-[-0.025em] text-[#141416]">{contest.title}</h1>
-                    <p className="mt-1 text-xs text-[#767A82]">
-                        Mulai {formatDateTime(contest.start_at)} sampai {formatDateTime(contest.end_at)}
+                    <p className="mt-1.5 text-xs text-[#767A82]">
+                        {formatDateTime(contest.start_at)} sampai {formatDateTime(contest.end_at)}
                     </p>
-                    <p className="btn-obsidian mt-3 inline-flex rounded-full px-3.5 py-1 font-mono text-xs font-medium">{countdown}</p>
+                    <p className={`mt-3 inline-flex rounded-full px-3.5 py-1 font-mono text-xs font-medium ${countdownStyle}`}>
+                        {countdown}
+                    </p>
                 </div>
                 <ContestActionButtons contest={contest} isAuthenticated={isAuthenticated} />
             </div>

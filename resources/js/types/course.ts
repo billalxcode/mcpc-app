@@ -4,6 +4,9 @@ export interface CourseSummary {
     title: string;
     description_md: string | null;
     chapters_count: number;
+    lessons_count?: number;
+    problems_count?: number;
+    solved_count?: number;
 }
 
 export interface ChapterItemRow {

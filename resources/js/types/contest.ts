@@ -12,6 +12,7 @@ export interface ContestSummary {
     start_at: string;
     end_at: string;
     participants_count: number;
+    problems_count?: number;
 }
 
 export interface ContestDetail {

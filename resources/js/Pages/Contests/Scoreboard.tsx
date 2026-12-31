@@ -1,5 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useMemo } from 'react';
+import Icon from '@/Components/atoms/Icon';
+import Pill from '@/Components/atoms/Pill';
 import ScoreboardTable from '@/Components/contests/ScoreboardTable';
 import PageHeader from '@/Components/molecules/PageHeader';
 import RegionToggle from '@/Components/ui/RegionToggle';
@@ -28,20 +30,24 @@ export default function Scoreboard({
         <AppLayout>
             <Head title={`Scoreboard - ${contest.title}`} />
             <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-8">
-                <div>
-                    <Link href={`/contests/${contest.slug}`} className="text-xs font-medium text-[#767A82] hover:text-[#141416]">
-                        Kembali ke Kontes
+                <div className="space-y-3">
+                    <Link href={`/contests/${contest.slug}`} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-medium text-[#4C4C4C] shadow-xs transition hover:text-[#141416]">
+                        <Icon name="arrow-left" className="h-3.5 w-3.5" />
+                        <span>Kembali ke Kontes</span>
                     </Link>
-                    <div className="mt-2">
-                        <PageHeader title={`Scoreboard: ${contest.title}`} actions={<RegionToggle region={region} onChange={switchRegion} />} />
-                    </div>
+                    <PageHeader
+                        title={`Scoreboard: ${contest.title}`}
+                        subtitle={`${contest.type.toUpperCase()}, ${scoreboard.rows.length} peserta`}
+                        actions={<RegionToggle region={region} onChange={switchRegion} />}
+                    />
                 </div>
                 {scoreboard.is_frozen && (
-                    <div className="rounded-2xl border border-[#C7DDFF] bg-[#EAF2FF] px-5 py-3 text-sm text-[#125AD6]">
-                        Scoreboard sedang dalam masa <strong>Freeze</strong> menjelang akhir kontes.
+                    <div className="flex items-center gap-2 rounded-2xl border border-[#C7DDFF] bg-[#EAF2FF] px-5 py-3 text-sm text-[#125AD6]">
+                        <Pill tone="cobalt">Frozen</Pill>
+                        <span>Scoreboard dibekukan menjelang akhir kontes.</span>
                     </div>
                 )}
-                <ScoreboardTable type={contest.type} problems={scoreboard.problems} rows={scoreboard.rows} />
+                <ScoreboardTable contestSlug={contest.slug} type={contest.type} problems={scoreboard.problems} rows={scoreboard.rows} />
             </div>
         </AppLayout>
     );

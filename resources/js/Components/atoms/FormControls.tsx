@@ -1,6 +1,7 @@
 import {
     Children,
     isValidElement,
+    useState,
     type InputHTMLAttributes,
     type ReactNode,
     type SelectHTMLAttributes,
@@ -29,6 +30,24 @@ function findSelectedLabel(
 
 export function FormInput({ className = '', ...props }: InputHTMLAttributes<HTMLInputElement>) {
     return <input {...props} className={`block ${withWidth(className)}`} />;
+}
+
+export function FormPasswordInput({ className = '', ...props }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>) {
+    const [visible, setVisible] = useState(false);
+
+    return (
+        <div className="relative w-full">
+            <input {...props} type={visible ? 'text' : 'password'} className={`block ${withWidth(className)} pr-10`} />
+            <button
+                type="button"
+                aria-label={visible ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                onClick={() => setVisible((v) => !v)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-[#767A82] hover:bg-[#F2F2F2] hover:text-[#141416]"
+            >
+                <Icon name={visible ? 'eye-off' : 'eye'} className="h-4 w-4" />
+            </button>
+        </div>
+    );
 }
 
 export function FormSelect({ className = '', children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {

@@ -14,12 +14,38 @@ use Inertia\Response;
 
 class CourseController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        $courses = Course::query()->where('is_published', true)->withCount('chapters')->orderBy('order')->get()
-            ->map(fn (Course $c): array => ['id' => $c->id, 'slug' => $c->slug, 'title' => $c->title, 'description_md' => $c->description_md, 'chapters_count' => $c->chapters_count]);
+        $solvedIds = $this->solvedProblemIds($request->user());
+        $courses = Course::query()
+            ->where('is_published', true)
+            ->with('chapters.items:id,chapter_id,type,problem_id')
+            ->orderBy('order')
+            ->get()
+            ->map(fn (Course $c): array => $this->mapCourseSummary($c, $solvedIds));
 
         return Inertia::render('Courses/Index', ['courses' => $courses]);
+    }
+
+    /**
+     * @param  array<int, int>  $solvedIds
+     * @return array<string, mixed>
+     */
+    private function mapCourseSummary(Course $course, array $solvedIds): array
+    {
+        $items = $course->chapters->flatMap(fn (CourseChapter $ch) => $ch->items);
+        $problems = $items->where('type', 'problem');
+
+        return [
+            'id' => $course->id,
+            'slug' => $course->slug,
+            'title' => $course->title,
+            'description_md' => $course->description_md,
+            'chapters_count' => $course->chapters->count(),
+            'lessons_count' => $items->where('type', 'lesson')->count(),
+            'problems_count' => $problems->count(),
+            'solved_count' => $problems->filter(fn (ChapterItem $i): bool => in_array($i->problem_id, $solvedIds, true))->count(),
+        ];
     }
 
     public function show(Request $request, Course $course): Response

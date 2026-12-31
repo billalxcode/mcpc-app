@@ -1,7 +1,7 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import Button from '@/Components/atoms/Button';
-import { FormCheckbox, FormInput } from '@/Components/atoms/FormControls';
+import { FormCheckbox, FormInput, FormPasswordInput } from '@/Components/atoms/FormControls';
 import SurfaceCard from '@/Components/atoms/SurfaceCard';
 import FormField from '@/Components/molecules/FormField';
 import AppLayout from '@/Layouts/AppLayout';
@@ -24,8 +24,8 @@ export default function Login() {
                         <FormField label="Email" htmlFor="email" error={errors.email}>
                             <FormInput id="email" type="email" value={data.email} onChange={(e) => setData('email', e.target.value)} required autoFocus />
                         </FormField>
-                        <FormField label="Kata Sandi" htmlFor="password" error={errors.password}>
-                            <FormInput id="password" type="password" value={data.password} onChange={(e) => setData('password', e.target.value)} required />
+                        <FormField label="Kata Sandi" htmlFor="password" hint="Lupa kata sandi? Hubungi panitia atau admin MCPC." error={errors.password}>
+                            <FormPasswordInput id="password" value={data.password} onChange={(e) => setData('password', e.target.value)} required />
                         </FormField>
                         <FormCheckbox label="Ingat saya" checked={data.remember} onChange={(v) => setData('remember', v)} />
                         <Button type="submit" variant="obsidian" disabled={processing} className="w-full">

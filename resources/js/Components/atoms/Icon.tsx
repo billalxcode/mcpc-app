@@ -23,7 +23,9 @@ export type IconName =
     | 'maximize'
     | 'minimize'
     | 'copy'
-    | 'upload';
+    | 'upload'
+    | 'eye'
+    | 'eye-off';
 
 const ICON_PATHS: Record<IconName, readonly string[]> = {
     'folder-problem': [
@@ -93,6 +95,13 @@ const ICON_PATHS: Record<IconName, readonly string[]> = {
     minimize: ['M4 14h6v6', 'M20 10h-6V4', 'M14 10l7-7', 'M3 21l7-7'],
     copy: ['M9 9h10v10H9z', 'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'],
     upload: ['M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4', 'm17 8-5-5-5 5', 'M12 3v12'],
+    eye: ['M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z'],
+    'eye-off': [
+        'M9.88 9.88a3 3 0 1 0 4.24 4.24',
+        'M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68',
+        'M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61',
+        'M2 2l20 20',
+    ],
 };
 
 export default function Icon({

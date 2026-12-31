@@ -23,7 +23,7 @@ class ContestController extends Controller
     {
         $contests = Contest::query()
             ->where('is_public', true)
-            ->withCount('participants')
+            ->withCount(['participants', 'problems'])
             ->orderByDesc('start_at')
             ->get()
             ->map(fn (Contest $contest): array => $this->mapContestSummary($contest));
@@ -154,6 +154,7 @@ class ContestController extends Controller
             'type' => $contest->type->value, 'status' => $this->resolveStatus($contest),
             'start_at' => $contest->start_at->toIso8601String(), 'end_at' => $contest->end_at->toIso8601String(),
             'participants_count' => $contest->participants_count,
+            'problems_count' => (int) ($contest->problems_count ?? 0),
         ];
     }
 
