@@ -30,12 +30,35 @@ class AssessmentGradingService
         );
     }
 
+    public function startAttempt(User $user, ChapterItem $item): UserItemProgress
+    {
+        $this->assertCanAttempt($user, $item);
+        $progress = UserItemProgress::firstOrCreate(
+            ['user_id' => $user->id, 'chapter_item_id' => $item->id],
+            ['status' => 'in_progress'],
+        );
+        if ($progress->started_at === null) {
+            $progress->update(['started_at' => now(), 'status' => $progress->status === 'not_started' ? 'in_progress' : $progress->status]);
+        }
+
+        return $progress->fresh();
+    }
+
+    public function resetUserAttempts(User $user, ChapterItem $item): void
+    {
+        DB::transaction(function () use ($user, $item): void {
+            AssessmentAttempt::query()->where('user_id', $user->id)->where('chapter_item_id', $item->id)->delete();
+            UserItemProgress::query()->where('user_id', $user->id)->where('chapter_item_id', $item->id)->delete();
+        });
+    }
+
     /**
      * @param  array<int|string, int|null>  $answers
      */
     public function submitAttempt(User $user, ChapterItem $item, array $answers): AssessmentAttempt
     {
         $this->assertCanAttempt($user, $item);
+        $this->assertWithinTimeLimit($user, $item);
         $questions = $item->questions()->with('options')->get();
         abort_if($questions->isEmpty(), 422, 'Belum ada pertanyaan pada evaluasi ini.');
 
@@ -60,6 +83,19 @@ class AssessmentGradingService
         abort_unless($this->canAttempt($user, $item), 403, 'Kesempatan mengerjakan evaluasi ini sudah habis.');
     }
 
+    private function assertWithinTimeLimit(User $user, ChapterItem $item): void
+    {
+        if ($item->time_limit_minutes === null) {
+            return;
+        }
+        $progress = UserItemProgress::query()->where('user_id', $user->id)->where('chapter_item_id', $item->id)->first();
+        if ($progress?->started_at === null) {
+            return;
+        }
+        $deadline = $progress->started_at->addMinutes($item->time_limit_minutes)->addSeconds(15);
+        abort_if(now()->gt($deadline), 422, 'Batas waktu pengerjaan evaluasi telah berakhir.');
+    }
+
     /**
      * @param  Collection<int, AssessmentQuestion>  $questions
      * @param  array<int|string, int|null>  $answers
@@ -69,12 +105,15 @@ class AssessmentGradingService
         $eval = $this->evaluateAnswers($questions, $answers);
         $passed = $this->isPassed($item, $eval['score'], $eval['correct']);
         $attemptNumber = AssessmentAttempt::query()->where('user_id', $user->id)->where('chapter_item_id', $item->id)->count() + 1;
+        $existing = UserItemProgress::query()->where('user_id', $user->id)->where('chapter_item_id', $item->id)->first();
+
+        $startedAt = $existing?->started_at ?? now();
 
         $attempt = AssessmentAttempt::create([
             'user_id' => $user->id, 'chapter_item_id' => $item->id, 'attempt_number' => $attemptNumber,
             'score' => $eval['score'], 'correct_count' => $eval['correct'], 'wrong_count' => $eval['wrong'],
             'total_questions' => $questions->count(), 'is_passed' => $passed,
-            'started_at' => now(), 'submitted_at' => now(),
+            'started_at' => $startedAt, 'submitted_at' => now(),
         ]);
 
         foreach ($eval['rows'] as $row) {
@@ -135,6 +174,7 @@ class AssessmentGradingService
                 'best_score' => max($existing?->best_score ?? 0, $score),
                 'last_score' => $score,
                 'attempts_count' => $attempts,
+                'started_at' => null,
                 'completed_at' => $finalPassed ? ($existing?->completed_at ?? now()) : $existing?->completed_at,
                 'passed_at' => $finalPassed ? ($existing?->passed_at ?? now()) : $existing?->passed_at,
             ],

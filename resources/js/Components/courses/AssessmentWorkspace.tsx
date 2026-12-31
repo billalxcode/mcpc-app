@@ -1,11 +1,23 @@
 import { router, usePage } from '@inertiajs/react';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import MarkdownRenderer from '@/Components/MarkdownRenderer';
 import Button from '@/Components/atoms/Button';
 import Icon from '@/Components/atoms/Icon';
 import Pill from '@/Components/atoms/Pill';
 import type { SharedPageProps } from '@/types';
 import type { AssessmentAttemptRow, AssessmentQuestionRow, ChapterItemRow } from '@/types/course';
+
+function formatCountdown(seconds: number): string {
+    const clamped = Math.max(0, seconds);
+    const mins = Math.floor(clamped / 60);
+    const secs = clamped % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+function calcRemainingSeconds(startedAt: string, limitMinutes: number): number {
+    const endMs = new Date(startedAt).getTime() + limitMinutes * 60_000;
+    return Math.max(0, Math.floor((endMs - Date.now()) / 1000));
+}
 
 function RequirementPills({ item }: { item: ChapterItemRow }) {
     const typeLabel = item.normalized_type === 'examination' ? 'Ujian' : 'Kuis';
@@ -15,9 +27,47 @@ function RequirementPills({ item }: { item: ChapterItemRow }) {
             <Pill tone={item.normalized_type === 'examination' ? 'magenta' : 'cobalt'}>{typeLabel}</Pill>
             {item.passing_score != null && <Pill tone="chip">Min. Skor {item.passing_score}</Pill>}
             {item.min_correct != null && <Pill tone="chip">Min. {item.min_correct} Benar</Pill>}
+            {item.time_limit_minutes != null && <Pill tone="chip">{item.time_limit_minutes} Menit</Pill>}
             <Pill tone="chip">
                 {item.allow_retake === false ? '1x Kesempatan' : item.max_attempts ? `Maks. ${item.max_attempts}x` : 'Boleh Mengulang'}
             </Pill>
+        </div>
+    );
+}
+
+function ExamCountdownBar({
+    startedAt,
+    limitMinutes,
+    onExpire,
+}: {
+    startedAt: string;
+    limitMinutes: number;
+    onExpire: () => void;
+}) {
+    const [remaining, setRemaining] = useState(() => calcRemainingSeconds(startedAt, limitMinutes));
+    const expiredRef = useRef(false);
+
+    useEffect(() => {
+        expiredRef.current = false;
+        const tick = () => {
+            const left = calcRemainingSeconds(startedAt, limitMinutes);
+            setRemaining(left);
+            if (left <= 0 && !expiredRef.current) {
+                expiredRef.current = true;
+                onExpire();
+            }
+        };
+        tick();
+        const id = window.setInterval(tick, 1000);
+        return () => window.clearInterval(id);
+    }, [startedAt, limitMinutes, onExpire]);
+
+    const urgent = remaining <= 60;
+
+    return (
+        <div className={`mt-4 flex items-center justify-between rounded-2xl border px-4 py-3 text-xs font-medium ${urgent ? 'border-[#F5C2C7] bg-[#FEE2E2] text-[#C82333]' : 'border-[#EAECEF] bg-[#F6F7F9] text-[#141416]'}`}>
+            <span>Sisa Waktu Pengerjaan</span>
+            <span className="font-mono text-sm font-semibold tabular-kpi">{formatCountdown(remaining)}</span>
         </div>
     );
 }
@@ -132,15 +182,27 @@ export default function AssessmentWorkspace({
     const [submitting, setSubmitting] = useState(false);
 
     const reviewMode = latest !== null && !retaking;
+    const needsTimerStart = Boolean(item.time_limit_minutes) && !reviewMode && !item.started_at;
 
-    const handleSubmit = (e: FormEvent) => {
-        e.preventDefault();
+    const submitAnswers = () => {
+        if (submitting) {
+            return;
+        }
         setSubmitting(true);
         router.post(`/courses/${courseSlug}/items/${item.id}/attempt`, { answers }, {
             preserveScroll: true,
             onSuccess: () => setRetaking(false),
             onFinish: () => setSubmitting(false),
         });
+    };
+
+    const handleSubmit = (e: FormEvent) => {
+        e.preventDefault();
+        submitAnswers();
+    };
+
+    const handleStart = () => {
+        router.post(`/courses/${courseSlug}/items/${item.id}/start`, {}, { preserveScroll: true });
     };
 
     return (
@@ -172,9 +234,22 @@ export default function AssessmentWorkspace({
                 />
             )}
 
+            {auth.user && !reviewMode && item.time_limit_minutes && item.started_at && (
+                <ExamCountdownBar startedAt={item.started_at} limitMinutes={item.time_limit_minutes} onExpire={submitAnswers} />
+            )}
+
             {auth.user && questions.length === 0 ? (
                 <div className="mt-5 rounded-2xl bg-[#F6F7F9] p-6 text-center text-xs text-[#5E626A]">
                     Belum ada soal pada evaluasi ini.
+                </div>
+            ) : auth.user && needsTimerStart ? (
+                <div className="mt-6 rounded-2xl bg-[#F6F7F9] p-6 text-center">
+                    <p className="text-sm text-[#4C4C4C]">Evaluasi ini memiliki batas waktu {item.time_limit_minutes} menit setelah dimulai.</p>
+                    <div className="mt-4">
+                        <Button variant="obsidian" onClick={handleStart}>
+                            Mulai Ujian ({item.time_limit_minutes} Menit)
+                        </Button>
+                    </div>
                 </div>
             ) : auth.user ? (
                 <form onSubmit={handleSubmit} className="mt-6 space-y-4">

@@ -1,5 +1,6 @@
 import MarkdownRenderer from '@/Components/MarkdownRenderer';
 import AssessmentWorkspace from '@/Components/courses/AssessmentWorkspace';
+import ReadingPlaygroundPanel from '@/Components/courses/ReadingPlaygroundPanel';
 import Button from '@/Components/atoms/Button';
 import GlowIconBadge from '@/Components/atoms/GlowIconBadge';
 import HatchedTrack from '@/Components/atoms/HatchedTrack';
@@ -95,7 +96,7 @@ function ExerciseSpecStrip({ problem }: { problem: CourseProblemMeta }) {
     );
 }
 
-function LessonView({ step, isRead, onToggleRead }: { step: CourseStep; isRead: boolean; onToggleRead: () => void }) {
+function LessonView({ courseSlug, step, isRead, onToggleRead }: { courseSlug: string; step: CourseStep; isRead: boolean; onToggleRead: () => void }) {
     const content = step.item.content_md ?? '';
     const metrics = analyzeLessonContent(content);
 
@@ -117,6 +118,7 @@ function LessonView({ step, isRead, onToggleRead }: { step: CourseStep; isRead: 
                 </Button>
             </div>
             <div className="mt-6"><MarkdownRenderer content={content} /></div>
+            <ReadingPlaygroundPanel courseSlug={courseSlug} markdown={content} />
         </div>
     );
 }
@@ -182,7 +184,7 @@ export default function CourseWorkspacePane({
             {step.item.locked ? (
                 <LockedStepNotice step={step} firstIncompleteId={firstIncompleteId} onSelectStep={onSelectStep} />
             ) : kind === 'reading' ? (
-                <LessonView step={step} isRead={done} onToggleRead={onToggleRead} />
+                <LessonView courseSlug={courseSlug} step={step} isRead={done} onToggleRead={onToggleRead} />
             ) : kind === 'quiz' || kind === 'examination' ? (
                 <AssessmentWorkspace courseSlug={courseSlug} item={step.item} chapterNumber={step.chapterNumber} chapterTitle={step.chapterTitle} />
             ) : (

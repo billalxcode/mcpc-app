@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\Verdict;
 use App\Models\ContestParticipant;
+use App\Models\CourseCertificate;
 use App\Models\Problem;
 use App\Models\Submission;
 use App\Models\User;
@@ -27,7 +28,27 @@ class UserProfileController extends Controller
             'recentSubmissions' => $this->loadRecentSubmissions($user),
             'verdictStatus' => $this->analytics->buildVerdictStatus($userSubmissions),
             'activityTrend' => $this->analytics->buildActivityTrend($userSubmissions),
+            'certificates' => $this->loadCertificates($user),
         ]);
+    }
+
+    /**
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function loadCertificates(User $user): Collection
+    {
+        return CourseCertificate::query()
+            ->where('user_id', $user->id)
+            ->with('course:id,slug,title')
+            ->latest('issued_at')
+            ->get()
+            ->map(fn (CourseCertificate $c): array => [
+                'certificate_code' => $c->certificate_code,
+                'course_slug' => $c->course->slug,
+                'course_title' => $c->course->title,
+                'final_score' => $c->final_score,
+                'issued_at' => $c->issued_at?->toIso8601String(),
+            ]);
     }
 
     /**

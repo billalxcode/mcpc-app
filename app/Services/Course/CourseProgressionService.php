@@ -7,6 +7,7 @@ use App\Models\AssessmentAttempt;
 use App\Models\ChapterItem;
 use App\Models\ChapterItemPrerequisite;
 use App\Models\Course;
+use App\Models\CourseCertificate;
 use App\Models\CourseChapter;
 use App\Models\Submission;
 use App\Models\User;
@@ -15,6 +16,8 @@ use Illuminate\Support\Collection;
 
 class CourseProgressionService
 {
+    public function __construct(private CourseCertificateService $certificates) {}
+
     /**
      * @return array<string, mixed>
      */
@@ -25,7 +28,7 @@ class CourseProgressionService
         $problemBestMap = $this->loadProblemBestMap($user, $course);
         $attemptMap = $this->loadLatestAttemptMap($user, $itemIds);
 
-        return $this->assembleState($course, $progressMap, $problemBestMap, $attemptMap);
+        return $this->assembleState($course, $user, $progressMap, $problemBestMap, $attemptMap);
     }
 
     public function isItemUnlocked(ChapterItem $item, ?User $user): bool
@@ -128,6 +131,7 @@ class CourseProgressionService
      */
     private function assembleState(
         Course $course,
+        ?User $user,
         Collection $progressMap,
         array $problemBestMap,
         Collection $attemptMap,
@@ -135,13 +139,32 @@ class CourseProgressionService
         $resolved = $this->resolveAllItemStatuses($course, $progressMap, $problemBestMap);
         $chapterLocks = $this->resolveChapterLocks($course, $resolved);
         $itemLocks = $this->resolveItemLocks($course, $resolved, $chapterLocks);
+        $summary = $this->buildCourseSummary($resolved);
+        $certificate = $this->certificates->syncForUser($course, $user, $resolved, $summary['average_score']);
 
         return [
             'resolved' => $resolved,
             'chapter_locks' => $chapterLocks,
             'item_locks' => $itemLocks,
             'attempt_map' => $attemptMap,
-            'summary' => $this->buildCourseSummary($resolved),
+            'summary' => $summary,
+            'certificate' => $this->mapCertificate($certificate),
+        ];
+    }
+
+    /**
+     * @return array{certificate_code: string, final_score: int, issued_at: string|null}|null
+     */
+    private function mapCertificate(?CourseCertificate $cert): ?array
+    {
+        if (! $cert) {
+            return null;
+        }
+
+        return [
+            'certificate_code' => $cert->certificate_code,
+            'final_score' => $cert->final_score,
+            'issued_at' => $cert->issued_at?->toIso8601String(),
         ];
     }
 
@@ -180,6 +203,7 @@ class CourseProgressionService
             'best_score' => $prog?->best_score ?? 0,
             'last_score' => $prog?->last_score ?? 0,
             'attempts_count' => $prog?->attempts_count ?? 0,
+            'started_at' => $prog?->started_at?->toIso8601String(),
             'done' => $done,
         ];
     }

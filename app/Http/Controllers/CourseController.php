@@ -9,17 +9,22 @@ use App\Models\AssessmentOption;
 use App\Models\AssessmentQuestion;
 use App\Models\ChapterItem;
 use App\Models\Course;
+use App\Models\CourseCertificate;
 use App\Models\CourseChapter;
 use App\Models\Problem;
 use App\Models\Submission;
 use App\Models\User;
 use App\Services\Course\AssessmentGradingService;
 use App\Services\Course\CourseProgressionService;
+use App\Services\Grader\GraderClientInterface;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Throwable;
 
 class CourseController extends Controller
 {
@@ -69,6 +74,14 @@ class CourseController extends Controller
         return back()->with('success', 'Materi ditandai selesai.');
     }
 
+    public function startAttempt(Request $request, Course $course, ChapterItem $item): RedirectResponse
+    {
+        abort_unless($item->chapter->course_id === $course->id, 404);
+        $this->grading->startAttempt($request->user(), $item);
+
+        return back();
+    }
+
     public function submitAttempt(Request $request, Course $course, ChapterItem $item): RedirectResponse
     {
         abort_unless($item->chapter->course_id === $course->id, 404);
@@ -79,6 +92,65 @@ class CourseController extends Controller
             : "Skor Anda {$attempt->score} ({$attempt->correct_count}/{$attempt->total_questions} benar). Belum mencapai syarat lulus.";
 
         return back()->with($attempt->is_passed ? 'success' : 'error', $msg);
+    }
+
+    public function runCode(Request $request, Course $course, GraderClientInterface $grader): JsonResponse
+    {
+        if (! $course->is_published && ! $request->user()?->isSetterOrAdmin()) {
+            abort(404);
+        }
+        $codes = array_keys(config('grader.languages', []));
+        $validated = $request->validate([
+            'language_code' => ['required', 'string', Rule::in($codes)],
+            'source_code' => ['required', 'string', 'max:262144'],
+            'stdin' => ['nullable', 'string', 'max:1048576'],
+        ]);
+
+        return $this->executePlayground($grader, $validated);
+    }
+
+    public function showCertificate(CourseCertificate $certificate): Response
+    {
+        $certificate->load(['user:id,name,username,institution,city,is_majalengka_verified', 'course:id,slug,title']);
+
+        return Inertia::render('Courses/Certificate', [
+            'certificate' => [
+                'certificate_code' => $certificate->certificate_code,
+                'final_score' => $certificate->final_score,
+                'issued_at' => $certificate->issued_at?->toIso8601String(),
+                'recipient' => [
+                    'name' => $certificate->user->name,
+                    'username' => $certificate->user->username,
+                    'institution' => $certificate->user->institution,
+                    'city' => $certificate->user->city,
+                    'is_majalengka_verified' => $certificate->user->is_majalengka_verified,
+                ],
+                'course' => [
+                    'slug' => $certificate->course->slug,
+                    'title' => $certificate->course->title,
+                ],
+            ],
+        ]);
+    }
+
+    /**
+     * @param  array{language_code: string, source_code: string, stdin?: string|null}  $validated
+     */
+    private function executePlayground(GraderClientInterface $grader, array $validated): JsonResponse
+    {
+        try {
+            $res = $grader->runSample($validated['language_code'], $validated['source_code'], (string) ($validated['stdin'] ?? ''), 2000, 262144);
+            $verdict = $res['verdict'] instanceof Verdict ? $res['verdict'] : Verdict::SystemError;
+
+            return response()->json([
+                'compiled' => $res['compiled'], 'compile_output' => $res['compile_output'],
+                'compile_time_ms' => $res['compile_time_ms'], 'verdict' => $verdict->value,
+                'verdict_label' => $verdict->label(), 'stdout' => $res['stdout'],
+                'time_ms' => $res['time_ms'], 'memory_kb' => $res['memory_kb'],
+            ]);
+        } catch (Throwable) {
+            return response()->json(['message' => 'Worker sandbox tidak merespons.'], 502);
+        }
     }
 
     /**
@@ -152,6 +224,7 @@ class CourseController extends Controller
         return [
             'id' => $course->id, 'slug' => $course->slug, 'title' => $course->title,
             'description_md' => $course->description_md ?? '', 'summary' => $state['summary'],
+            'certificate' => $state['certificate'],
             'chapters' => $course->chapters->map(fn (CourseChapter $ch): array => $this->mapChapter($ch, $user, $counts, $state)),
         ];
     }
@@ -196,7 +269,8 @@ class CourseController extends Controller
             'attempts_count' => $itemState['attempts_count'], 'locked' => $lockReason !== null, 'lock_reason' => $lockReason,
             'is_required' => $item->is_required, 'passing_score' => $item->passing_score, 'min_correct' => $item->min_correct,
             'allow_retake' => $item->allow_retake, 'max_attempts' => $item->max_attempts,
-            'time_limit_minutes' => $item->time_limit_minutes, 'can_attempt' => $canAttempt,
+            'time_limit_minutes' => $item->time_limit_minutes, 'started_at' => $itemState['started_at'] ?? null,
+            'can_attempt' => $canAttempt,
             'questions' => $lockReason === null && $item->isAssessment() ? $this->mapQuestions($item, $latestAttempt) : [],
             'latest_attempt' => $latestAttempt ? $this->mapAttempt($latestAttempt) : null,
         ];

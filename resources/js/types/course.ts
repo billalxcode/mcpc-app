@@ -92,6 +92,7 @@ export interface ChapterItemRow {
     allow_retake?: boolean;
     max_attempts?: number | null;
     time_limit_minutes?: number | null;
+    started_at?: string | null;
     can_attempt?: boolean;
     questions?: AssessmentQuestionRow[];
     latest_attempt?: AssessmentAttemptRow | null;
@@ -114,12 +115,19 @@ export interface CourseDetailSummary {
     average_score: number;
 }
 
+export interface CourseCertificateInfo {
+    certificate_code: string;
+    final_score: number;
+    issued_at: string | null;
+}
+
 export interface CourseDetail {
     id: number;
     slug: string;
     title: string;
     description_md: string;
     summary?: CourseDetailSummary;
+    certificate?: CourseCertificateInfo | null;
     chapters: ChapterRow[];
 }
 

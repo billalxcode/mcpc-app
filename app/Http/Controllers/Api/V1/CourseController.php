@@ -8,6 +8,7 @@ use App\Models\Course;
 use App\Models\CourseChapter;
 use App\Services\Course\AssessmentGradingService;
 use App\Services\Course\CourseProgressionService;
+use App\Services\Grader\GraderClientInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -48,6 +49,7 @@ class CourseController extends Controller
             'course' => [
                 'id' => $course->id, 'slug' => $course->slug, 'title' => $course->title,
                 'description_md' => $course->description_md, 'summary' => $state['summary'],
+                'certificate' => $state['certificate'],
                 'chapters' => $course->chapters->map(fn (CourseChapter $ch): array => [
                     'id' => $ch->id, 'slug' => $ch->slug, 'title' => $ch->title,
                     'locked' => ($state['chapter_locks'][$ch->id] ?? null) !== null,
@@ -73,6 +75,14 @@ class CourseController extends Controller
         return response()->json(['progress' => $progress]);
     }
 
+    public function startAttempt(Request $request, Course $course, ChapterItem $item): JsonResponse
+    {
+        abort_unless($item->chapter->course_id === $course->id, 404);
+        $progress = $this->grading->startAttempt($request->user(), $item);
+
+        return response()->json(['progress' => $progress]);
+    }
+
     public function submitAttempt(Request $request, Course $course, ChapterItem $item): JsonResponse
     {
         abort_unless($item->chapter->course_id === $course->id, 404);
@@ -80,5 +90,10 @@ class CourseController extends Controller
         $attempt = $this->grading->submitAttempt($request->user(), $item, $validated['answers']);
 
         return response()->json(['attempt' => $attempt], 201);
+    }
+
+    public function runCode(Request $request, Course $course, GraderClientInterface $grader): JsonResponse
+    {
+        return app(\App\Http\Controllers\CourseController::class)->runCode($request, $course, $grader);
     }
 }

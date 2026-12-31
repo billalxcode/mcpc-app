@@ -58,6 +58,10 @@ export default function Form({ course, problems }: { course: CourseAdminDetail |
     const isEditing = course !== null;
     const form = useForm<CourseFormValues>(buildInitialValues(course));
 
+    const allSteps = (course?.chapters ?? []).flatMap((ch) =>
+        ch.items.map((item) => ({ id: item.id, title: item.title, chapterTitle: ch.title })),
+    );
+
     const submitCourse = (e: FormEvent) => {
         e.preventDefault();
         if (isEditing) {
@@ -89,7 +93,7 @@ export default function Form({ course, problems }: { course: CourseAdminDetail |
                 {isEditing && (
                     <div className="space-y-6">
                         <AddChapterForm courseId={course.id} />
-                        {course.chapters.map((chapter) => <ChapterCard key={chapter.id} courseId={course.id} chapter={chapter} problems={problems} />)}
+                        {course.chapters.map((chapter) => <ChapterCard key={chapter.id} courseId={course.id} chapter={chapter} problems={problems} allSteps={allSteps} />)}
                     </div>
                 )}
             </div>

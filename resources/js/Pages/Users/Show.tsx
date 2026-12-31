@@ -177,18 +177,60 @@ function SubmissionHistoryRow({ sub }: { sub: RecentSubmission }) {
     );
 }
 
+interface EarnedCertificate {
+    certificate_code: string;
+    course_slug: string;
+    course_title: string;
+    final_score: number;
+    issued_at: string | null;
+}
+
+function EarnedCertificatesSection({ certificates }: { certificates: readonly EarnedCertificate[] }) {
+    if (certificates.length === 0) {
+        return null;
+    }
+
+    return (
+        <SurfaceCard className="space-y-4">
+            <div className="flex items-center justify-between">
+                <h2 className="text-[16px] font-medium text-[#141416]">Sertifikat &amp; Badge Kelulusan</h2>
+                <Pill tone="emerald">{certificates.length} Kursus Lulus</Pill>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {certificates.map((cert) => (
+                    <Link
+                        key={cert.certificate_code}
+                        href={`/certificates/${cert.certificate_code}`}
+                        className="flex items-center justify-between gap-3 rounded-2xl border border-[#EAECEF] bg-[#F6F7F9] p-4 transition hover:border-[#141416]"
+                    >
+                        <div className="min-w-0">
+                            <div className="truncate text-sm font-medium text-[#141416]">{cert.course_title}</div>
+                            <div className="mt-1 font-mono text-[11px] text-[#5E626A]">
+                                Skor {cert.final_score}/100
+                            </div>
+                        </div>
+                        <Pill tone="emerald" className="shrink-0">Lihat</Pill>
+                    </Link>
+                ))}
+            </div>
+        </SurfaceCard>
+    );
+}
+
 export default function Show({
     profile,
     solvedProblems,
     recentSubmissions,
     verdictStatus,
     activityTrend,
+    certificates = [],
 }: {
     profile: PublicProfileInfo;
     solvedProblems: SolvedProblem[];
     recentSubmissions: RecentSubmission[];
     verdictStatus: VerdictStatusData;
     activityTrend: ActivityTrendData;
+    certificates?: EarnedCertificate[];
 }) {
     const { auth } = usePage<SharedPageProps>().props;
     const isOwnProfile = auth.user?.username === profile.username;
@@ -261,6 +303,8 @@ export default function Show({
                     <ActivityTrendCard data={activityTrend} />
                     <SolvedProblemsBentoCard problems={solvedProblems} />
                 </section>
+
+                <EarnedCertificatesSection certificates={certificates} />
 
                 <SurfaceCard padding="none" className="overflow-x-auto">
                     <div className="border-b border-[#EAECEF] bg-[#F6F7F9] px-5 py-3.5">

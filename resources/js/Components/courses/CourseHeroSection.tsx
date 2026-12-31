@@ -25,14 +25,15 @@ function ChapterNodeButton({
         <button
             type="button"
             onClick={onSelect}
-            className={`min-w-0 rounded-2xl p-3.5 text-left transition ${isActive ? 'bg-[#F6F7F9] ring-1 ring-[#141416]' : 'bg-[#F6F7F9] hover:bg-[#EEEFF1]'}`}
+            className={`min-w-0 rounded-2xl p-3.5 text-left transition ${isActive ? 'bg-[#F6F7F9] ring-1 ring-[#141416]' : 'bg-[#F6F7F9] hover:bg-[#EEEFF1]'} ${chapter.locked ? 'opacity-75' : ''}`}
         >
             <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#767A82]">
-                    Bab {chapter.order}
+                <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#5E626A]">
+                    {chapter.locked && <Icon name="eye-off" className="h-3 w-3" />}
+                    <span>Bab {chapter.order}</span>
                 </span>
                 <span className="font-mono text-[11px] font-medium text-[#141416] tabular-kpi">
-                    {chapter.completedCount}/{chapter.totalCount}
+                    {chapter.locked ? 'Terkunci' : `${chapter.completedCount}/${chapter.totalCount}`}
                 </span>
             </div>
             <div className="mt-1 truncate text-[13px] font-medium text-[#141416]">
@@ -78,6 +79,7 @@ export default function CourseHeroSection({
                     <Pill tone="chip" className="tabular-kpi">{chapterProgress.length} Bab</Pill>
                     <Pill tone="chip" className="tabular-kpi">{stats.lessonsTotal} Materi</Pill>
                     <Pill tone="chip" className="tabular-kpi">{stats.problemsTotal} Latihan</Pill>
+                    {course.certificate && <Pill tone="emerald">Lulus Kursus</Pill>}
                 </div>
             </div>
 
@@ -95,12 +97,20 @@ export default function CourseHeroSection({
                                 )}
                             </div>
                         </div>
-                        {nextActionId !== null && (
-                            <Button variant="obsidian" size="sm" onClick={() => onSelectStep(nextActionId)}>
-                                <span>{ctaLabel}</span>
-                                <Icon name="arrow-up-right" className="h-3.5 w-3.5" />
-                            </Button>
-                        )}
+                        <div className="flex flex-wrap items-center gap-2">
+                            {course.certificate && (
+                                <Button variant="outline" size="sm" href={`/certificates/${course.certificate.certificate_code}`}>
+                                    <Icon name="trophy" className="h-3.5 w-3.5 text-[#0A7A22]" />
+                                    <span>Lihat Sertifikat</span>
+                                </Button>
+                            )}
+                            {nextActionId !== null && (
+                                <Button variant="obsidian" size="sm" onClick={() => onSelectStep(nextActionId)}>
+                                    <span>{ctaLabel}</span>
+                                    <Icon name="arrow-up-right" className="h-3.5 w-3.5" />
+                                </Button>
+                            )}
+                        </div>
                     </div>
 
                     {chapterProgress.length > 0 && (

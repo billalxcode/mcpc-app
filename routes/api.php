@@ -43,7 +43,9 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/contests/{contest:slug}/clarifications', [ContestController::class, 'storeClarification']);
         Route::patch('/contests/{contest:slug}/clarifications/{clarification}', [ContestController::class, 'answerClarification']);
 
+        Route::post('/courses/{course:slug}/run', [CourseController::class, 'runCode'])->middleware('throttle:30,1');
         Route::post('/courses/{course:slug}/items/{item}/complete', [CourseController::class, 'completeReading']);
+        Route::post('/courses/{course:slug}/items/{item}/start', [CourseController::class, 'startAttempt']);
         Route::post('/courses/{course:slug}/items/{item}/attempt', [CourseController::class, 'submitAttempt']);
     });
 });

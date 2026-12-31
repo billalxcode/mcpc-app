@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['user_id', 'chapter_item_id', 'status', 'best_score', 'last_score', 'attempts_count', 'completed_at', 'passed_at'])]
+#[Fillable(['user_id', 'chapter_item_id', 'status', 'best_score', 'last_score', 'attempts_count', 'started_at', 'completed_at', 'passed_at'])]
 class UserItemProgress extends Model
 {
     protected $table = 'user_item_progress';
@@ -15,7 +15,7 @@ class UserItemProgress extends Model
     {
         return [
             'best_score' => 'integer', 'last_score' => 'integer', 'attempts_count' => 'integer',
-            'completed_at' => 'datetime', 'passed_at' => 'datetime',
+            'started_at' => 'datetime', 'completed_at' => 'datetime', 'passed_at' => 'datetime',
         ];
     }
 

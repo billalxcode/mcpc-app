@@ -75,6 +75,7 @@ class DatabaseSeeder extends Seeder
             'jumlah-subtask' => $problemB,
             ...$extraProblems,
         ]);
+        app(CompetitiveProgrammingCourseSeeder::class)->seedForAuthor($admin);
         $this->seedContests($problemA, $problemB, $mjlUser, $guestUser);
         $this->seedSponsors();
     }

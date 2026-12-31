@@ -38,7 +38,7 @@ class CppBasicCourseSeeder extends Seeder
     {
         $chapter = CourseChapter::updateOrCreate(
             ['course_id' => $course->id, 'slug' => $def['slug']],
-            ['title' => $def['title'], 'order' => $order],
+            ['title' => $def['title'], 'order' => $order, 'require_previous_chapter' => $order > 1],
         );
 
         foreach ($def['items'] as $idx => $item) {

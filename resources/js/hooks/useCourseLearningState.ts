@@ -19,6 +19,8 @@ export interface ChapterProgress {
     order: number;
     totalCount: number;
     completedCount: number;
+    locked: boolean;
+    lockReason: string | null;
     firstIncompleteStepId: number | null;
     firstStepId: number | null;
 }
@@ -135,6 +137,8 @@ function computeChapterProgress(chapters: ChapterRow[], readSet: ReadonlySet<num
             order: idx + 1,
             totalCount: ch.items.length,
             completedCount,
+            locked: Boolean(ch.locked),
+            lockReason: ch.lock_reason ?? null,
             firstIncompleteStepId: firstIncomplete?.id ?? null,
             firstStepId: ch.items[0]?.id ?? null,
         };

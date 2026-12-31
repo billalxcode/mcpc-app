@@ -22,8 +22,11 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
 Route::get('/courses/{course:slug}', [CourseController::class, 'show'])->name('courses.show');
+Route::post('/courses/{course:slug}/run', [CourseController::class, 'runCode'])->middleware('throttle:30,1')->name('courses.run');
 Route::post('/courses/{course:slug}/items/{item}/complete', [CourseController::class, 'completeReading'])->middleware('auth')->name('courses.items.complete');
+Route::post('/courses/{course:slug}/items/{item}/start', [CourseController::class, 'startAttempt'])->middleware('auth')->name('courses.items.start');
 Route::post('/courses/{course:slug}/items/{item}/attempt', [CourseController::class, 'submitAttempt'])->middleware('auth')->name('courses.items.attempt');
+Route::get('/certificates/{certificate:certificate_code}', [CourseController::class, 'showCertificate'])->name('certificates.show');
 Route::get('/leaderboard', [LeaderboardController::class, 'index'])->name('leaderboard.index');
 Route::get('/users/{user:username}', [UserProfileController::class, 'show'])->name('users.show');
 
@@ -135,6 +138,8 @@ Route::middleware(['auth', 'role:admin,setter'])
         Route::delete('/courses/{course}', [AdminCourseController::class, 'destroy'])->name('courses.destroy');
         Route::post('/courses/{course}/chapters', [AdminCourseController::class, 'storeChapter'])
             ->name('courses.chapters.store');
+        Route::patch('/courses/{course}/chapters/{chapter}', [AdminCourseController::class, 'updateChapter'])
+            ->name('courses.chapters.update');
         Route::delete('/courses/{course}/chapters/{chapter}', [AdminCourseController::class, 'destroyChapter'])
             ->name('courses.chapters.destroy');
         Route::post('/courses/{course}/chapters/{chapter}/items', [AdminCourseController::class, 'storeItem'])
@@ -145,4 +150,10 @@ Route::middleware(['auth', 'role:admin,setter'])
             ->name('courses.items.questions.store');
         Route::delete('/courses/{course}/items/{item}/questions/{question}', [AdminCourseController::class, 'destroyQuestion'])
             ->name('courses.items.questions.destroy');
+        Route::post('/courses/{course}/items/{item}/prerequisites', [AdminCourseController::class, 'storePrerequisite'])
+            ->name('courses.items.prerequisites.store');
+        Route::delete('/courses/{course}/items/{item}/prerequisites/{prerequisite}', [AdminCourseController::class, 'destroyPrerequisite'])
+            ->name('courses.items.prerequisites.destroy');
+        Route::delete('/courses/{course}/items/{item}/users/{user}/reset', [AdminCourseController::class, 'resetAttempts'])
+            ->name('courses.items.reset');
     });

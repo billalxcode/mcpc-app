@@ -107,8 +107,11 @@ export default function CourseCurriculumSidebar({
     onFilterChange: (filter: SyllabusFilter) => void;
     onSelectStep: (itemId: number) => void;
 }) {
-    const visibleSteps = filter === 'all' ? steps : steps.filter((s) => normalizeStepType(s.item) === filter);
-    const chapterNumbers = Array.from(new Set(visibleSteps.map((s) => s.chapterNumber)));
+    const activeChapterNumber = steps.find((s) => s.item.id === activeStepId)?.chapterNumber ?? steps[0]?.chapterNumber ?? 1;
+    const chapterSteps = steps.filter((s) => s.chapterNumber === activeChapterNumber);
+    const chapterTitle = chapterSteps[0]?.chapterTitle ?? '';
+    const visibleSteps = filter === 'all' ? chapterSteps : chapterSteps.filter((s) => normalizeStepType(s.item) === filter);
+    const activeIndexInChapter = Math.max(1, chapterSteps.findIndex((s) => s.item.id === activeStepId) + 1);
     const lessonPct = stats.lessonsTotal > 0 ? Math.round((stats.lessonsDone / stats.lessonsTotal) * 100) : 0;
     const problemPct = stats.problemsTotal > 0 ? Math.round((stats.problemsDone / stats.problemsTotal) * 100) : 0;
 
@@ -117,38 +120,29 @@ export default function CourseCurriculumSidebar({
             <SurfaceCard className="space-y-4">
                 <div className="flex items-center justify-between gap-2">
                     <h2 className="text-[16px] font-medium text-[#141416]">Alur Belajar</h2>
-                    <Pill tone="chip" className="font-mono tabular-kpi">{activeStepNumber}/{steps.length}</Pill>
+                    <Pill tone="chip" className="font-mono tabular-kpi">{activeIndexInChapter}/{chapterSteps.length}</Pill>
                 </div>
 
                 <SegmentedSwitcher value={filter} options={FILTER_OPTIONS} onChange={onFilterChange} />
 
-                <div className="space-y-4 pt-1">
-                    {chapterNumbers.map((chapterNum) => {
-                        const chapterSteps = visibleSteps.filter((s) => s.chapterNumber === chapterNum);
-                        const chapterTitle = chapterSteps[0]?.chapterTitle ?? '';
-
-                        return (
-                            <div key={chapterNum} className="space-y-1.5">
-                                <div className="px-2 text-[11px] font-semibold uppercase tracking-wider text-[#5E626A]">
-                                    Bab {chapterNum}: {chapterTitle}
-                                </div>
-                                <div className="space-y-1">
-                                    {chapterSteps.map((step) => (
-                                        <StepTimelineRow
-                                            key={step.item.id}
-                                            step={step}
-                                            active={step.item.id === activeStepId}
-                                            done={isItemDone(step.item, readSet)}
-                                            onSelect={() => onSelectStep(step.item.id)}
-                                        />
-                                    ))}
-                                </div>
-                            </div>
-                        );
-                    })}
+                <div className="space-y-2 pt-1">
+                    <div className="px-2 text-[11px] font-semibold uppercase tracking-wider text-[#5E626A]">
+                        Bab {activeChapterNumber}: {chapterTitle}
+                    </div>
+                    <div className="space-y-1">
+                        {visibleSteps.map((step) => (
+                            <StepTimelineRow
+                                key={step.item.id}
+                                step={step}
+                                active={step.item.id === activeStepId}
+                                done={isItemDone(step.item, readSet)}
+                                onSelect={() => onSelectStep(step.item.id)}
+                            />
+                        ))}
+                    </div>
                     {visibleSteps.length === 0 && (
                         <div className="rounded-2xl bg-[#F6F7F9] px-4 py-6 text-center text-xs text-[#5E626A]">
-                            Tidak ada item sesuai filter.
+                            Tidak ada item sesuai filter pada bab ini.
                         </div>
                     )}
                 </div>

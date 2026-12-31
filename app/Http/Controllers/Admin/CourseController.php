@@ -3,11 +3,16 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AssessmentOption;
 use App\Models\AssessmentQuestion;
 use App\Models\ChapterItem;
+use App\Models\ChapterItemPrerequisite;
 use App\Models\Course;
 use App\Models\CourseChapter;
 use App\Models\Problem;
+use App\Models\User;
+use App\Models\UserItemProgress;
+use App\Services\Course\AssessmentGradingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -39,7 +44,11 @@ class CourseController extends Controller
 
     public function edit(Course $course): Response
     {
-        $course->load(['chapters.items.problem:id,title', 'chapters.items.questions.options']);
+        $course->load([
+            'chapters.items.problem:id,title',
+            'chapters.items.questions.options',
+            'chapters.items.prerequisites.requiredItem:id,title',
+        ]);
 
         return Inertia::render('Admin/Courses/Form', [
             'course' => $this->mapEditPayload($course),
@@ -76,6 +85,15 @@ class CourseController extends Controller
         ]);
 
         return back()->with('success', 'Bab berhasil ditambahkan.');
+    }
+
+    public function updateChapter(Request $request, Course $course, CourseChapter $chapter): RedirectResponse
+    {
+        abort_unless($chapter->course_id === $course->id, 404);
+        $validated = $request->validate(['require_previous_chapter' => ['required', 'boolean']]);
+        $chapter->update(['require_previous_chapter' => (bool) $validated['require_previous_chapter']]);
+
+        return back()->with('success', 'Pengaturan prasyarat bab diperbarui.');
     }
 
     public function destroyChapter(Course $course, CourseChapter $chapter): RedirectResponse
@@ -135,6 +153,37 @@ class CourseController extends Controller
         $question->delete();
 
         return back()->with('success', 'Pertanyaan dihapus.');
+    }
+
+    public function storePrerequisite(Request $request, Course $course, ChapterItem $item): RedirectResponse
+    {
+        abort_unless($item->chapter->course_id === $course->id, 404);
+        $validated = $request->validate([
+            'required_item_id' => ['required', 'integer', 'exists:chapter_items,id', Rule::notIn([$item->id])],
+            'min_score' => ['nullable', 'integer', 'min:0', 'max:100'],
+        ]);
+        $item->prerequisites()->updateOrCreate(
+            ['required_item_id' => $validated['required_item_id']],
+            ['min_score' => $validated['min_score'] ?? null],
+        );
+
+        return back()->with('success', 'Prasyarat step ditambahkan.');
+    }
+
+    public function destroyPrerequisite(Course $course, ChapterItem $item, ChapterItemPrerequisite $prerequisite): RedirectResponse
+    {
+        abort_unless($item->chapter->course_id === $course->id && $prerequisite->chapter_item_id === $item->id, 404);
+        $prerequisite->delete();
+
+        return back()->with('success', 'Prasyarat step dihapus.');
+    }
+
+    public function resetAttempts(Course $course, ChapterItem $item, User $user, AssessmentGradingService $grading): RedirectResponse
+    {
+        abort_unless($item->chapter->course_id === $course->id, 404);
+        $grading->resetUserAttempts($user, $item);
+
+        return back()->with('success', "Percobaan {$user->username} berhasil direset.");
     }
 
     public function destroyItem(Course $course, CourseChapter $chapter, ChapterItem $item): RedirectResponse
@@ -200,14 +249,51 @@ class CourseController extends Controller
             'chapters' => $course->chapters->map(fn (CourseChapter $ch): array => [
                 'id' => $ch->id, 'slug' => $ch->slug, 'title' => $ch->title, 'order' => $ch->order,
                 'require_previous_chapter' => $ch->require_previous_chapter,
-                'items' => $ch->items->map(fn (ChapterItem $i): array => [
-                    'id' => $i->id, 'title' => $i->title, 'type' => $i->normalizedType(),
-                    'problem_title' => $i->problem?->title, 'passing_score' => $i->passing_score,
-                    'min_correct' => $i->min_correct, 'allow_retake' => $i->allow_retake,
-                    'max_attempts' => $i->max_attempts, 'questions_count' => $i->questions->count(),
-                ]),
+                'items' => $ch->items->map(fn (ChapterItem $i): array => $this->mapAdminItem($i)),
             ]),
         ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function mapAdminItem(ChapterItem $item): array
+    {
+        return [
+            'id' => $item->id, 'title' => $item->title, 'type' => $item->normalizedType(),
+            'problem_title' => $item->problem?->title, 'passing_score' => $item->passing_score,
+            'min_correct' => $item->min_correct, 'allow_retake' => $item->allow_retake,
+            'max_attempts' => $item->max_attempts, 'time_limit_minutes' => $item->time_limit_minutes,
+            'questions_count' => $item->questions->count(),
+            'attempts_summary' => $item->isAssessment() ? $this->mapAttemptsSummary($item) : [],
+            'prerequisites' => $item->prerequisites->map(fn (ChapterItemPrerequisite $p): array => [
+                'id' => $p->id, 'required_item_id' => $p->required_item_id,
+                'required_title' => $p->requiredItem?->title ?? 'Step', 'min_score' => $p->min_score,
+            ])->values()->all(),
+            'questions' => $item->questions->map(fn (AssessmentQuestion $q): array => [
+                'id' => $q->id, 'question_md' => $q->question_md, 'explanation_md' => $q->explanation_md,
+                'points' => $q->points,
+                'options' => $q->options->map(fn (AssessmentOption $o): array => [
+                    'id' => $o->id, 'label' => $o->label, 'is_correct' => $o->is_correct,
+                ])->values()->all(),
+            ])->values()->all(),
+        ];
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function mapAttemptsSummary(ChapterItem $item): array
+    {
+        return UserItemProgress::query()
+            ->where('chapter_item_id', $item->id)
+            ->where('attempts_count', '>', 0)
+            ->with('user:id,username,name')
+            ->get()
+            ->map(fn (UserItemProgress $p): array => [
+                'user_id' => $p->user_id, 'username' => $p->user?->username ?? '', 'name' => $p->user?->name ?? '',
+                'attempts_count' => $p->attempts_count, 'best_score' => $p->best_score, 'status' => $p->status,
+            ])->values()->all();
     }
 
     /**
