@@ -1,0 +1,16 @@
+{
+  "slug": "sistem-nilai-huruf",
+  "title": "Sistem Penilaian Mahasiswa",
+  "difficulty": "easy",
+  "scoring_type": "icpc",
+  "time_limit_ms": 1000,
+  "memory_limit_kb": 262144,
+  "tags": ["percabangan", "else-if", "module-06"],
+  "is_public": true,
+  "subtasks": [],
+  "cases": [
+    { "order": 1, "is_sample": true, "subtask": null },
+    { "order": 2, "is_sample": false, "subtask": null },
+    { "order": 3, "is_sample": false, "subtask": null }
+  ]
+}

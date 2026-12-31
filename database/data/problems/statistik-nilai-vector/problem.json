@@ -1,0 +1,15 @@
+{
+  "slug": "statistik-nilai-vector",
+  "title": "Statistik Nilai dengan Vector",
+  "difficulty": "easy",
+  "scoring_type": "icpc",
+  "time_limit_ms": 1000,
+  "memory_limit_kb": 262144,
+  "tags": ["vector", "array", "module-09"],
+  "is_public": true,
+  "subtasks": [],
+  "cases": [
+    { "order": 1, "is_sample": true, "subtask": null },
+    { "order": 2, "is_sample": false, "subtask": null }
+  ]
+}

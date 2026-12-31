@@ -1,0 +1,14 @@
+{
+  "slug": "hello-mcpc",
+  "title": "Hello World C++20",
+  "difficulty": "easy",
+  "scoring_type": "icpc",
+  "time_limit_ms": 1000,
+  "memory_limit_kb": 262144,
+  "tags": ["dasar", "output", "module-01"],
+  "is_public": true,
+  "subtasks": [],
+  "cases": [
+    { "order": 1, "is_sample": true, "subtask": null }
+  ]
+}

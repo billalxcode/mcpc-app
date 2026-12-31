@@ -1,5 +1,15 @@
+import type { DifficultyProgressData } from './dashboard';
+
 export type ScoringType = 'icpc' | 'ioi';
 export type Difficulty = 'easy' | 'medium' | 'hard';
+
+export interface ProblemArchiveSummary {
+    totalCount: number;
+    solvedCount: number;
+    icpcCount: number;
+    ioiCount: number;
+    difficultyProgress: DifficultyProgressData;
+}
 
 export interface SampleCase {
     id: number;
@@ -22,6 +32,8 @@ export interface ProblemSummary {
     time_limit_ms: number;
     memory_limit_kb: number;
     solved: boolean;
+    submissions_count?: number;
+    accepted_count?: number;
 }
 
 export interface ProblemDetail {

@@ -1,5 +1,9 @@
 import { router, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
+import Button from '@/Components/atoms/Button';
+import { FormInput, FormSelect } from '@/Components/atoms/FormControls';
+import Pill from '@/Components/atoms/Pill';
+import SurfaceCard from '@/Components/atoms/SurfaceCard';
 
 export interface AttachedProblem {
     id: number;
@@ -33,28 +37,28 @@ export default function ContestProblemsCard({
     };
 
     return (
-        <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-6">
-            <h2 className="text-base font-semibold text-slate-900">Daftar Soal Kontes ({problems.length})</h2>
-            <div className="divide-y divide-slate-100 text-sm">
+        <SurfaceCard className="space-y-4">
+            <h2 className="text-[17px] font-medium text-[#141416]">Daftar Soal Kontes ({problems.length})</h2>
+            <div className="divide-y divide-[#EAECEF] text-sm">
                 {problems.map((cp) => (
-                    <div key={cp.id} className="flex items-center justify-between py-2">
-                        <div>
-                            <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded bg-slate-100 font-mono text-xs font-bold">{cp.label}</span>
-                            <span className="font-medium text-slate-900">{cp.title}</span>
+                    <div key={cp.id} className="flex items-center justify-between py-2.5">
+                        <div className="flex items-center gap-2.5">
+                            <Pill tone="chip" className="font-mono font-semibold">{cp.label}</Pill>
+                            <span className="font-medium text-[#141416]">{cp.title}</span>
                         </div>
-                        <button type="button" onClick={() => router.delete(`/admin/contests/${contestId}/problems/${cp.id}`, { preserveScroll: true })} className="text-xs text-red-600 hover:underline">Lepas</button>
+                        <button type="button" onClick={() => router.delete(`/admin/contests/${contestId}/problems/${cp.id}`, { preserveScroll: true })} className="text-xs font-medium text-[#C82333] hover:underline">Lepas</button>
                     </div>
                 ))}
             </div>
             {availableProblems.length > 0 && (
-                <form onSubmit={submit} className="flex flex-wrap gap-2 border-t border-slate-100 pt-4">
-                    <input type="text" value={form.data.label} onChange={(e) => form.setData('label', e.target.value)} placeholder="Label (A)" required className="w-20 rounded-lg border border-slate-300 px-3 py-1.5 font-mono text-sm uppercase" />
-                    <select value={form.data.problem_id} onChange={(e) => form.setData('problem_id', e.target.value)} className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+                <form onSubmit={submit} className="flex flex-wrap items-center gap-2 border-t border-[#EAECEF] pt-4">
+                    <FormInput type="text" value={form.data.label} onChange={(e) => form.setData('label', e.target.value)} placeholder="Label (A)" required className="w-20 font-mono uppercase" />
+                    <FormSelect value={form.data.problem_id} onChange={(e) => form.setData('problem_id', e.target.value)} className="flex-1">
                         {availableProblems.map((p) => <option key={p.id} value={p.id}>{p.title} ({p.scoring_type.toUpperCase()})</option>)}
-                    </select>
-                    <button type="submit" className="rounded-lg bg-slate-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-slate-800">Tambahkan Soal</button>
+                    </FormSelect>
+                    <Button type="submit" variant="obsidian" size="sm">Tambahkan Soal</Button>
                 </form>
             )}
-        </div>
+        </SurfaceCard>
     );
 }

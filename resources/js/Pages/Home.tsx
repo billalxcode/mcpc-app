@@ -1,64 +1,89 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
+import Button from '@/Components/atoms/Button';
+import Icon from '@/Components/atoms/Icon';
+import BentoKpiCard from '@/Components/molecules/BentoKpiCard';
+import ActivityTrendCard from '@/Components/organisms/dashboard/ActivityTrendCard';
+import DifficultyProgressCard from '@/Components/organisms/dashboard/DifficultyProgressCard';
+import SponsorsBentoSection from '@/Components/organisms/dashboard/SponsorsBentoSection';
+import VerdictStatusCard from '@/Components/organisms/dashboard/VerdictStatusCard';
+import BentoDashboardTemplate from '@/Components/templates/BentoDashboardTemplate';
 import AppLayout from '@/Layouts/AppLayout';
 import type { SponsorItem } from '@/types/course';
+import type { DashboardData } from '@/types/dashboard';
 
-function FeatureCard({ title, description }: { title: string; description: string }) {
-    return (
-        <div className="rounded-xl border border-slate-200 bg-white p-6">
-            <h2 className="text-base font-semibold text-slate-900">{title}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">{description}</p>
-        </div>
-    );
-}
+export default function Home({
+    dashboard,
+    sponsors = [],
+}: {
+    dashboard: DashboardData;
+    sponsors?: SponsorItem[];
+}) {
+    const { kpis, difficultyProgress, verdictStatus, activityTrend } = dashboard;
 
-function SponsorsStrip({ sponsors }: { sponsors: SponsorItem[] }) {
-    if (sponsors.length === 0) {
-        return null;
-    }
-
-    return (
-        <section className="border-t border-slate-200 bg-white py-10">
-            <div className="mx-auto max-w-6xl px-4 sm:px-6">
-                <p className="text-center text-xs font-semibold uppercase tracking-wider text-slate-400">Didukung Oleh Partner &amp; Sponsor Daerah</p>
-                <div className="mt-6 flex flex-wrap items-center justify-center gap-8">
-                    {sponsors.map((sponsor) => (
-                        <a key={sponsor.id} href={sponsor.website_url ?? '#'} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:border-blue-300">
-                            {sponsor.logo_url && <img src={sponsor.logo_url} alt={sponsor.name} className="h-6 w-auto object-contain" />}
-                            <span>{sponsor.name}</span>
-                        </a>
-                    ))}
-                </div>
-            </div>
-        </section>
-    );
-}
-
-export default function Home({ sponsors = [] }: { sponsors?: SponsorItem[] }) {
     return (
         <AppLayout>
             <Head title="Beranda" />
-            <section className="border-b border-slate-200 bg-white">
-                <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-                    <div className="max-w-3xl">
-                        <p className="mb-3 inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">Majalengka Competitive Programming Contests</p>
-                        <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">Belajar Algoritma, Latihan Soal, dan Ikuti Kontes Pemrograman Kompetitif.</h1>
-                        <p className="mt-4 text-base leading-relaxed text-slate-600">Platform terbuka bagi mahasiswa, pelajar, dan komunitas di Majalengka serta seluruh Indonesia. Mendukung format kontes ICPC maupun IOI/OSN berbasis subtask.</p>
-                        <div className="mt-7 flex flex-wrap gap-3">
-                            <Link href="/courses" className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">Mulai Belajar</Link>
-                            <Link href="/problems" className="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Jelajahi Soal</Link>
-                            <Link href="/contests" className="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Lihat Kontes</Link>
-                        </div>
-                    </div>
-                </div>
-            </section>
-            <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-                <div className="grid gap-6 md:grid-cols-3">
-                    <FeatureCard title="Kurikulum Terstruktur" description="Materi pemrograman dasar hingga algoritma kompetitif yang disusun berjenjang dengan soal latihan di setiap bab." />
-                    <FeatureCard title="Arsip Soal & Grader Multi-Bahasa" description="Kirim solusi langsung dari editor web dan dapatkan evaluasi real-time dengan sandbox terisolasi." />
-                    <FeatureCard title="Kontes & Ranking Regional" description="Ikuti kontes berkala dengan live scoreboard dan filter peringkat khusus peserta terverifikasi Majalengka." />
-                </div>
-            </section>
-            <SponsorsStrip sponsors={sponsors} />
+            <BentoDashboardTemplate
+                title="Ringkasan Kompetisi MCPC"
+                headerAction={
+                    <Button variant="obsidian" href="/problems">
+                        <Icon name="plus" className="h-3.5 w-3.5" />
+                        <span>Latihan Soal</span>
+                    </Button>
+                }
+                kpiCards={
+                    <>
+                        <BentoKpiCard
+                            title={kpis.problems.title}
+                            value={kpis.problems.value}
+                            deltaPercent={kpis.problems.deltaPercent}
+                            icon="folder-problem"
+                            tone="emerald"
+                            href={kpis.problems.href}
+                            actionLabel="Buka arsip soal"
+                            tooltip="Arsip soal"
+                            footerIcon="infinity"
+                            footerLabel={kpis.problems.footerLabel}
+                            footerChip={kpis.problems.footerChip}
+                        />
+                        <BentoKpiCard
+                            title={kpis.submissions.title}
+                            value={kpis.submissions.value}
+                            deltaPercent={kpis.submissions.deltaPercent}
+                            icon="clipboard-task"
+                            tone="cobalt"
+                            href={kpis.submissions.href}
+                            actionLabel="Buka riwayat submission"
+                            tooltip="Riwayat"
+                            footerIcon="infinity"
+                            footerLabel={kpis.submissions.footerLabel}
+                            footerChip={kpis.submissions.footerChip}
+                        />
+                        <BentoKpiCard
+                            title={kpis.community.title}
+                            value={kpis.community.value}
+                            icon="users-group"
+                            tone="magenta"
+                            href={kpis.community.href}
+                            actionLabel="Buka leaderboard"
+                            tooltip="Leaderboard"
+                            footerLabel={kpis.community.footerLabel}
+                            avatars={kpis.community.avatars}
+                            plusHref={kpis.community.plusHref}
+                            plusLabel="Lihat daftar kontes"
+                            plusTooltip="Kontes"
+                        />
+                    </>
+                }
+                analyticsCards={
+                    <>
+                        <DifficultyProgressCard data={difficultyProgress} />
+                        <VerdictStatusCard data={verdictStatus} />
+                        <ActivityTrendCard data={activityTrend} />
+                    </>
+                }
+                extraSection={<SponsorsBentoSection sponsors={sponsors} />}
+            />
         </AppLayout>
     );
 }

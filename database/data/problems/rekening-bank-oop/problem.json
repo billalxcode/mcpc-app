@@ -1,0 +1,15 @@
+{
+  "slug": "rekening-bank-oop",
+  "title": "Simulasi Rekening Bank (Class)",
+  "difficulty": "medium",
+  "scoring_type": "icpc",
+  "time_limit_ms": 1000,
+  "memory_limit_kb": 262144,
+  "tags": ["oop", "class", "encapsulation", "cpp2-m04"],
+  "is_public": true,
+  "subtasks": [],
+  "cases": [
+    { "order": 1, "is_sample": true, "subtask": null },
+    { "order": 2, "is_sample": false, "subtask": null }
+  ]
+}

@@ -1,0 +1,677 @@
+{
+  "slug": "pemrograman-dasar",
+  "title": "Pemrograman Dasar C++ Bagian 1: Fundamental",
+  "description_md": "Kurikulum C++ Essentials 1 (C++20, 12 Modul): mempelajari cara berpikir komputasional, proses kompilasi, variabel, I/O, operator, percabangan, perulangan, fungsi, array & vector, string & matriks, pencarian/pengurutan dasar, hingga proyek akhir Student Grade Management System.",
+  "order": 1,
+  "is_published": true,
+  "chapters": [
+    {
+      "slug": "module-01-intro-cpp",
+      "title": "Module 01: Introduction to Programming & C++",
+      "require_previous_chapter": false,
+      "items": [
+        { "title": "1. Pengenalan Pemrograman Komputer", "type": "reading", "content_file": "lessons/m01-01.md" },
+        { "title": "2. Mengenal Bahasa Pemrograman C++", "type": "reading", "content_file": "lessons/m01-02.md" },
+        { "title": "3. Lingkungan Pengembangan & Jenis Error", "type": "reading", "content_file": "lessons/m01-03.md" },
+        { "title": "4. Proses Kompilasi Program C++ (C++20)", "type": "reading", "content_file": "lessons/m01-04.md" },
+        { "title": "Praktik: Hello World C++20", "type": "practice_lab", "problem_slug": "hello-mcpc" },
+        {
+          "title": "Quiz 01: Konsep Programming & Kompilasi",
+          "type": "quiz",
+          "content_md": "Uji pemahaman konsep source code, executable, error, serta alur kompilasi C++.",
+          "passing_score": 66,
+          "min_correct": 2,
+          "allow_retake": true,
+          "questions": [
+            {
+              "question_md": "Apa perbedaan utama antara **compiler** dan **linker** pada proses build C++?",
+              "explanation_md": "Compiler menerjemahkan source code menjadi object file (.o), sedangkan linker menyatukan object file dan pustaka standar menjadi executable akhir.",
+              "points": 1,
+              "options": [
+                { "label": "Compiler membuat object file; linker menggabungkan object file dan library menjadi executable", "is_correct": true },
+                { "label": "Linker hanya menghapus komentar sebelum compilation", "is_correct": false },
+                { "label": "Compiler menjalankan executable baris demi baris seperti interpreter", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Tahap pertama yang memproses `#include` sebelum kode diterjemahkan ke assembly adalah...",
+              "explanation_md": "Preprocessing memproses direktif `#` seperti `#include` dan macro.",
+              "points": 1,
+              "options": [
+                { "label": "Preprocessing", "is_correct": true },
+                { "label": "Linking", "is_correct": false },
+                { "label": "Execution", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Kesalahan akibat pembagian dengan angka nol saat program sedang berjalan termasuk kategori...",
+              "explanation_md": "Pembagian dengan nol saat program berjalan merupakan Runtime error.",
+              "points": 1,
+              "options": [
+                { "label": "Runtime error", "is_correct": true },
+                { "label": "Linker error", "is_correct": false },
+                { "label": "Syntax error", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "module-02-algorithm-structure",
+      "title": "Module 02: Algorithm & Basic Program Structure",
+      "require_previous_chapter": true,
+      "items": [
+        { "title": "1. Pengenalan Algoritma & Pemecahan Masalah", "type": "reading", "content_file": "lessons/m02-01.md" },
+        { "title": "2. Representasi Algoritma: Pseudocode & Flowchart", "type": "reading", "content_file": "lessons/m02-02.md" },
+        { "title": "3. Anatomi Struktur Program C++", "type": "reading", "content_file": "lessons/m02-03.md" },
+        { "title": "4. Input & Output Dasar (std::cout & std::cin)", "type": "reading", "content_file": "lessons/m02-04.md" },
+        { "title": "5. Konsep Namespace & Scope Resolution (::)", "type": "reading", "content_file": "lessons/m02-05.md" },
+        { "title": "Praktik: Cetak Biodata Terformat", "type": "practice_lab", "problem_slug": "cetak-biodata" },
+        { "title": "Praktik: A + B Problem", "type": "practice_lab", "problem_slug": "a-plus-b" },
+        {
+          "title": "Quiz 02: Algoritma & Struktur Program C++",
+          "type": "quiz",
+          "content_md": "Evaluasi pemahaman pseudocode, flowchart, struktur `main()`, dan namespace `std`.",
+          "passing_score": 66,
+          "min_correct": 2,
+          "allow_retake": true,
+          "questions": [
+            {
+              "question_md": "Simbol flowchart berbentuk **belah ketupat** digunakan untuk menyatakan...",
+              "explanation_md": "Belah ketupat melambangkan pengambilan keputusan (Decision: Ya/Tidak).",
+              "points": 1,
+              "options": [
+                { "label": "Decision (keputusan kondisi)", "is_correct": true },
+                { "label": "Start / End", "is_correct": false },
+                { "label": "Input / Output", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Mengapa `\"\\n\"` lebih disarankan daripada `std::endl` pada output berulang?",
+              "explanation_md": "`std::endl` memaksa flush buffer setiap kali dipanggil sehingga jauh lebih lambat.",
+              "points": 1,
+              "options": [
+                { "label": "Karena std::endl melakukan flush buffer setiap baris dan memperlambat program", "is_correct": true },
+                { "label": "Karena \"\\n\" hanya bisa dipakai di C++20", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Apa fungsi `return 0;` pada akhir fungsi `main()`?",
+              "explanation_md": "Mengembalikan status keluar `0` ke sistem operasi yang menandakan program selesai tanpa error.",
+              "points": 1,
+              "options": [
+                { "label": "Memberitahu sistem operasi bahwa program berakhir sukses", "is_correct": true },
+                { "label": "Menghapus semua variabel di RAM", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "module-03-variables-types",
+      "title": "Module 03: Variables, Constants & Data Types",
+      "require_previous_chapter": true,
+      "items": [
+        { "title": "1. Variabel, Identifier, dan Inisialisasi", "type": "reading", "content_file": "lessons/m03-01.md" },
+        { "title": "2. Tipe Data Primitif di C++", "type": "reading", "content_file": "lessons/m03-02.md" },
+        { "title": "3. Type Modifiers dan Operator sizeof", "type": "reading", "content_file": "lessons/m03-03.md" },
+        { "title": "4. Konstanta dan Menghindari Magic Numbers", "type": "reading", "content_file": "lessons/m03-04.md" },
+        { "title": "5. Type Systems, Batas Nilai, dan Overflow", "type": "reading", "content_file": "lessons/m03-05.md" },
+        { "title": "6. Type Deduction dengan auto", "type": "reading", "content_file": "lessons/m03-06.md" },
+        { "title": "Praktik: Luas & Keliling Persegi Panjang (64-bit)", "type": "practice_lab", "problem_slug": "luas-keliling-persegi-panjang" },
+        { "title": "Praktik: Konversi Suhu (Celsius, Fahrenheit, Kelvin)", "type": "practice_lab", "problem_slug": "konversi-suhu" },
+        {
+          "title": "Quiz 03: Tipe Data, Konstanta & Overflow",
+          "type": "quiz",
+          "content_md": "Prediksi keluaran tipe data, `sizeof`, dan penanganan overflow.",
+          "passing_score": 66,
+          "min_correct": 2,
+          "allow_retake": true,
+          "questions": [
+            {
+              "question_md": "Manakah tipe data paling aman untuk menampung hasil perkalian $10^9 \\times 10^9$?",
+              "explanation_md": "$10^{18}$ melampaui kapasitas `int` 32-bit ($\\approx 2 \\times 10^9$), sehingga wajib memakai `long long` 64-bit.",
+              "points": 1,
+              "options": [
+                { "label": "long long", "is_correct": true },
+                { "label": "int", "is_correct": false },
+                { "label": "short", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Mengapa konstanta `const` dianjurkan menggantikan angka mentah (*magic numbers*) di kode?",
+              "explanation_md": "Konstanta bernama memberi arti jelas pada angka dan memudahkan perubahan di satu titik.",
+              "points": 1,
+              "options": [
+                { "label": "Meningkatkan keterbacaan maksud nilai dan mencegah perubahan tak disengaja", "is_correct": true },
+                { "label": "Karena compiler melarang angka literal di dalam fungsi", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Operator apa yang mengembalikan ukuran memori suatu tipe data dalam satuan byte?",
+              "explanation_md": "Operator `sizeof(T)` mengembalikan ukuran memori dalam byte.",
+              "points": 1,
+              "options": [
+                { "label": "sizeof", "is_correct": true },
+                { "label": "length", "is_correct": false },
+                { "label": "capacity", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "module-04-io-conversion",
+      "title": "Module 04: Input, Output & Type Conversion",
+      "require_previous_chapter": true,
+      "items": [
+        { "title": "1. Standard Input, Output, dan Error Streams", "type": "reading", "content_file": "lessons/m04-01.md" },
+        { "title": "2. Teknik Input: Tunggal, Berantai, & Berbagai Tipe", "type": "reading", "content_file": "lessons/m04-02.md" },
+        { "title": "3. Input String Penuh: std::getline() & std::ws", "type": "reading", "content_file": "lessons/m04-03.md" },
+        { "title": "4. Memformat Output dengan <iomanip>", "type": "reading", "content_file": "lessons/m04-04.md" },
+        { "title": "5. Konversi Tipe & static_cast", "type": "reading", "content_file": "lessons/m04-05.md" },
+        { "title": "6. Validasi Input Stream Dasar", "type": "reading", "content_file": "lessons/m04-06.md" },
+        { "title": "Praktik: Struk Kasir Sederhana (<iomanip>)", "type": "practice_lab", "problem_slug": "kasir-sederhana" },
+        {
+          "title": "Quiz 04: I/O Formatting & Type Conversion",
+          "type": "quiz",
+          "content_md": "Evaluasi `getline`, `std::ws`, `<iomanip>`, dan `static_cast`.",
+          "passing_score": 66,
+          "min_correct": 2,
+          "allow_retake": true,
+          "questions": [
+            {
+              "question_md": "Apa hasil ekspresi `static_cast<double>(7) / 2` dibanding `7 / 2` di C++?",
+              "explanation_md": "`static_cast<double>(7) / 2` melakukan pembagian riil (`3.5`), sedangkan `7 / 2` adalah pembagian integer (`3`).",
+              "points": 1,
+              "options": [
+                { "label": "3.5 dibanding 3", "is_correct": true },
+                { "label": "Keduanya menghasilkan 3.5", "is_correct": false },
+                { "label": "Keduanya menghasilkan 3", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Manipulator apa yang membuang sisa whitespace/newline sebelum memanggil `std::getline`?",
+              "explanation_md": "`std::ws` mengonsumsi whitespace dan newline yang tersisa pada stream input.",
+              "points": 1,
+              "options": [
+                { "label": "std::ws", "is_correct": true },
+                { "label": "std::setw", "is_correct": false },
+                { "label": "std::fixed", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Fungsi yang dipakai untuk memulihkan flag gagal pada `std::cin` sebelum `ignore()` adalah...",
+              "explanation_md": "`std::cin.clear()` mereset error flag stream agar input dapat dibaca lagi.",
+              "points": 1,
+              "options": [
+                { "label": "std::cin.clear()", "is_correct": true },
+                { "label": "std::cin.reset()", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "module-05-operators-expressions",
+      "title": "Module 05: Operators & Expressions",
+      "require_previous_chapter": true,
+      "items": [
+        { "title": "1. Operator Aritmetika Dasar", "type": "reading", "content_file": "lessons/m05-01.md" },
+        { "title": "2. Assignment Operators (=, +=, -=, *=, /=, %=)", "type": "reading", "content_file": "lessons/m05-02.md" },
+        { "title": "3. Comparison Operators", "type": "reading", "content_file": "lessons/m05-03.md" },
+        { "title": "4. Logical Operators & Short-Circuit Evaluation", "type": "reading", "content_file": "lessons/m05-04.md" },
+        { "title": "5. Increment (++) & Decrement (--): Prefix vs Postfix", "type": "reading", "content_file": "lessons/m05-05.md" },
+        { "title": "6. Bitwise Operators & Representasi Biner", "type": "reading", "content_file": "lessons/m05-06.md" },
+        { "title": "7. Operator Precedence dan Associativity", "type": "reading", "content_file": "lessons/m05-07.md" },
+        { "title": "Praktik: Operasi Bitwise Dasar", "type": "practice_lab", "problem_slug": "cek-bit-bitwise" },
+        {
+          "title": "Quiz 05: Evaluasi Ekspresi, Bitwise & Precedence",
+          "type": "quiz",
+          "content_md": "Prediksi hasil operator aritmetika, logika short-circuit, prefix/postfix, dan bitwise.",
+          "passing_score": 66,
+          "min_correct": 2,
+          "allow_retake": true,
+          "questions": [
+            {
+              "question_md": "Jika `int x = 5;`, berapakah nilai yang dicetak oleh `std::cout << x++ << \" \" << ++x;` secara konsep terurut?",
+              "explanation_md": "Postfix `x++` mengembalikan nilai sebelum ditambah, sedangkan prefix `++x` menambah nilai lebih dulu sebelum dikembalikan.",
+              "points": 1,
+              "options": [
+                { "label": "Postfix mengembalikan nilai lama lalu menambah; prefix menambah dulu baru mengembalikan", "is_correct": true },
+                { "label": "Keduanya selalu mengembalikan nilai yang sudah ditambah", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Berapakah hasil operasi bitwise `12 & 10` (`1100 & 1010` dalam biner)?",
+              "explanation_md": "`1100 AND 1010 = 1000` yang bernilai desimal `8`.",
+              "points": 1,
+              "options": [
+                { "label": "8", "is_correct": true },
+                { "label": "14", "is_correct": false },
+                { "label": "6", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Manakah operator yang memiliki prioritas (*precedence*) lebih tinggi?",
+              "explanation_md": "Operator perkalian/modulus (`*`, `%`) selalu lebih tinggi daripada `+` dan `-`, dan `&&` lebih tinggi dari `||`.",
+              "points": 1,
+              "options": [
+                { "label": "* dan % lebih tinggi dari + dan -", "is_correct": true },
+                { "label": "|| lebih tinggi dari &&", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "module-06-conditionals-midterm",
+      "title": "Module 06: Conditionals & Midterm Examination",
+      "require_previous_chapter": true,
+      "items": [
+        { "title": "1. Pengenalan Alur Kontrol (Control Flow)", "type": "reading", "content_file": "lessons/m06-01.md" },
+        { "title": "2. Pernyataan if Tunggal", "type": "reading", "content_file": "lessons/m06-02.md" },
+        { "title": "3. Pernyataan if-else dan Nested If", "type": "reading", "content_file": "lessons/m06-03.md" },
+        { "title": "4. else-if Ladder & Urutan Evaluasi Kondisi", "type": "reading", "content_file": "lessons/m06-04.md" },
+        { "title": "5. switch-case dan enum Sederhana", "type": "reading", "content_file": "lessons/m06-05.md" },
+        { "title": "6. Operator Ternary (?:)", "type": "reading", "content_file": "lessons/m06-06.md" },
+        { "title": "7. Kondisi Majemuk (Compound Conditions)", "type": "reading", "content_file": "lessons/m06-07.md" },
+        { "title": "Praktik: Ganjil, Genap, atau Nol", "type": "practice_lab", "problem_slug": "ganjil-genap-nol" },
+        { "title": "Praktik: Penentu Tahun Kabisat", "type": "practice_lab", "problem_slug": "tahun-kabisat" },
+        { "title": "Praktik: Sistem Penilaian Mahasiswa", "type": "practice_lab", "problem_slug": "sistem-nilai-huruf" },
+        {
+          "title": "Midterm Examination (Module 01–06)",
+          "type": "examination",
+          "content_md": "Ujian Tengah Semester mencakup materi kompilasi C++, variabel, tipe data, I/O, operator, hingga percabangan. Syarat lulus: minimal skor **70** dan minimal **3 jawaban benar**.",
+          "passing_score": 70,
+          "min_correct": 3,
+          "allow_retake": true,
+          "max_attempts": 3,
+          "time_limit_minutes": 30,
+          "questions": [
+            {
+              "question_md": "Pada tahap build C++, error karena memanggil fungsi yang dideklarasikan tetapi tidak pernah dibuat implementasinya muncul pada fase...",
+              "explanation_md": "Linker gagal menghubungkan panggilan fungsi ke definisinya (*undefined reference*).",
+              "points": 1,
+              "options": [
+                { "label": "Linking (Linker error)", "is_correct": true },
+                { "label": "Preprocessing", "is_correct": false },
+                { "label": "Assembly", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Jika `int a = 5, b = 2;`, ekspresi `(a / b) + static_cast<double>(a) / b` bernilai...",
+              "explanation_md": "`a / b` bernilai integer `2`, ditambah `5.0 / 2 = 2.5`, totalnya `4.5`.",
+              "points": 1,
+              "options": [
+                { "label": "4.5", "is_correct": true },
+                { "label": "5.0", "is_correct": false },
+                { "label": "4.0", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Apa yang terjadi jika sebuah `case` di dalam blok `switch` lupa diberi `break;`?",
+              "explanation_md": "Eksekusi jatuh berlanjut ke `case` di bawahnya (*fall-through*) sampai menemukan `break` atau akhir `switch`.",
+              "points": 1,
+              "options": [
+                { "label": "Eksekusi berlanjut masuk ke case berikutnya (fall-through)", "is_correct": true },
+                { "label": "Terjadi compile error secara otomatis", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Manakah syarat boolean yang tepat untuk menentukan tahun kabisat `y`?",
+              "explanation_md": "Kabisat jika habis dibagi 400, atau habis dibagi 4 tetapi tidak habis dibagi 100.",
+              "points": 1,
+              "options": [
+                { "label": "(y % 400 == 0) || (y % 4 == 0 && y % 100 != 0)", "is_correct": true },
+                { "label": "(y % 4 == 0) && (y % 100 == 0)", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "module-07-loops-iteration",
+      "title": "Module 07: Loops & Iteration",
+      "require_previous_chapter": true,
+      "items": [
+        { "title": "1. Pengenalan Iterasi (Loops)", "type": "reading", "content_file": "lessons/m07-01.md" },
+        { "title": "2. Perulangan for Loop", "type": "reading", "content_file": "lessons/m07-02.md" },
+        { "title": "3. Perulangan while Loop", "type": "reading", "content_file": "lessons/m07-03.md" },
+        { "title": "4. Perulangan do-while Loop", "type": "reading", "content_file": "lessons/m07-04.md" },
+        { "title": "5. Nested Loops (Perulangan Bersarang)", "type": "reading", "content_file": "lessons/m07-05.md" },
+        { "title": "6. Kontrol Alur Loop: break dan continue", "type": "reading", "content_file": "lessons/m07-06.md" },
+        { "title": "7. Strategi Loop: Counter, Sentinel, Flag, & Accumulator", "type": "reading", "content_file": "lessons/m07-07.md" },
+        { "title": "8. Kesalahan Umum: Off-by-One & Infinite Loop", "type": "reading", "content_file": "lessons/m07-08.md" },
+        { "title": "Praktik: Jumlah Deret 1 sampai N", "type": "practice_lab", "problem_slug": "jumlah-deret" },
+        { "title": "Praktik: Pola Segitiga Bintang", "type": "practice_lab", "problem_slug": "pola-segitiga-bintang" },
+        { "title": "Praktik: Membalik Digit Bilangan", "type": "practice_lab", "problem_slug": "balik-bilangan" },
+        {
+          "title": "Quiz 07: Kontrol & Tracing Perulangan",
+          "type": "quiz",
+          "content_md": "Uji pemahaman jenis loop, sentinel, `break`/`continue`, dan pencegahan infinite loop.",
+          "passing_score": 66,
+          "min_correct": 2,
+          "allow_retake": true,
+          "questions": [
+            {
+              "question_md": "Jenis perulangan manakah yang dijamin menjalankan badannya **minimal 1 kali** meskipun kondisi bernilai false?",
+              "explanation_md": "`do-while` memeriksa kondisi di akhir iterasi (*exit-controlled loop*).",
+              "points": 1,
+              "options": [
+                { "label": "do-while", "is_correct": true },
+                { "label": "while", "is_correct": false },
+                { "label": "for", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Jika nested loop luar berjalan `5` kali dan loop dalam berjalan `4` kali per iterasi luar, berapa total iterasi terdalam terjadi?",
+              "explanation_md": "Total iterasi inner loop adalah $5 \\times 4 = 20$ kali.",
+              "points": 1,
+              "options": [
+                { "label": "20", "is_correct": true },
+                { "label": "9", "is_correct": false },
+                { "label": "5", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Pernyataan mana yang hanya melompati sisa kode iterasi sekarang dan lanjut ke iterasi berikutnya?",
+              "explanation_md": "`continue` melanjutkan ke iterasi berikutnya, sedangkan `break` langsung keluar dari loop.",
+              "points": 1,
+              "options": [
+                { "label": "continue", "is_correct": true },
+                { "label": "break", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "module-08-functions-modular",
+      "title": "Module 08: Functions & Modular Programming",
+      "require_previous_chapter": true,
+      "items": [
+        { "title": "1. Pengenalan Fungsi: Deklarasi vs Definisi", "type": "reading", "content_file": "lessons/m08-01.md" },
+        { "title": "2. Komponen Fungsi: Return Type, Parameter, & Arguments", "type": "reading", "content_file": "lessons/m08-02.md" },
+        { "title": "3. Jenis-Jenis Fungsi & void", "type": "reading", "content_file": "lessons/m08-03.md" },
+        { "title": "4. Scope dan Masa Hidup Variabel", "type": "reading", "content_file": "lessons/m08-04.md" },
+        { "title": "5. Parameter Passing: Value vs Reference (&)", "type": "reading", "content_file": "lessons/m08-05.md" },
+        { "title": "6. Pemrograman Modular & Dekomposisi Kode", "type": "reading", "content_file": "lessons/m08-06.md" },
+        { "title": "7. Pengenalan Rekursi & Call Stack", "type": "reading", "content_file": "lessons/m08-07.md" },
+        { "title": "Praktik: Cek Bilangan Prima Modular", "type": "practice_lab", "problem_slug": "cek-bilangan-prima" },
+        { "title": "Praktik: Faktorial Modulo", "type": "practice_lab", "problem_slug": "faktorial-modulo" },
+        {
+          "title": "Quiz 08: Fungsi, Scope & Rekursi",
+          "type": "quiz",
+          "content_md": "Evaluasi pass-by-value vs pass-by-reference, return type `void`, dan base case rekursi.",
+          "passing_score": 66,
+          "min_correct": 2,
+          "allow_retake": true,
+          "questions": [
+            {
+              "question_md": "Bagaimana cara fungsi memodifikasi nilai variabel asli yang dikirim dari pemanggil?",
+              "explanation_md": "Pass-by-reference menggunakan tanda `&` (`void tukar(int& a, int& b)`).",
+              "points": 1,
+              "options": [
+                { "label": "Menggunakan pass by reference dengan operator & pada parameter", "is_correct": true },
+                { "label": "Menggunakan return type void saja tanpa &", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Apa akibatnya jika fungsi rekursif tidak memiliki *base case*?",
+              "explanation_md": "Fungsi memanggil diri sendiri tanpa henti hingga memori Call Stack penuh (*Stack Overflow*).",
+              "points": 1,
+              "options": [
+                { "label": "Terjadi pemanggilan tak berujung hingga Stack Overflow", "is_correct": true },
+                { "label": "Fungsi otomatis mengembalikan 0 setelah 10 kali", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Return type yang tepat jika sebuah fungsi hanya mencetak menu tanpa mengembalikan nilai adalah...",
+              "explanation_md": "Gunakan `void` untuk fungsi tanpa nilai kembali.",
+              "points": 1,
+              "options": [
+                { "label": "void", "is_correct": true },
+                { "label": "bool", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "module-09-arrays-vectors",
+      "title": "Module 09: Arrays & std::vector Collections",
+      "require_previous_chapter": true,
+      "items": [
+        { "title": "1. Pengenalan Array", "type": "reading", "content_file": "lessons/m09-01.md" },
+        { "title": "2. Array 1 Dimensi & Bahaya Out-of-Bounds", "type": "reading", "content_file": "lessons/m09-02.md" },
+        { "title": "3. Operasi Dasar Array: Sum, Min, Max, & Reverse", "type": "reading", "content_file": "lessons/m09-03.md" },
+        { "title": "4. Iterasi Array dengan for & Range-Based For", "type": "reading", "content_file": "lessons/m09-04.md" },
+        { "title": "5. Pengenalan std::vector (Array Dinamis Modern)", "type": "reading", "content_file": "lessons/m09-05.md" },
+        { "title": "Praktik: Penjumlahan Array (Subtask)", "type": "practice_lab", "problem_slug": "jumlah-subtask" },
+        { "title": "Praktik: Nilai Maksimum & Minimum", "type": "practice_lab", "problem_slug": "maksimum-minimum" },
+        { "title": "Praktik: Statistik Nilai dengan Vector", "type": "practice_lab", "problem_slug": "statistik-nilai-vector" },
+        {
+          "title": "Quiz 09: Array Indexing & std::vector",
+          "type": "quiz",
+          "content_md": "Evaluasi indeks array, out-of-bounds, dan method `std::vector`.",
+          "passing_score": 66,
+          "min_correct": 2,
+          "allow_retake": true,
+          "questions": [
+            {
+              "question_md": "Jika array `int a[10];` dideklarasikan, indeks terakhir yang sah adalah...",
+              "explanation_md": "Karena 0-based indexing, indeks sah berada di `0` sampai `9`.",
+              "points": 1,
+              "options": [
+                { "label": "9", "is_correct": true },
+                { "label": "10", "is_correct": false },
+                { "label": "11", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Method mana pada `std::vector` yang melakukan *bounds checking* dan melempar exception jika indeks tidak valid?",
+              "explanation_md": "`v.at(i)` mengecek batas indeks, sedangkan `v[i]` tidak melakukan bounds check.",
+              "points": 1,
+              "options": [
+                { "label": "v.at(i)", "is_correct": true },
+                { "label": "v.size()", "is_correct": false },
+                { "label": "v.push_back(i)", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Mengapa inisialisasi `int maxVal = 0;` berbahaya ketika mencari nilai terbesar array berisi `{-10, -5, -2}`?",
+              "explanation_md": "`0` lebih besar dari semua isi array sehingga hasil palsu `0` akan dikembalikan. Gunakan `a[0]` sebagai nilai awal.",
+              "points": 1,
+              "options": [
+                { "label": "Karena semua elemen negatif lebih kecil dari 0 sehingga output salah menjadi 0", "is_correct": true },
+                { "label": "Karena compiler melarang angka negatif di array", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "module-10-strings-matrices",
+      "title": "Module 10: Strings & Multidimensional Arrays",
+      "require_previous_chapter": true,
+      "items": [
+        { "title": "1. Pengenalan String (std::string)", "type": "reading", "content_file": "lessons/m10-01.md" },
+        { "title": "2. Operasi Penting std::string", "type": "reading", "content_file": "lessons/m10-02.md" },
+        { "title": "3. Operasi Karakter dengan <cctype>", "type": "reading", "content_file": "lessons/m10-03.md" },
+        { "title": "4. Array Multidimensi (Matriks 2D)", "type": "reading", "content_file": "lessons/m10-04.md" },
+        { "title": "5. Operasi Matriks: Penjumlahan, Diagonal, & Transpose", "type": "reading", "content_file": "lessons/m10-05.md" },
+        { "title": "Praktik: Cek Palindrom", "type": "practice_lab", "problem_slug": "cek-palindrom" },
+        { "title": "Praktik: Hitung Huruf Vokal & Konsonan", "type": "practice_lab", "problem_slug": "hitung-vokal-konsonan" },
+        { "title": "Praktik: Transpose Matriks 2D", "type": "practice_lab", "problem_slug": "transpose-matriks" },
+        {
+          "title": "Quiz 10: String Operations & Matriks 2D",
+          "type": "quiz",
+          "content_md": "Uji pemahaman method `std::string`, `<cctype>`, serta pengindeksan matriks.",
+          "passing_score": 66,
+          "min_correct": 2,
+          "allow_retake": true,
+          "questions": [
+            {
+              "question_md": "Jika `std::string s = \"Majalengka\";`, nilai dari `s.substr(4, 3)` adalah...",
+              "explanation_md": "Mulai indeks 4 (`'l'`) sepanjang 3 karakter menghasilkan `\"len\"`.",
+              "points": 1,
+              "options": [
+                { "label": "\"len\"", "is_correct": true },
+                { "label": "\"leng\"", "is_correct": false },
+                { "label": "\"aja\"", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Pada matriks persegi $N \\times N$, elemen diagonal utama memenuhi syarat indeks...",
+              "explanation_md": "Diagonal utama berada pada posisi di mana nomor baris `r` sama dengan nomor kolom `c`.",
+              "points": 1,
+              "options": [
+                { "label": "r == c", "is_correct": true },
+                { "label": "r == 0", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Apa nilai yang dikembalikan `s.find(\"xyz\")` jika substring tidak ditemukan?",
+              "explanation_md": "`std::string::find` mengembalikan konstanta `std::string::npos` jika tidak ditemukan.",
+              "points": 1,
+              "options": [
+                { "label": "std::string::npos", "is_correct": true },
+                { "label": "0", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "module-11-algorithms-debugging",
+      "title": "Module 11: Searching, Sorting & Debugging",
+      "require_previous_chapter": true,
+      "items": [
+        { "title": "1. Pengenalan Algoritma & Kompleksitas (Big-O Intuitif)", "type": "reading", "content_file": "lessons/m11-01.md" },
+        { "title": "2. Algoritma Pencarian: Linear vs Binary Search", "type": "reading", "content_file": "lessons/m11-02.md" },
+        { "title": "3. Algoritma Pengurutan: Bubble & Selection Sort", "type": "reading", "content_file": "lessons/m11-03.md" },
+        { "title": "4. Analisis Algoritma: Iterasi, Perbandingan, & Pertukaran", "type": "reading", "content_file": "lessons/m11-04.md" },
+        { "title": "5. Dasar-Dasar Debugging & Membaca Pesan Compiler", "type": "reading", "content_file": "lessons/m11-05.md" },
+        { "title": "Praktik: Urutkan Bilangan", "type": "practice_lab", "problem_slug": "urutkan-bilangan" },
+        { "title": "Praktik: Cari Posisi Bilangan (Binary Search)", "type": "practice_lab", "problem_slug": "cari-posisi-bilangan" },
+        {
+          "title": "Quiz 11: Searching, Sorting & Debugging",
+          "type": "quiz",
+          "content_md": "Evaluasi syarat Binary Search, mekanisme Bubble/Selection Sort, dan langkah debugging.",
+          "passing_score": 66,
+          "min_correct": 2,
+          "allow_retake": true,
+          "questions": [
+            {
+              "question_md": "Apa syarat mutlak sebelum menjalankan algoritma **Binary Search**?",
+              "explanation_md": "Binary Search membuang setengah ruang pencarian berdasar perbandingan nilai tengah, sehingga data wajib terurut.",
+              "points": 1,
+              "options": [
+                { "label": "Data pada array/vector harus sudah terurut", "is_correct": true },
+                { "label": "Ukuran array harus bilangan genap", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Perbedaan utama **Selection Sort** dibanding **Bubble Sort** dalam jumlah pertukaran (*swap*) adalah...",
+              "explanation_md": "Selection Sort hanya menukar maksimal 1 kali per iterasi luar (`O(N)` swap total), jauh lebih hemat dibanding Bubble Sort.",
+              "points": 1,
+              "options": [
+                { "label": "Selection Sort menukar maksimal 1 kali per pass sehingga jumlah swap lebih sedikit", "is_correct": true },
+                { "label": "Selection Sort hanya bekerja pada string", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Fitur debugger untuk menghentikan sementara eksekusi di baris tertentu adalah...",
+              "explanation_md": "Breakpoint menjeda program tepat di baris target agar isi variabel dapat diperiksa.",
+              "points": 1,
+              "options": [
+                { "label": "Breakpoint", "is_correct": true },
+                { "label": "Preprocessor", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "module-12-capstone-final",
+      "title": "Module 12: Integration, Testing & Final Project",
+      "require_previous_chapter": true,
+      "items": [
+        { "title": "1. Integrasi Program: Fungsi, Koleksi, & Kontrol Alur", "type": "reading", "content_file": "lessons/m12-01.md" },
+        { "title": "2. Pengujian Perangkat Lunak Dasar (Software Testing)", "type": "reading", "content_file": "lessons/m12-02.md" },
+        { "title": "3. Code Review & Kebersihan Kode", "type": "reading", "content_file": "lessons/m12-03.md" },
+        { "title": "4. Siklus Pengembangan Proyek (Grade Management)", "type": "reading", "content_file": "lessons/m12-04.md" },
+        { "title": "Capstone Project: Student Grade Management System", "type": "practice_lab", "problem_slug": "sistem-nilai-mahasiswa" },
+        {
+          "title": "Final Examination: C++ Essentials 1",
+          "type": "examination",
+          "content_md": "Ujian akhir komprehensif Pemrograman Dasar C++ Bagian 1 (Module 01–12). Mencapai skor minimal **75** dan minimal **4 jawaban benar** akan menerbitkan **Sertifikat Kelulusan Resmi**.",
+          "passing_score": 75,
+          "min_correct": 4,
+          "allow_retake": true,
+          "max_attempts": 3,
+          "time_limit_minutes": 45,
+          "questions": [
+            {
+              "question_md": "Kombinasi manakah yang paling tepat untuk membaca angka integer lalu membaca string satu baris penuh berisi spasi?",
+              "explanation_md": "Gunakan `std::getline(std::cin >> std::ws, teks)` agar newline tersisa diabaikan.",
+              "points": 1,
+              "options": [
+                { "label": "std::cin >> n; lalu std::getline(std::cin >> std::ws, teks);", "is_correct": true },
+                { "label": "std::cin >> n >> teks;", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Mengirim `const std::vector<int>& data` ke fungsi bertujuan agar...",
+              "explanation_md": "Referensi menghindari penyalinan elemen vektor, sedangkan `const` menjamin isi vektor aman tidak termodifikasi.",
+              "points": 1,
+              "options": [
+                { "label": "Efisien tanpa menyalin vector dan tetap melindungi data dari perubahan", "is_correct": true },
+                { "label": "Agar fungsi otomatis mengurutkan vector secara descending", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Menguji nilai tepat di perbatasan grade seperti `84.99` dan `85.00` disebut sebagai...",
+              "explanation_md": "Boundary test menguji perilaku program pada tepi rentang kondisi.",
+              "points": 1,
+              "options": [
+                { "label": "Boundary test", "is_correct": true },
+                { "label": "Syntax check", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Untuk mengolah $N = 10^5$ elemen dalam 1 detik dengan aman di C++, kompleksitas algoritma terbaik adalah...",
+              "explanation_md": "Dengan kapasitas $\\approx 10^8$ operasi/detik, $O(N \\log N)$ atau $O(N)$ jauh di bawah batas waktu dibanding $O(N^2)$.",
+              "points": 1,
+              "options": [
+                { "label": "O(N) atau O(N log N)", "is_correct": true },
+                { "label": "O(N^2)", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Jika fungsi `isPrime` pada Modul 08 menguji pembagi `i` sampai `i * i <= n` menggunakan `long long`, mengapa lebih efisien dibanding `i < n`?",
+              "explanation_md": "Kompleksitas turun drastis dari $O(N)$ menjadi $O(\\sqrt{N})$ karena faktor berpasangan di bawah dan di atas $\\sqrt{N}$.",
+              "points": 1,
+              "options": [
+                { "label": "Kompleksitas turun dari O(N) menjadi O(sqrt(N))", "is_correct": true },
+                { "label": "Karena semua bilangan prima adalah genap", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

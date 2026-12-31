@@ -1,5 +1,9 @@
-import { Head, Link, router } from '@inertiajs/react';
-import PageHeader from '@/Components/ui/PageHeader';
+import { Head, router } from '@inertiajs/react';
+import Button from '@/Components/atoms/Button';
+import Icon from '@/Components/atoms/Icon';
+import Pill from '@/Components/atoms/Pill';
+import SurfaceCard from '@/Components/atoms/SurfaceCard';
+import PageHeader from '@/Components/molecules/PageHeader';
 import AppLayout from '@/Layouts/AppLayout';
 
 interface CourseRow {
@@ -19,42 +23,17 @@ function deleteCourse(id: number, title: string): void {
 }
 
 function CourseRowItem({ course }: { course: CourseRow }) {
-    const statusStyle = course.is_published
-        ? 'bg-emerald-100 text-emerald-700'
-        : 'bg-amber-100 text-amber-700';
-
     return (
-        <tr>
-            <td className="px-4 py-3">
-                <div className="font-medium text-slate-900">{course.title}</div>
-                <div className="font-mono text-xs text-slate-500">
-                    /{course.slug}
-                </div>
+        <tr className="hover:bg-[#F6F7F9]">
+            <td className="px-5 py-3.5">
+                <div className="font-medium text-[#141416]">{course.title}</div>
+                <div className="font-mono text-xs text-[#767A82]">/{course.slug}</div>
             </td>
-            <td className="px-4 py-3 text-slate-600">
-                {course.chapters_count} bab
-            </td>
-            <td className="px-4 py-3">
-                <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusStyle}`}
-                >
-                    {course.is_published ? 'Published' : 'Draft'}
-                </span>
-            </td>
-            <td className="px-4 py-3 text-right space-x-2">
-                <Link
-                    href={`/admin/courses/${course.id}/edit`}
-                    className="rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                >
-                    Edit
-                </Link>
-                <button
-                    type="button"
-                    onClick={() => deleteCourse(course.id, course.title)}
-                    className="rounded-md px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
-                >
-                    Hapus
-                </button>
+            <td className="px-5 py-3.5 text-[#4C4C4C] tabular-kpi">{course.chapters_count} bab</td>
+            <td className="px-5 py-3.5"><Pill tone={course.is_published ? 'emerald' : 'neutral'}>{course.is_published ? 'Published' : 'Draft'}</Pill></td>
+            <td className="px-5 py-3.5 text-right space-x-2">
+                <Button variant="outline" size="sm" href={`/admin/courses/${course.id}/edit`}>Edit</Button>
+                <Button variant="danger" size="sm" onClick={() => deleteCourse(course.id, course.title)}>Hapus</Button>
             </td>
         </tr>
     );
@@ -64,38 +43,32 @@ export default function Index({ courses }: { courses: CourseRow[] }) {
     return (
         <AppLayout>
             <Head title="Kelola Kursus" />
-
-            <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+            <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-8">
                 <PageHeader
                     title="Kelola Kursus (Kurikulum)"
                     subtitle="Susun modul belajar berjenjang dan tautkan ke soal latihan."
                     actions={
-                        <Link
-                            href="/admin/courses/create"
-                            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
-                        >
-                            + Buat Kursus
-                        </Link>
+                        <Button variant="obsidian" href="/admin/courses/create">
+                            <Icon name="plus" className="h-3.5 w-3.5" />
+                            <span>Buat Kursus</span>
+                        </Button>
                     }
                 />
-
-                <div className="mt-6 overflow-x-auto rounded-xl border border-slate-200 bg-white">
-                    <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-                        <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <SurfaceCard padding="none" className="overflow-x-auto">
+                    <table className="min-w-full divide-y divide-[#EAECEF] text-left text-sm">
+                        <thead className="bg-[#F6F7F9] text-xs font-medium uppercase tracking-wide text-[#767A82]">
                             <tr>
-                                <th className="px-4 py-3">Kursus</th>
-                                <th className="px-4 py-3">Bab</th>
-                                <th className="px-4 py-3">Status</th>
-                                <th className="px-4 py-3 text-right">Aksi</th>
+                                <th className="px-5 py-3.5">Kursus</th>
+                                <th className="px-5 py-3.5">Bab</th>
+                                <th className="px-5 py-3.5">Status</th>
+                                <th className="px-5 py-3.5 text-right">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
-                            {courses.map((course) => (
-                                <CourseRowItem key={course.id} course={course} />
-                            ))}
+                        <tbody className="divide-y divide-[#EAECEF]">
+                            {courses.map((course) => <CourseRowItem key={course.id} course={course} />)}
                         </tbody>
                     </table>
-                </div>
+                </SurfaceCard>
             </div>
         </AppLayout>
     );

@@ -24,7 +24,7 @@ services:
 
   worker:
     build: .
-    command: ["php", "artisan", "queue:work", "redis", "--tries=3", "--timeout=120"]
+    command: ["php", "artisan", "queue:work", "redis", "--sleep=0.1", "--tries=3", "--timeout=120"]
     restart: unless-stopped
     env_file: .env
     depends_on:
@@ -61,7 +61,7 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
-    pids_limit: 64
+    pids_limit: 128
     mem_limit: 1g
     cpus: 2.0
     tmpfs:
@@ -69,10 +69,16 @@ services:
     environment:
       MCPCBOX_ADDR: "0.0.0.0:2359"
       MCPCBOX_RUN_DIR: "/var/lib/mcpcbox/runs"
-      MCPCBOX_SECRET: "${MCPCBOX_SECRET:-}"
+      MCPCBOX_SECRET: "${MCPCBOX_SECRET:?Set MCPCBOX_SECRET in .env}"
+      MCPCBOX_ALLOW_INSECURE: "${MCPCBOX_ALLOW_INSECURE:-false}"
       MCPCBOX_MAX_CONCURRENT: "${MCPCBOX_MAX_CONCURRENT:-4}"
     networks:
       - mcpcbox_net
+    healthcheck:
+      test: ["CMD-SHELL", "grep -q 0937 /proc/net/tcp || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
     restart: unless-stopped
     logging: *default-logging
 
@@ -80,9 +86,14 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: mcpc
-      POSTGRES_USER: mcpc
-      POSTGRES_PASSWORD: mcpc_secret_password
+      POSTGRES_DB: "${DB_DATABASE:-mcpc}"
+      POSTGRES_USER: "${DB_USERNAME:-mcpc}"
+      POSTGRES_PASSWORD: "${DB_PASSWORD:?Set DB_PASSWORD in .env}"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q -d ${DB_DATABASE:-mcpc} -U ${DB_USERNAME:-mcpc}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - backend
     volumes:
@@ -92,6 +103,11 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - backend
     volumes:

@@ -12,6 +12,15 @@ export interface ContestSummary {
     start_at: string;
     end_at: string;
     participants_count: number;
+    problems_count?: number;
+    participant_avatars?: string[];
+}
+
+export interface ContestArchiveSummary {
+    running: number;
+    upcoming: number;
+    ended: number;
+    totalParticipants: number;
 }
 
 export interface ContestDetail {
@@ -36,6 +45,7 @@ export interface ContestProblemRow {
     slug: string;
     time_limit_ms: number;
     memory_limit_kb: number;
+    solved_count?: number;
 }
 
 export interface ClarificationRow {

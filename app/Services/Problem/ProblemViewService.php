@@ -31,7 +31,7 @@ class ProblemViewService
     }
 
     /**
-     * @return array<int, array{id: int, verdict: string, verdict_label: string, score: int, created_at: string|null}>
+     * @return array<int, array{id: int, language_code: string, verdict: string, verdict_label: string, score: int, max_time_ms: int|null, max_memory_kb: int|null, created_at: string|null}>
      */
     public function recentSubmissions(?User $user, Problem $problem, ?int $contestId = null): array
     {
@@ -44,11 +44,16 @@ class ProblemViewService
             ->where('problem_id', $problem->id)
             ->when($contestId !== null, fn ($q) => $q->where('contest_id', $contestId))
             ->latest()
-            ->limit(5)
+            ->limit(10)
             ->get()
             ->map(fn (Submission $sub): array => [
-                'id' => $sub->id, 'verdict' => $sub->verdict->value,
-                'verdict_label' => $sub->verdict->label(), 'score' => $sub->score,
+                'id' => $sub->id,
+                'language_code' => $sub->language_code,
+                'verdict' => $sub->verdict->value,
+                'verdict_label' => $sub->verdict->label(),
+                'score' => $sub->score,
+                'max_time_ms' => $sub->max_time_ms,
+                'max_memory_kb' => $sub->max_memory_kb,
                 'created_at' => $sub->created_at?->toIso8601String(),
             ])
             ->all();

@@ -23,7 +23,11 @@ class ProblemController extends Controller
         $problems = $this->queryPublicProblems($filters)
             ->map(fn (Problem $problem): array => $this->mapArchiveRow($problem, $solvedIds));
 
-        return Inertia::render('Problems/Index', ['problems' => $problems, 'filters' => $filters]);
+        return Inertia::render('Problems/Index', [
+            'problems' => $problems,
+            'filters' => $filters,
+            'summary' => $this->buildArchiveSummary($request->user()),
+        ]);
     }
 
     public function show(Request $request, Problem $problem): Response
@@ -79,6 +83,10 @@ class ProblemController extends Controller
     {
         return Problem::query()
             ->where('is_public', true)
+            ->withCount([
+                'submissions as submissions_count',
+                'submissions as accepted_count' => fn ($q) => $q->where('verdict', Verdict::Accepted),
+            ])
             ->when($filters['search'] !== '', fn ($q) => $q->where(fn ($sub) => $sub->where('title', 'like', "%{$filters['search']}%")->orWhere('slug', 'like', "%{$filters['search']}%")))
             ->when(in_array($filters['scoring_type'], ['icpc', 'ioi'], true), fn ($q) => $q->where('scoring_type', $filters['scoring_type']))
             ->when(in_array($filters['difficulty'], ['easy', 'medium', 'hard'], true), fn ($q) => $q->where('difficulty', $filters['difficulty']))
@@ -97,6 +105,8 @@ class ProblemController extends Controller
             'scoring_type' => $problem->scoring_type->value, 'difficulty' => $problem->difficulty,
             'tags' => $problem->tags ?? [], 'time_limit_ms' => $problem->time_limit_ms,
             'memory_limit_kb' => $problem->memory_limit_kb, 'solved' => in_array($problem->id, $solvedIds, true),
+            'submissions_count' => (int) ($problem->submissions_count ?? 0),
+            'accepted_count' => (int) ($problem->accepted_count ?? 0),
         ];
     }
 
@@ -112,5 +122,50 @@ class ProblemController extends Controller
             'memory_limit_kb' => $problem->memory_limit_kb, 'scoring_type' => $problem->scoring_type->value,
             'samples' => $this->viewService->readSamples($problem),
         ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function buildArchiveSummary(?User $user): array
+    {
+        $all = Problem::query()->where('is_public', true)->get(['id', 'difficulty', 'scoring_type']);
+        $solvedIds = $user ? $this->solvedProblemIds($user) : Submission::query()->where('verdict', Verdict::Accepted)->pluck('problem_id')->unique()->all();
+        $solvedSet = array_fill_keys($solvedIds, true);
+        $tiers = $this->buildTierStats($all, $solvedSet);
+
+        return [
+            'totalCount' => $all->count(),
+            'solvedCount' => $all->filter(fn (Problem $p): bool => isset($solvedSet[$p->id]))->count(),
+            'icpcCount' => $all->filter(fn (Problem $p): bool => $p->scoring_type->value === 'icpc')->count(),
+            'ioiCount' => $all->filter(fn (Problem $p): bool => $p->scoring_type->value === 'ioi')->count(),
+            'difficultyProgress' => [
+                'averagePercent' => $all->count() > 0 ? (int) round(($all->filter(fn (Problem $p): bool => isset($solvedSet[$p->id]))->count() / $all->count()) * 100) : 0,
+                'caption' => $user ? 'Progres selesai Anda' : 'Rasio terselesaikan',
+                'items' => $tiers,
+            ],
+        ];
+    }
+
+    /**
+     * @param  Collection<int, Problem>  $all
+     * @param  array<int, bool>  $solvedSet
+     * @return array<int, array<string, mixed>>
+     */
+    private function buildTierStats($all, array $solvedSet): array
+    {
+        $specs = [
+            ['key' => 'hard', 'label' => 'Hard', 'tone' => 'magenta'],
+            ['key' => 'medium', 'label' => 'Medium', 'tone' => 'cobalt'],
+            ['key' => 'easy', 'label' => 'Easy', 'tone' => 'emerald'],
+        ];
+
+        return array_map(function (array $spec) use ($all, $solvedSet): array {
+            $sub = $all->where('difficulty', $spec['key']);
+            $solved = $sub->filter(fn (Problem $p): bool => isset($solvedSet[$p->id]))->count();
+            $pct = $sub->count() > 0 ? (int) round(($solved / $sub->count()) * 100) : 0;
+
+            return [...$spec, 'count' => $sub->count(), 'solvedCount' => $solved, 'progressPercent' => $pct];
+        }, $specs);
     }
 }

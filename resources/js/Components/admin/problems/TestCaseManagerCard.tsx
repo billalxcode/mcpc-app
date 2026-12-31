@@ -1,5 +1,10 @@
 import { router, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
+import Button from '@/Components/atoms/Button';
+import { FormCheckbox, FormSelect } from '@/Components/atoms/FormControls';
+import Pill from '@/Components/atoms/Pill';
+import SurfaceCard from '@/Components/atoms/SurfaceCard';
+import FormField from '@/Components/molecules/FormField';
 import type { ScoringType } from '@/types/problem';
 import type { SubtaskItem } from './SubtaskManagerCard';
 
@@ -18,20 +23,21 @@ function SingleUploadForm({ problemId, scoringType, subtasks }: { problemId: num
     };
 
     return (
-        <form onSubmit={submit} className="grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2">
-            <div><label className="block text-xs font-medium text-slate-600">File Input (.in)</label><input type="file" onChange={(e) => form.setData('input_file', e.target.files?.[0] ?? null)} required className="mt-1 block w-full text-xs" /></div>
-            <div><label className="block text-xs font-medium text-slate-600">File Output (.out)</label><input type="file" onChange={(e) => form.setData('output_file', e.target.files?.[0] ?? null)} required className="mt-1 block w-full text-xs" /></div>
+        <form onSubmit={submit} className="grid gap-3 border-t border-[#EAECEF] pt-4 sm:grid-cols-2">
+            <FormField label="File Input (.in)"><input type="file" onChange={(e) => form.setData('input_file', e.target.files?.[0] ?? null)} required className="block w-full rounded-xl border border-[#E5E7EB] bg-[#F6F7F9] px-3 py-2 text-xs" /></FormField>
+            <FormField label="File Output (.out)"><input type="file" onChange={(e) => form.setData('output_file', e.target.files?.[0] ?? null)} required className="block w-full rounded-xl border border-[#E5E7EB] bg-[#F6F7F9] px-3 py-2 text-xs" /></FormField>
             {scoringType === 'ioi' && (
-                <div>
-                    <label className="block text-xs font-medium text-slate-600">Subtask</label>
-                    <select value={form.data.subtask_id} onChange={(e) => form.setData('subtask_id', e.target.value)} className="mt-1 block w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm">
+                <FormField label="Subtask">
+                    <FormSelect value={form.data.subtask_id} onChange={(e) => form.setData('subtask_id', e.target.value)}>
                         <option value="">Tanpa Subtask</option>
                         {subtasks.map((st) => <option key={st.id} value={st.id}>{st.name} ({st.points} pts)</option>)}
-                    </select>
-                </div>
+                    </FormSelect>
+                </FormField>
             )}
-            <label className="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={form.data.is_sample} onChange={(e) => form.setData('is_sample', e.target.checked)} className="rounded border-slate-300 text-blue-600" /> Tandai sebagai Sample Test Case</label>
-            <div className="sm:col-span-2"><button type="submit" disabled={form.processing} className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60">Unggah Test Case</button></div>
+            <div className="flex items-center">
+                <FormCheckbox label="Tandai sebagai Sample Test Case" checked={form.data.is_sample} onChange={(v) => form.setData('is_sample', v)} />
+            </div>
+            <div className="sm:col-span-2"><Button type="submit" variant="obsidian" size="sm" disabled={form.processing}>Unggah Test Case</Button></div>
         </form>
     );
 }
@@ -44,40 +50,39 @@ function ZipUploadForm({ problemId, scoringType, subtasks }: { problemId: number
     };
 
     return (
-        <form onSubmit={submit} className="grid items-end gap-3 border-t border-slate-100 pt-4 sm:grid-cols-3">
-            <div><label className="block text-xs font-medium text-slate-600">Batch Upload ZIP (.in &amp; .out)</label><input type="file" accept=".zip" onChange={(e) => form.setData('archive', e.target.files?.[0] ?? null)} required className="mt-1 block w-full text-xs" /></div>
+        <form onSubmit={submit} className="grid items-end gap-3 border-t border-[#EAECEF] pt-4 sm:grid-cols-3">
+            <FormField label="Batch Upload ZIP (.in & .out)"><input type="file" accept=".zip" onChange={(e) => form.setData('archive', e.target.files?.[0] ?? null)} required className="block w-full rounded-xl border border-[#E5E7EB] bg-[#F6F7F9] px-3 py-2 text-xs" /></FormField>
             {scoringType === 'ioi' && (
-                <div>
-                    <label className="block text-xs font-medium text-slate-600">Subtask</label>
-                    <select value={form.data.subtask_id} onChange={(e) => form.setData('subtask_id', e.target.value)} className="mt-1 block w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm">
+                <FormField label="Subtask">
+                    <FormSelect value={form.data.subtask_id} onChange={(e) => form.setData('subtask_id', e.target.value)}>
                         <option value="">Tanpa Subtask</option>
                         {subtasks.map((st) => <option key={st.id} value={st.id}>{st.name}</option>)}
-                    </select>
-                </div>
+                    </FormSelect>
+                </FormField>
             )}
-            <div><button type="submit" disabled={form.processing} className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-60">Impor ZIP</button></div>
+            <div><Button type="submit" variant="outline" size="sm" disabled={form.processing}>Impor ZIP</Button></div>
         </form>
     );
 }
 
 export default function TestCaseManagerCard({ problemId, scoringType, subtasks, testCases }: { problemId: number; scoringType: ScoringType; subtasks: SubtaskItem[]; testCases: TestCaseItem[] }) {
     return (
-        <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-6">
-            <h2 className="text-base font-semibold text-slate-900">Test Cases ({testCases.length})</h2>
-            <div className="divide-y divide-slate-100 text-sm">
+        <SurfaceCard className="space-y-4">
+            <h2 className="text-[17px] font-medium text-[#141416]">Test Cases ({testCases.length})</h2>
+            <div className="divide-y divide-[#EAECEF] text-sm">
                 {testCases.map((tc, index) => (
-                    <div key={tc.id} className="flex items-center justify-between py-2">
-                        <div className="flex items-center gap-3">
-                            <span className="font-mono text-xs text-slate-500">#{index + 1}</span>
-                            {tc.is_sample && <span className="rounded bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">Sample</span>}
-                            {tc.subtask_id && <span className="text-xs text-slate-500">Subtask ID: {tc.subtask_id}</span>}
+                    <div key={tc.id} className="flex items-center justify-between py-2.5">
+                        <div className="flex items-center gap-2.5">
+                            <span className="font-mono text-xs text-[#767A82]">#{index + 1}</span>
+                            {tc.is_sample && <Pill tone="cobalt">Sample</Pill>}
+                            {tc.subtask_id && <span className="text-xs text-[#767A82]">Subtask ID: {tc.subtask_id}</span>}
                         </div>
-                        <button type="button" onClick={() => router.delete(`/admin/problems/${problemId}/test-cases/${tc.id}`, { preserveScroll: true })} className="text-xs text-red-600 hover:underline">Hapus</button>
+                        <button type="button" onClick={() => router.delete(`/admin/problems/${problemId}/test-cases/${tc.id}`, { preserveScroll: true })} className="text-xs font-medium text-[#C82333] hover:underline">Hapus</button>
                     </div>
                 ))}
             </div>
             <SingleUploadForm problemId={problemId} scoringType={scoringType} subtasks={subtasks} />
             <ZipUploadForm problemId={problemId} scoringType={scoringType} subtasks={subtasks} />
-        </div>
+        </SurfaceCard>
     );
 }

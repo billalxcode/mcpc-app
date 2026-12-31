@@ -29,7 +29,7 @@ services:
 
   queue:
     image: sail-8.4/app
-    command: ['php', 'artisan', 'queue:work', 'redis', '--tries=3', '--timeout=120']
+    command: ['php', 'artisan', 'queue:work', 'redis', '--sleep=0.1', '--tries=3', '--timeout=120']
     environment:
       WWWUSER: '${WWWUSER:-1000}'
       LARAVEL_SAIL: 1
@@ -72,7 +72,7 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
-    pids_limit: 64
+    pids_limit: 128
     mem_limit: 1g
     cpus: 2.0
     tmpfs:
@@ -81,6 +81,7 @@ services:
       MCPCBOX_ADDR: '0.0.0.0:2359'
       MCPCBOX_RUN_DIR: '/var/lib/mcpcbox/runs'
       MCPCBOX_SECRET: '${MCPCBOX_SECRET:-}'
+      MCPCBOX_ALLOW_INSECURE: '${MCPCBOX_ALLOW_INSECURE:-false}'
       MCPCBOX_MAX_CONCURRENT: '${MCPCBOX_MAX_CONCURRENT:-4}'
     networks:
       - mcpcbox_net

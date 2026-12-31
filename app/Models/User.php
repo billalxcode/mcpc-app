@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 #[Fillable([
     'name',
@@ -20,6 +21,7 @@ use Illuminate\Notifications\Notifiable;
     'role',
     'institution',
     'city',
+    'avatar_path',
     'is_majalengka_verified',
     'majalengka_verified_at',
 ])]
@@ -27,7 +29,7 @@ use Illuminate\Notifications\Notifiable;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable;
 
     /**
      * Get the attributes that should be cast.
@@ -53,6 +55,15 @@ class User extends Authenticatable
     public function isSetterOrAdmin(): bool
     {
         return $this->role === UserRole::Admin || $this->role === UserRole::Setter;
+    }
+
+    public function avatarUrl(): ?string
+    {
+        if (! $this->avatar_path) {
+            return null;
+        }
+
+        return '/storage/'.ltrim($this->avatar_path, '/');
     }
 
     public function authoredProblems(): HasMany

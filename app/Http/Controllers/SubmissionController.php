@@ -7,6 +7,7 @@ use App\Jobs\JudgeSubmissionJob;
 use App\Models\Problem;
 use App\Models\Submission;
 use App\Models\SubmissionResult;
+use App\Services\Submission\SubmissionAnalyticsService;
 use App\Services\Submission\SubmissionCreationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,7 +17,10 @@ use Inertia\Response;
 
 class SubmissionController extends Controller
 {
-    public function __construct(private SubmissionCreationService $creationService) {}
+    public function __construct(
+        private SubmissionCreationService $creationService,
+        private SubmissionAnalyticsService $analyticsService,
+    ) {}
 
     public function index(Request $request): Response
     {
@@ -26,7 +30,7 @@ class SubmissionController extends Controller
         ];
 
         $submissions = Submission::query()
-            ->with(['user:id,username,is_majalengka_verified', 'problem:id,slug,title'])
+            ->with(['user:id,name,username,avatar_path,is_majalengka_verified', 'problem:id,slug,title', 'contest:id,slug,title'])
             ->when($filters['username'] !== '', fn ($q) => $q->whereHas('user', fn ($u) => $u->where('username', 'like', "%{$filters['username']}%")))
             ->when(Verdict::tryFrom($filters['verdict']) !== null, fn ($q) => $q->where('verdict', $filters['verdict']))
             ->latest()
@@ -34,7 +38,17 @@ class SubmissionController extends Controller
             ->withQueryString()
             ->through(fn (Submission $sub): array => $this->mapListRow($sub));
 
-        return Inertia::render('Submissions/Index', ['submissions' => $submissions, 'filters' => $filters]);
+        $baseQuery = Submission::query();
+
+        return Inertia::render('Submissions/Index', [
+            'submissions' => $submissions,
+            'filters' => $filters,
+            'analytics' => [
+                'verdictStatus' => $this->analyticsService->buildVerdictStatus($baseQuery),
+                'activityTrend' => $this->analyticsService->buildActivityTrend($baseQuery),
+                'performance' => $this->analyticsService->buildPerformanceStats($baseQuery),
+            ],
+        ]);
     }
 
     public function store(Request $request, Problem $problem): RedirectResponse
@@ -99,10 +113,24 @@ class SubmissionController extends Controller
     private function mapListRow(Submission $sub): array
     {
         return [
-            'id' => $sub->id, 'username' => $sub->user->username, 'is_majalengka_verified' => $sub->user->is_majalengka_verified,
-            'problem_slug' => $sub->problem->slug, 'problem_title' => $sub->problem->title, 'language_code' => $sub->language_code,
-            'verdict' => $sub->verdict->value, 'verdict_label' => $sub->verdict->label(), 'score' => $sub->score,
-            'max_time_ms' => $sub->max_time_ms, 'max_memory_kb' => $sub->max_memory_kb, 'created_at' => $sub->created_at?->toIso8601String(),
+            'id' => $sub->id,
+            'user_name' => $sub->user->name,
+            'user_avatar_url' => $sub->user->avatarUrl(),
+            'username' => $sub->user->username,
+            'is_majalengka_verified' => $sub->user->is_majalengka_verified,
+            'problem_slug' => $sub->problem->slug,
+            'problem_title' => $sub->problem->title,
+            'contest_slug' => $sub->contest?->slug,
+            'contest_title' => $sub->contest?->title,
+            'language_code' => $sub->language_code,
+            'verdict' => $sub->verdict->value,
+            'verdict_label' => $sub->verdict->label(),
+            'score' => $sub->score,
+            'max_time_ms' => $sub->max_time_ms,
+            'max_memory_kb' => $sub->max_memory_kb,
+            'compile_time_ms' => $sub->compile_time_ms,
+            'total_eval_time_ms' => $sub->total_eval_time_ms,
+            'created_at' => $sub->created_at?->toIso8601String(),
         ];
     }
 

@@ -1,10 +1,13 @@
 <?php
 
+use App\Enums\Verdict;
 use App\Models\Course;
 use App\Models\Problem;
 use App\Models\Sponsor;
+use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
@@ -61,6 +64,27 @@ test('setter can create course with chapter, lesson, and problem item', function
         ->assertRedirect();
 
     expect($chapter->items()->count())->toBe(2);
+});
+
+test('course detail includes lessons and enriched exercise metadata', function () {
+    $course = Course::factory()->create(['title' => 'Pemrograman Dasar', 'slug' => 'pemrograman-dasar', 'is_published' => true]);
+    $chapter = $course->chapters()->create(['slug' => 'pendahuluan', 'title' => 'Pengenalan', 'order' => 1]);
+    $problem = Problem::factory()->create(['slug' => 'a-plus-b', 'title' => 'A + B Problem', 'difficulty' => 'easy', 'is_public' => true]);
+    Submission::factory()->create(['problem_id' => $problem->id, 'verdict' => Verdict::Accepted, 'score' => 100]);
+
+    $chapter->items()->create(['title' => 'Struktur C++', 'type' => 'lesson', 'content_md' => "```cpp\nint main() {}\n```", 'order' => 1]);
+    $chapter->items()->create(['title' => 'Latihan A+B', 'type' => 'problem', 'problem_id' => $problem->id, 'order' => 2]);
+
+    $this->get('/courses/pemrograman-dasar')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Courses/Show', shouldExist: false)
+            ->has('course.chapters', 1)
+            ->has('course.chapters.0.items', 2)
+            ->where('course.chapters.0.items.1.problem.slug', 'a-plus-b')
+            ->where('course.chapters.0.items.1.problem.accepted_count', 1)
+            ->where('course.chapters.0.items.1.problem.submissions_count', 1)
+        );
 });
 
 test('admin can manage sponsors and active sponsors show on home page', function () {

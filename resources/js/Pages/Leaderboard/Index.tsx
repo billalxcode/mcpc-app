@@ -1,63 +1,170 @@
-import { Head, Link, router } from '@inertiajs/react';
-import MajalengkaBadge from '@/Components/ui/MajalengkaBadge';
-import PageHeader from '@/Components/ui/PageHeader';
+import { Head, router } from '@inertiajs/react';
+import { useState } from 'react';
+import CohortLanguageCard from '@/Components/leaderboard/CohortLanguageCard';
+import LeaderboardPodiumCard from '@/Components/leaderboard/LeaderboardPodiumCard';
+import LeaderboardTableSection from '@/Components/leaderboard/LeaderboardTableSection';
+import SolveTierChartCard from '@/Components/leaderboard/SolveTierChartCard';
+import BentoKpiCard from '@/Components/molecules/BentoKpiCard';
+import PageHeader from '@/Components/molecules/PageHeader';
+import MiniRatioDonutCard, { type DonutSliceItem } from '@/Components/organisms/dashboard/MiniRatioDonutCard';
 import RegionToggle from '@/Components/ui/RegionToggle';
 import AppLayout from '@/Layouts/AppLayout';
 import type { RegionFilter } from '@/types/contest';
+import type { LeaderboardRow, LeaderboardStats, SolveTierKey } from '@/types/leaderboard';
 
-interface LeaderboardRow {
-    rank: number;
-    user_id: number;
-    username: string;
-    name: string;
-    institution: string | null;
-    city: string | null;
-    is_majalengka_verified: boolean;
-    solved_count: number;
-    accepted_submissions: number;
+function matchesSolveTier(solved: number, tier: SolveTierKey | ''): boolean {
+    if (!tier) {
+        return true;
+    }
+    if (tier === 'zero') {
+        return solved === 0;
+    }
+    if (tier === 'starter') {
+        return solved >= 1 && solved <= 2;
+    }
+    if (tier === 'mid') {
+        return solved >= 3 && solved <= 5;
+    }
+    return solved >= 6;
 }
 
-export default function Index({ region, rows }: { region: RegionFilter; rows: LeaderboardRow[] }) {
+function matchesSearch(row: LeaderboardRow, query: string): boolean {
+    if (!query) {
+        return true;
+    }
+    const text = [row.username, row.name, row.institution ?? '', row.city ?? ''].join(' ').toLowerCase();
+
+    return text.includes(query);
+}
+
+function filterLeaderboardRows(
+    rows: readonly LeaderboardRow[],
+    query: string,
+    activeOnly: boolean,
+    tier: SolveTierKey | '',
+    language: string,
+): LeaderboardRow[] {
+    const cleanQuery = query.trim().toLowerCase();
+
+    return rows.filter((row) => {
+        if (activeOnly && row.solved_count === 0) {
+            return false;
+        }
+        if (!matchesSolveTier(row.solved_count, tier)) {
+            return false;
+        }
+        if (language && !row.accepted_languages.includes(language)) {
+            return false;
+        }
+        return matchesSearch(row, cleanQuery);
+    });
+}
+
+function buildRegionSlices(stats: LeaderboardStats): DonutSliceItem[] {
+    return [
+        { key: 'majalengka', label: 'Majalengka', count: stats.regionBreakdown.majalengka, tone: 'emerald', hex: '#0FAA28' },
+        { key: 'all', label: 'Peserta Umum', count: stats.regionBreakdown.general, tone: 'cobalt', hex: '#1A76FF' },
+    ];
+}
+
+export default function Index({ region, rows, stats }: { region: RegionFilter; rows: LeaderboardRow[]; stats: LeaderboardStats }) {
+    const [search, setSearch] = useState('');
+    const [activityScope, setActivityScope] = useState<'all' | 'active'>('all');
+    const [tierFilter, setTierFilter] = useState<SolveTierKey | ''>('');
+    const [languageFilter, setLanguageFilter] = useState('');
+
     const switchRegion = (next: RegionFilter) => {
         router.get('/leaderboard', { region: next }, { preserveState: true, replace: true });
     };
 
+    const toggleTier = (key: SolveTierKey) => setTierFilter((cur) => (cur === key ? '' : key));
+    const toggleLanguage = (code: string) => setLanguageFilter((cur) => (cur === code ? '' : code));
+    const resetAllFilters = () => {
+        setSearch('');
+        setActivityScope('all');
+        setTierFilter('');
+        setLanguageFilter('');
+    };
+
+    const filteredRows = filterLeaderboardRows(rows, search, activityScope === 'active', tierFilter, languageFilter);
+    const regionSlices = buildRegionSlices(stats);
+
     return (
         <AppLayout>
             <Head title="Leaderboard" />
-            <div className="mx-auto max-w-6xl space-y-6 px-4 py-10 sm:px-6">
-                <PageHeader title="Leaderboard Global & Regional" subtitle="Peringkat berdasarkan jumlah soal unik yang berhasil diselesaikan (Accepted)." actions={<RegionToggle region={region} onChange={switchRegion} />} />
-                <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-                    <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-                        <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                            <tr>
-                                <th className="w-16 px-4 py-3 text-center">#</th>
-                                <th className="px-4 py-3">Peserta</th>
-                                <th className="px-4 py-3">Institusi / Kota</th>
-                                <th className="px-4 py-3 text-right">Soal Solved</th>
-                                <th className="px-4 py-3 text-right">Total AC</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100">
-                            {rows.map((row) => (
-                                <tr key={row.user_id}>
-                                    <td className="px-4 py-3 text-center font-mono font-bold text-slate-700">{row.rank}</td>
-                                    <td className="px-4 py-3">
-                                        <div className="flex items-center gap-1.5">
-                                            <Link href={`/users/${row.username}`} className="font-semibold text-slate-900 hover:text-blue-600 hover:underline">{row.username}</Link>
-                                            <MajalengkaBadge verified={row.is_majalengka_verified} compact />
-                                        </div>
-                                        <div className="text-xs text-slate-500">{row.name}</div>
-                                    </td>
-                                    <td className="px-4 py-3 text-xs text-slate-600">{row.institution ?? '-'} {row.city ? `(${row.city})` : ''}</td>
-                                    <td className="px-4 py-3 text-right font-mono font-bold text-emerald-700">{row.solved_count}</td>
-                                    <td className="px-4 py-3 text-right font-mono text-xs text-slate-600">{row.accepted_submissions}</td>
-                                </tr>
-                            ))}
-                            {rows.length === 0 && <tr><td colSpan={5} className="px-4 py-8 text-center text-slate-500">Belum ada data peserta.</td></tr>}
-                        </tbody>
-                    </table>
-                </div>
+            <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-8">
+                <PageHeader
+                    title="Leaderboard Kompetisi"
+                    subtitle="Peringkat berdasarkan jumlah soal unik yang berhasil diselesaikan."
+                    actions={<RegionToggle region={region} onChange={switchRegion} />}
+                />
+
+                <section aria-label="Podium dan komposisi leaderboard" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    <LeaderboardPodiumCard rows={rows} />
+                    <MiniRatioDonutCard
+                        title="Komposisi Wilayah"
+                        centerValue={rows.length}
+                        centerLabel={region === 'majalengka' ? 'Majalengka' : 'peserta'}
+                        slices={regionSlices}
+                        activeKey={region === 'majalengka' ? 'majalengka' : undefined}
+                        onSelectSlice={(key) => switchRegion(key === 'majalengka' && region !== 'majalengka' ? 'majalengka' : 'all')}
+                        size="tall"
+                    />
+                    <div className="grid gap-5 md:col-span-2 md:grid-cols-2 lg:col-span-1 lg:grid-cols-1 lg:grid-rows-2">
+                        <BentoKpiCard
+                            title="Peserta Aktif Solving"
+                            value={stats.kpis.activeSolvers}
+                            icon="users-group"
+                            tone="cobalt"
+                            href="/submissions"
+                            actionLabel="Lihat semua submission"
+                            tooltip="Submission"
+                            footerLabel={`${stats.kpis.activePercent}% dari ${stats.kpis.totalParticipants} peserta`}
+                            avatars={stats.kpis.topNames}
+                            plusHref="/problems"
+                            plusLabel="Kerjakan soal"
+                            plusTooltip="Arsip soal"
+                        />
+                        <BentoKpiCard
+                            title="Rasio Accepted"
+                            value={`${stats.kpis.acceptanceRate}%`}
+                            icon="check-circle"
+                            tone="emerald"
+                            href="/submissions?verdict=accepted"
+                            actionLabel="Lihat submission Accepted"
+                            tooltip="Accepted"
+                            footerIcon="trophy"
+                            footerLabel={`${stats.kpis.totalAccepted} dari ${stats.kpis.totalSubmissions} submit`}
+                            footerChip={`${stats.kpis.averageSolved} avg solved`}
+                        />
+                    </div>
+                </section>
+
+                <section aria-label="Statistik capaian dan bahasa" className="grid gap-6 lg:grid-cols-12">
+                    <div className="min-w-0 lg:col-span-7">
+                        <SolveTierChartCard tiers={stats.solveTiers} activeTier={tierFilter} onSelectTier={toggleTier} />
+                    </div>
+                    <div className="min-w-0 lg:col-span-5">
+                        <CohortLanguageCard
+                            items={stats.languageBreakdown}
+                            totalAccepted={stats.kpis.totalAccepted}
+                            activeLanguage={languageFilter}
+                            onSelectLanguage={toggleLanguage}
+                        />
+                    </div>
+                </section>
+
+                <LeaderboardTableSection
+                    rows={filteredRows}
+                    publicProblemsCount={stats.publicProblemsCount}
+                    search={search}
+                    activityScope={activityScope}
+                    tierFilter={tierFilter}
+                    languageFilter={languageFilter}
+                    onSearchChange={setSearch}
+                    onScopeChange={setActivityScope}
+                    onClearAll={resetAllFilters}
+                />
             </div>
         </AppLayout>
     );

@@ -1,0 +1,364 @@
+{
+  "slug": "pemrograman-kompetitif-dasar",
+  "title": "Pemrograman Kompetitif Dasar",
+  "description_md": "Track lanjutan algoritma kompetisi (8 Modul): analisis kompleksitas Big-O, Prefix Sum & Difference Array, Binary Search, Two Pointers & Greedy, Number Theory (Sieve & Binary Exponentiation), Heap & DSU, Graf (DFS & BFS), Dynamic Programming Dasar, hingga Shortest Path Dijkstra & strategi kontes.",
+  "order": 3,
+  "prerequisite_course_slug": "pemrograman-dasar-2",
+  "is_published": true,
+  "chapters": [
+    {
+      "slug": "kompleksitas-prefix-sum",
+      "title": "Module 01: Kompleksitas Big-O & Prefix Sum",
+      "require_previous_chapter": false,
+      "items": [
+        { "title": "Analisis Kompleksitas Waktu (Big-O) & Batas Operasi", "type": "reading", "content_file": "lessons/m01-01.md" },
+        { "title": "Prefix Sum 1D & 2D (Query Rentang O(1))", "type": "reading", "content_file": "lessons/m01-02.md" },
+        { "title": "Difference Array untuk Update Rentang O(1)", "type": "reading", "content_file": "lessons/m01-03.md" },
+        { "title": "Latihan: Jumlah Rentang (Prefix Sum)", "type": "practice_lab", "problem_slug": "jumlah-rentang-prefix-sum" },
+        {
+          "title": "Quiz 01: Kompleksitas & Prefix Sum",
+          "type": "quiz",
+          "content_md": "Uji pemahaman estimasi kompleksitas Big-O, Prefix Sum, dan Difference Array.",
+          "passing_score": 66,
+          "min_correct": 2,
+          "allow_retake": true,
+          "questions": [
+            {
+              "question_md": "Berapa kompleksitas waktu menjawab 1 query rentang $[L, R]$ menggunakan Prefix Sum?",
+              "explanation_md": "Setelah prekomputasi $O(N)$, setiap query cukup menghitung `pref[R] - pref[L - 1]` dalam $O(1)$.",
+              "points": 1,
+              "options": [
+                { "label": "O(1)", "is_correct": true },
+                { "label": "O(N)", "is_correct": false },
+                { "label": "O(N log N)", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Jika batasan soal adalah $N \\le 2 \\cdot 10^5$ dengan Time Limit 1 detik, kompleksitas mana yang masih aman?",
+              "explanation_md": "Untuk $N = 2 \\cdot 10^5$, $O(N \\log N) \\approx 3.5 \\cdot 10^6$ operasi (aman), sedangkan $O(N^2) = 4 \\cdot 10^{10}$ (TLE).",
+              "points": 1,
+              "options": [
+                { "label": "O(N log N)", "is_correct": true },
+                { "label": "O(N^2)", "is_correct": false },
+                { "label": "O(N^3)", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "binary-search",
+      "title": "Module 02: Binary Search & Monotonicity",
+      "require_previous_chapter": true,
+      "items": [
+        { "title": "Pencarian Biner, lower_bound & upper_bound", "type": "reading", "content_file": "lessons/m02-01.md" },
+        { "title": "Binary Search the Answer (Fungsi Monotonik)", "type": "reading", "content_file": "lessons/m02-02.md" },
+        { "title": "Latihan: Cari Posisi Bilangan", "type": "practice_lab", "problem_slug": "cari-posisi-bilangan" },
+        {
+          "title": "Quiz 02: Binary Search",
+          "type": "quiz",
+          "content_md": "Evaluasi pemahaman pencarian biner dan Binary Search the Answer.",
+          "passing_score": 66,
+          "min_correct": 2,
+          "allow_retake": true,
+          "questions": [
+            {
+              "question_md": "Pada array terurut, `std::lower_bound(a.begin(), a.end(), X)` mengembalikan posisi elemen pertama yang...",
+              "explanation_md": "`lower_bound` mencari elemen pertama $\\ge X$, sedangkan `upper_bound` mencari elemen pertama $> X$.",
+              "points": 1,
+              "options": [
+                { "label": "Lebih besar atau sama dengan X (>= X)", "is_correct": true },
+                { "label": "Lebih besar dari X (> X)", "is_correct": false },
+                { "label": "Lebih kecil dari X (< X)", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Syarat utama agar teknik **Binary Search the Answer** dapat diterapkan adalah...",
+              "explanation_md": "Fungsi evaluasi `bisa(k)` harus monotonik (misal False..False..True..True).",
+              "points": 1,
+              "options": [
+                { "label": "Fungsi keputusan bersifat monotonik", "is_correct": true },
+                { "label": "Data masukan tidak boleh memiliki duplikat", "is_correct": false },
+                { "label": "Array harus berukuran pangkat dua", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "greedy-two-pointers",
+      "title": "Module 03: Greedy & Two Pointers",
+      "require_previous_chapter": true,
+      "items": [
+        { "title": "Teknik Two Pointers & Sliding Window", "type": "reading", "content_file": "lessons/m03-01.md" },
+        { "title": "Strategi Greedy & Kadane Algorithm", "type": "reading", "content_file": "lessons/m03-02.md" },
+        { "title": "Latihan: Pasangan Jumlah Target", "type": "practice_lab", "problem_slug": "pasangan-jumlah-target" },
+        { "title": "Latihan: Jumlah Subarray Maksimum (Kadane)", "type": "practice_lab", "problem_slug": "subarray-jumlah-maksimum" },
+        {
+          "title": "Quiz 03: Greedy & Two Pointers",
+          "type": "quiz",
+          "content_md": "Uji pemahaman Two Pointers dan algoritma Kadane.",
+          "passing_score": 66,
+          "min_correct": 2,
+          "allow_retake": true,
+          "questions": [
+            {
+              "question_md": "Kompleksitas waktu algoritma Two Pointers pada array terurut berukuran $N$ adalah...",
+              "explanation_md": "Masing-masing pointer bergerak maksimal $N$ langkah sehingga totalnya $O(N)$.",
+              "points": 1,
+              "options": [
+                { "label": "O(N)", "is_correct": true },
+                { "label": "O(N^2)", "is_correct": false },
+                { "label": "O(2^N)", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Algoritma Kadane menyelesaikan masalah *Maximum Subarray Sum* dalam kompleksitas...",
+              "explanation_md": "Kadane memindai array satu kali saja dalam $O(N)$.",
+              "points": 1,
+              "options": [
+                { "label": "O(N)", "is_correct": true },
+                { "label": "O(N log N)", "is_correct": false },
+                { "label": "O(N^2)", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "number-theory",
+      "title": "Module 04: Teori Bilangan Dasar",
+      "require_previous_chapter": true,
+      "items": [
+        { "title": "FPB/KPK (std::gcd / std::lcm) & Sieve of Eratosthenes", "type": "reading", "content_file": "lessons/m04-01.md" },
+        { "title": "Modular Arithmetic & Binary Exponentiation", "type": "reading", "content_file": "lessons/m04-02.md" },
+        { "title": "Latihan: Pangkat Modular (Binary Exponentiation)", "type": "practice_lab", "problem_slug": "pangkat-modular" },
+        {
+          "title": "Ujian Tengah Kursus: Algoritma Dasar & Number Theory",
+          "type": "examination",
+          "content_md": "Evaluasi Modul 1 sampai Modul 4: Big-O, Prefix Sum, Binary Search, Greedy, dan Teori Bilangan.",
+          "passing_score": 70,
+          "min_correct": 3,
+          "time_limit_minutes": 25,
+          "allow_retake": true,
+          "max_attempts": 3,
+          "questions": [
+            {
+              "question_md": "Kompleksitas waktu menghitung $A^B \\bmod M$ menggunakan Binary Exponentiation adalah...",
+              "explanation_md": "Setiap langkah membagi eksponen $B$ dengan 2, sehingga butuh $O(\\log B)$ perkalian.",
+              "points": 1,
+              "options": [
+                { "label": "O(log B)", "is_correct": true },
+                { "label": "O(B)", "is_correct": false },
+                { "label": "O(A log B)", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Kompleksitas Sieve of Eratosthenes untuk mencari semua bilangan prima $\\le N$ adalah...",
+              "explanation_md": "Sieve of Eratosthenes berjalan dalam $O(N \\log \\log N)$.",
+              "points": 1,
+              "options": [
+                { "label": "O(N log log N)", "is_correct": true },
+                { "label": "O(N^2)", "is_correct": false },
+                { "label": "O(2^N)", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Pada Difference Array `diff`, untuk menambah `+X` pada rentang `[L, R]`, operasi yang dilakukan adalah...",
+              "explanation_md": "`diff[L] += X` dan `diff[R + 1] -= X`.",
+              "points": 1,
+              "options": [
+                { "label": "diff[L] += X dan diff[R + 1] -= X", "is_correct": true },
+                { "label": "diff[L] += X dan diff[R] -= X", "is_correct": false },
+                { "label": "Loop dari L ke R setiap query", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "struktur-data-kompetitif",
+      "title": "Module 05: Priority Queue & Disjoint Set Union",
+      "require_previous_chapter": true,
+      "items": [
+        { "title": "Priority Queue (std::priority_queue) & Heap", "type": "reading", "content_file": "lessons/m05-01.md" },
+        { "title": "Disjoint Set Union (DSU / Union-Find)", "type": "reading", "content_file": "lessons/m05-02.md" },
+        {
+          "title": "Quiz 04: Heap & DSU",
+          "type": "quiz",
+          "content_md": "Uji pemahaman Priority Queue dan Disjoint Set Union.",
+          "passing_score": 66,
+          "min_correct": 2,
+          "allow_retake": true,
+          "questions": [
+            {
+              "question_md": "Secara default di C++, `std::priority_queue<int>` menempatkan elemen apa di `.top()`?",
+              "explanation_md": "Default `std::priority_queue` adalah Max-Heap (elemen terbesar di puncak).",
+              "points": 1,
+              "options": [
+                { "label": "Elemen terbesar (Max-Heap)", "is_correct": true },
+                { "label": "Elemen terkecil (Min-Heap)", "is_correct": false },
+                { "label": "Elemen pertama yang dimasukkan", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Teknik optimasi pada DSU yang membuat `find(x)` berjalan hampir $O(1)$ adalah...",
+              "explanation_md": "Path Compression mengarahkan simpul langsung ke root saat `find` dipanggil.",
+              "points": 1,
+              "options": [
+                { "label": "Path Compression", "is_correct": true },
+                { "label": "Bubble Swap", "is_correct": false },
+                { "label": "Linear Probing", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "graf-bfs-dfs",
+      "title": "Module 06: Graf Dasar (DFS & BFS)",
+      "require_previous_chapter": true,
+      "items": [
+        { "title": "Representasi Graf (Adjacency List) & DFS", "type": "reading", "content_file": "lessons/m06-01.md" },
+        { "title": "Breadth-First Search (BFS) & Jarak Terpendek", "type": "reading", "content_file": "lessons/m06-02.md" },
+        { "title": "Latihan: Jarak Terpendek Graf (BFS)", "type": "practice_lab", "problem_slug": "jarak-terpendek-bfs" },
+        {
+          "title": "Quiz 05: Graf DFS & BFS",
+          "type": "quiz",
+          "content_md": "Uji pemahaman Adjacency List, DFS, dan BFS.",
+          "passing_score": 66,
+          "min_correct": 2,
+          "allow_retake": true,
+          "questions": [
+            {
+              "question_md": "Algoritma apa yang paling tepat untuk mencari jarak terpendek pada graf tanpa bobot?",
+              "explanation_md": "BFS menjamin jarak terpendek dalam jumlah sisi pada graf tak berbobot.",
+              "points": 1,
+              "options": [
+                { "label": "Breadth-First Search (BFS)", "is_correct": true },
+                { "label": "Bubble Sort", "is_correct": false },
+                { "label": "Selection Sort", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Kompleksitas waktu traversal DFS/BFS pada graf dengan $V$ simpul dan $E$ sisi menggunakan Adjacency List adalah...",
+              "explanation_md": "Setiap simpul dan sisi dikunjungi paling banyak sekali: $O(V + E)$.",
+              "points": 1,
+              "options": [
+                { "label": "O(V + E)", "is_correct": true },
+                { "label": "O(V^2)", "is_correct": false },
+                { "label": "O(E log V)", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "dynamic-programming-dasar",
+      "title": "Module 07: Dynamic Programming Dasar",
+      "require_previous_chapter": true,
+      "items": [
+        { "title": "Konsep DP: Memoization vs Tabulation", "type": "reading", "content_file": "lessons/m07-01.md" },
+        { "title": "Coin Change & 0/1 Knapsack Klasik", "type": "reading", "content_file": "lessons/m07-02.md" },
+        { "title": "Latihan: Jumlah Cara Koin (DP Dasar)", "type": "practice_lab", "problem_slug": "jumlah-cara-koin" },
+        {
+          "title": "Quiz 06: Dynamic Programming",
+          "type": "quiz",
+          "content_md": "Uji pemahaman state DP, transisi, dan base case.",
+          "passing_score": 66,
+          "min_correct": 2,
+          "allow_retake": true,
+          "questions": [
+            {
+              "question_md": "Pendekatan DP yang mengisi tabel `dp[0..N]` secara iteratif dari kasus terkecil disebut...",
+              "explanation_md": "Tabulation (Bottom-Up) mengisi state kecil menuju target secara iteratif.",
+              "points": 1,
+              "options": [
+                { "label": "Tabulation (Bottom-Up)", "is_correct": true },
+                { "label": "Backtracking", "is_correct": false },
+                { "label": "Greedy", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Pada DP Coin Change, nilai awal `dp[0]` untuk menghitung jumlah cara membentuk jumlah `0` adalah...",
+              "explanation_md": "Ada tepat 1 cara membentuk jumlah 0 (tidak memilih koin apa pun), sehingga `dp[0] = 1`.",
+              "points": 1,
+              "options": [
+                { "label": "1", "is_correct": true },
+                { "label": "0", "is_correct": false },
+                { "label": "-1", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "shortest-path-kontes",
+      "title": "Module 08: Dijkstra & Strategi Kontes",
+      "require_previous_chapter": true,
+      "items": [
+        { "title": "Algoritma Dijkstra (Graf Berbobot)", "type": "reading", "content_file": "lessons/m08-01.md" },
+        { "title": "Strategi Kontes: Fast I/O, Overflow & Debugging", "type": "reading", "content_file": "lessons/m08-02.md" },
+        {
+          "title": "Ujian Akhir: Pemrograman Kompetitif Dasar",
+          "type": "examination",
+          "content_md": "Ujian akhir komprehensif: DSU, Graf DFS/BFS, Dynamic Programming, Dijkstra, dan strategi kontes.",
+          "passing_score": 75,
+          "min_correct": 3,
+          "time_limit_minutes": 35,
+          "allow_retake": true,
+          "max_attempts": 3,
+          "questions": [
+            {
+              "question_md": "Syarat bobot sisi agar algoritma **Dijkstra** menghasilkan jarak terpendek yang valid adalah...",
+              "explanation_md": "Dijkstra hanya valid untuk graf dengan bobot sisi non-negatif ($w \\ge 0$).",
+              "points": 1,
+              "options": [
+                { "label": "Semua bobot sisi non-negatif (>= 0)", "is_correct": true },
+                { "label": "Semua bobot sisi harus negatif", "is_correct": false },
+                { "label": "Graf harus berbentuk pohon saja", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Mengapa `std::endl` sebaiknya dihindari di dalam loop output berjumlah besar pada kontes CP?",
+              "explanation_md": "`std::endl` memanggil `flush` pada setiap baris sehingga jauh lebih lambat dibanding `'\\n'`.",
+              "points": 1,
+              "options": [
+                { "label": "Karena std::endl memaksa flush buffer di setiap baris sehingga lambat", "is_correct": true },
+                { "label": "Karena std::endl tidak bisa mencetak angka long long", "is_correct": false },
+                { "label": "Karena std::endl menyebabkan memory leak", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Kompleksitas algoritma Dijkstra menggunakan `std::priority_queue` adalah...",
+              "explanation_md": "Setiap sisi dapat memicu push ke heap: $O((V + E) \\log V)$.",
+              "points": 1,
+              "options": [
+                { "label": "O((V + E) log V)", "is_correct": true },
+                { "label": "O(V^3)", "is_correct": false },
+                { "label": "O(1)", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Struktur data yang paling cepat mengecek apakah dua simpul berada dalam komponen terhubung yang sama saat sisi terus ditambahkan adalah...",
+              "explanation_md": "Disjoint Set Union (DSU) mendukung `unite` dan `find` dalam $O(\\alpha(N))$.",
+              "points": 1,
+              "options": [
+                { "label": "Disjoint Set Union (DSU)", "is_correct": true },
+                { "label": "std::stack", "is_correct": false },
+                { "label": "Selection Sort", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

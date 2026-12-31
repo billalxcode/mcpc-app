@@ -7,6 +7,9 @@ return [
     ],
 
     'languages' => [
+        'cpp23' => [
+            'name' => 'C++23 (GCC)',
+        ],
         'cpp20' => [
             'name' => 'C++20 (GCC)',
         ],
@@ -18,6 +21,18 @@ return [
         ],
         'python3' => [
             'name' => 'Python 3',
+        ],
+        'pypy3' => [
+            'name' => 'PyPy 3',
+        ],
+        'rust' => [
+            'name' => 'Rust (2021)',
+        ],
+        'go' => [
+            'name' => 'Go (1.19)',
+        ],
+        'java' => [
+            'name' => 'Java 17 (OpenJDK)',
         ],
     ],
 ];
