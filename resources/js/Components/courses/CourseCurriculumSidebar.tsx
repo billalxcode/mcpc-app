@@ -4,7 +4,7 @@ import Pill from '@/Components/atoms/Pill';
 import SurfaceCard from '@/Components/atoms/SurfaceCard';
 import SegmentedSwitcher, { type SegmentOption } from '@/Components/molecules/SegmentedSwitcher';
 import StatusProgressRow from '@/Components/molecules/StatusProgressRow';
-import { isItemDone, normalizeStepType, type CourseLearningStats, type CourseStep, type SyllabusFilter } from '@/hooks/useCourseLearningState';
+import { formatStepTitle, isItemDone, normalizeStepType, type CourseLearningStats, type CourseStep, type SyllabusFilter } from '@/hooks/useCourseLearningState';
 import type { NormalizedStepType } from '@/types/course';
 
 const FILTER_OPTIONS: readonly SegmentOption<SyllabusFilter>[] = [
@@ -71,7 +71,7 @@ function StepTimelineRow({
                 <StepBadge stepNumber={step.stepNumber} active={active} done={done} locked={locked} />
                 <div className="min-w-0">
                     <div className={`truncate text-[13px] font-medium ${active ? 'text-white' : locked ? 'text-[#5E626A]' : 'text-[#141416]'}`}>
-                        {step.item.title || step.item.problem_title}
+                        {formatStepTitle(step.item.title || step.item.problem_title || '')}
                     </div>
                     <div className={`flex items-center gap-1.5 text-[11px] ${active ? 'text-white/75' : 'text-[#5E626A]'}`}>
                         <Icon name={meta.icon} className="h-3 w-3" />
@@ -127,7 +127,7 @@ export default function CourseCurriculumSidebar({
 
                 <div className="space-y-2 pt-1">
                     <div className="px-2 text-[11px] font-semibold uppercase tracking-wider text-[#5E626A]">
-                        Bab {activeChapterNumber}: {chapterTitle}
+                        {chapterTitle}
                     </div>
                     <div className="space-y-1">
                         {visibleSteps.map((step) => (

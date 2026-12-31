@@ -7,7 +7,7 @@ import HatchedTrack from '@/Components/atoms/HatchedTrack';
 import Icon from '@/Components/atoms/Icon';
 import Pill, { type PillTone } from '@/Components/atoms/Pill';
 import SurfaceCard from '@/Components/atoms/SurfaceCard';
-import { normalizeStepType, type CourseStep } from '@/hooks/useCourseLearningState';
+import { formatStepTitle, normalizeStepType, stripLeadingMarkdownHeading, type CourseStep } from '@/hooks/useCourseLearningState';
 import type { CourseProblemMeta } from '@/types/course';
 import { formatMb } from '@/utils/format';
 
@@ -37,12 +37,12 @@ function StepNavigationFooter({
             {prevStep ? (
                 <Button variant="outline" size="sm" onClick={() => onSelectStep(prevStep.item.id)} className="max-w-full">
                     <Icon name="arrow-left" className="h-3.5 w-3.5 shrink-0" />
-                    <span className="max-w-[190px] truncate sm:max-w-[220px]">{prevStep.item.title || prevStep.item.problem_title}</span>
+                    <span className="max-w-[190px] truncate sm:max-w-[220px]">{formatStepTitle(prevStep.item.title || prevStep.item.problem_title || '')}</span>
                 </Button>
             ) : <span />}
             {nextStep && (
                 <Button variant="obsidian" size="sm" onClick={() => onSelectStep(nextStep.item.id)} className="max-w-full">
-                    <span className="max-w-[200px] truncate sm:max-w-[240px]">Berikutnya: {nextStep.item.title || nextStep.item.problem_title}</span>
+                    <span className="max-w-[200px] truncate sm:max-w-[240px]">Berikutnya: {formatStepTitle(nextStep.item.title || nextStep.item.problem_title || '')}</span>
                     <Icon name="arrow-up-right" className="h-3.5 w-3.5 shrink-0" />
                 </Button>
             )}
@@ -98,27 +98,27 @@ function ExerciseSpecStrip({ problem }: { problem: CourseProblemMeta }) {
 
 function LessonView({ courseSlug, step, isRead, onToggleRead }: { courseSlug: string; step: CourseStep; isRead: boolean; onToggleRead: () => void }) {
     const content = step.item.content_md ?? '';
-    const metrics = analyzeLessonContent(content);
+    const bodyContent = stripLeadingMarkdownHeading(content);
+    const metrics = analyzeLessonContent(bodyContent);
 
     return (
         <div className="min-w-0">
             <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#EAECEF] pb-5">
                 <div className="min-w-0 space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
-                        <Pill tone="cobalt">Bab {step.chapterNumber}: {step.chapterTitle}</Pill>
                         <Pill tone="chip">{metrics.minutes} mnt baca</Pill>
                         {metrics.codeBlocks > 0 && <Pill tone="chip">{metrics.codeBlocks} contoh kode</Pill>}
                         {metrics.hasMath && <Pill tone="chip">Notasi Matematika</Pill>}
                     </div>
-                    <h2 className="text-2xl font-medium tracking-[-0.02em] text-[#141416]">{step.item.title}</h2>
+                    <h2 className="text-2xl font-medium tracking-[-0.02em] text-[#141416]">{formatStepTitle(step.item.title)}</h2>
                 </div>
                 <Button variant={isRead ? 'outline' : 'obsidian'} size="sm" onClick={onToggleRead} className="shrink-0">
                     <Icon name="check-circle" className={`h-3.5 w-3.5 ${isRead ? 'text-[#0A7A22]' : ''}`} />
                     <span>{isRead ? 'Selesai Dibaca' : 'Tandai Selesai'}</span>
                 </Button>
             </div>
-            <div className="mt-6"><MarkdownRenderer content={content} /></div>
-            <ReadingPlaygroundPanel courseSlug={courseSlug} markdown={content} />
+            <div className="mt-6"><MarkdownRenderer content={bodyContent} /></div>
+            <ReadingPlaygroundPanel courseSlug={courseSlug} markdown={bodyContent} />
         </div>
     );
 }
@@ -137,7 +137,7 @@ function ExerciseView({ step }: { step: CourseStep }) {
                             <Pill tone={step.item.solved ? 'emerald' : 'neutral'}>{step.item.solved ? 'Solved' : 'Belum Selesai'}</Pill>
                             {step.item.passing_score != null && <Pill tone="chip">Min. Skor {step.item.passing_score}</Pill>}
                         </div>
-                        <h2 className="mt-2 text-2xl font-medium tracking-[-0.02em] text-[#141416]">{step.item.title || step.item.problem_title}</h2>
+                        <h2 className="mt-2 text-2xl font-medium tracking-[-0.02em] text-[#141416]">{formatStepTitle(step.item.title || step.item.problem_title || '')}</h2>
                     </div>
                 </div>
                 {step.item.problem_slug && (

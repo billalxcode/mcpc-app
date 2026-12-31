@@ -101,6 +101,14 @@ function syncItemQuery(itemId: number): void {
     window.history.replaceState({}, '', url.toString());
 }
 
+export function formatStepTitle(title: string): string {
+    return title.trim().replace(/^\d+\.\s+/, '');
+}
+
+export function stripLeadingMarkdownHeading(markdown: string): string {
+    return markdown.replace(/^\s*#{1,3}\s+[^\n]+\n+/, '');
+}
+
 export function isItemDone(item: ChapterItemRow, readLessonSet: ReadonlySet<number>): boolean {
     if (item.solved) {
         return true;
