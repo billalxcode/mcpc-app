@@ -3,6 +3,7 @@ import { useEffect, useState, type PropsWithChildren } from 'react';
 import Button from '@/Components/atoms/Button';
 import Icon from '@/Components/atoms/Icon';
 import LogoMark from '@/Components/atoms/LogoMark';
+import AppFooter from '@/Components/molecules/AppFooter';
 import FloatingNavBar, {
     getStaffNav,
     isRouteActive,
@@ -116,12 +117,7 @@ export default function AppShellTemplate({ children }: PropsWithChildren) {
             </header>
             <FlashBanner success={flash.success} error={flash.error} />
             <main className="flex-1">{children}</main>
-            <footer className="border-t border-[#E8E8E8] bg-white py-6 text-xs text-[#767A82]">
-                <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 sm:flex-row sm:px-8">
-                    <p>Majalengka Competitive Programming Contests (MCPC), Komunitas Pemrograman Kompetitif Daerah</p>
-                    <p className="font-mono text-[#9CA3AF]">Laravel 13, Inertia React, mcpcbox</p>
-                </div>
-            </footer>
+            <AppFooter />
         </div>
     );
 }
