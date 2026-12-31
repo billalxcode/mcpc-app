@@ -7,6 +7,9 @@ return [
     ],
 
     'languages' => [
+        'cpp23' => [
+            'name' => 'C++23 (GCC)',
+        ],
         'cpp20' => [
             'name' => 'C++20 (GCC)',
         ],

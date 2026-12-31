@@ -3,12 +3,15 @@
 namespace App\Http\Middleware;
 
 use App\Models\User;
+use App\Services\Notification\UserNotificationService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
 {
     protected $rootView = 'app';
+
+    public function __construct(private UserNotificationService $notifications) {}
 
     public function version(Request $request): ?string
     {
@@ -23,6 +26,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'auth' => ['user' => $this->mapAuthUser($request->user())],
+            'notifications' => fn (): array => $this->notifications->forUser($request->user()),
             'flash' => [
                 'success' => fn (): ?string => $request->session()->get('success'),
                 'error' => fn (): ?string => $request->session()->get('error'),

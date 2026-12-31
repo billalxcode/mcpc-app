@@ -3,23 +3,30 @@
 namespace App\Http\Controllers;
 
 use App\Enums\Verdict;
+use App\Models\ContestParticipant;
 use App\Models\Problem;
 use App\Models\Submission;
 use App\Models\User;
+use App\Services\Submission\SubmissionAnalyticsService;
 use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class UserProfileController extends Controller
 {
+    public function __construct(private SubmissionAnalyticsService $analytics) {}
+
     public function show(User $user): Response
     {
         $solvedIds = $this->solvedProblemIds($user);
+        $userSubmissions = Submission::query()->where('user_id', $user->id);
 
         return Inertia::render('Users/Show', [
             'profile' => $this->mapProfile($user, $solvedIds->count()),
             'solvedProblems' => $this->loadSolvedProblems($solvedIds),
             'recentSubmissions' => $this->loadRecentSubmissions($user),
+            'verdictStatus' => $this->analytics->buildVerdictStatus($userSubmissions),
+            'activityTrend' => $this->analytics->buildActivityTrend($userSubmissions),
         ]);
     }
 
@@ -38,9 +45,17 @@ class UserProfileController extends Controller
     private function mapProfile(User $user, int $solvedCount): array
     {
         return [
-            'name' => $user->name, 'username' => $user->username, 'institution' => $user->institution,
-            'city' => $user->city, 'is_majalengka_verified' => $user->is_majalengka_verified,
-            'solved_count' => $solvedCount, 'total_submissions' => Submission::where('user_id', $user->id)->count(),
+            'name' => $user->name,
+            'username' => $user->username,
+            'role' => $user->role->value,
+            'institution' => $user->institution,
+            'city' => $user->city,
+            'is_majalengka_verified' => $user->is_majalengka_verified,
+            'created_at' => $user->created_at?->toIso8601String(),
+            'solved_count' => $solvedCount,
+            'public_problems_count' => Problem::query()->where('is_public', true)->count(),
+            'total_submissions' => Submission::query()->where('user_id', $user->id)->count(),
+            'contests_count' => ContestParticipant::query()->where('user_id', $user->id)->count(),
         ];
     }
 
@@ -51,8 +66,13 @@ class UserProfileController extends Controller
     private function loadSolvedProblems(Collection $solvedIds): Collection
     {
         return Problem::query()->whereIn('id', $solvedIds)->where('is_public', true)->orderBy('title')
-            ->get(['id', 'slug', 'title', 'scoring_type'])
-            ->map(fn (Problem $p): array => ['slug' => $p->slug, 'title' => $p->title, 'scoring_type' => $p->scoring_type->value]);
+            ->get(['id', 'slug', 'title', 'scoring_type', 'difficulty'])
+            ->map(fn (Problem $p): array => [
+                'slug' => $p->slug,
+                'title' => $p->title,
+                'scoring_type' => $p->scoring_type->value,
+                'difficulty' => $p->difficulty,
+            ]);
     }
 
     /**
@@ -64,7 +84,9 @@ class UserProfileController extends Controller
             ->map(fn (Submission $sub): array => [
                 'id' => $sub->id, 'problem_slug' => $sub->problem->slug, 'problem_title' => $sub->problem->title,
                 'language_code' => $sub->language_code, 'verdict' => $sub->verdict->value,
-                'verdict_label' => $sub->verdict->label(), 'score' => $sub->score, 'created_at' => $sub->created_at?->toIso8601String(),
+                'verdict_label' => $sub->verdict->label(), 'score' => $sub->score,
+                'max_time_ms' => $sub->max_time_ms, 'max_memory_kb' => $sub->max_memory_kb,
+                'created_at' => $sub->created_at?->toIso8601String(),
             ]);
     }
 }

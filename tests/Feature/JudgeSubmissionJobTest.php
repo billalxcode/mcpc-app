@@ -6,6 +6,7 @@ use App\Events\SubmissionJudged;
 use App\Jobs\JudgeSubmissionJob;
 use App\Models\Problem;
 use App\Models\Submission;
+use App\Models\User;
 use App\Services\Grader\McpcboxClient;
 use App\Services\Grader\Scoring\ScoringStrategyResolver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -139,4 +140,71 @@ test('compilation error stores compile output and zero score', function () {
     expect($submission->verdict)->toBe(Verdict::CompilationError)
         ->and($submission->score)->toBe(0)
         ->and($submission->compile_output)->toContain('expected ";"');
+});
+
+test('icpc fail fast skips remaining test cases cleanly without spurious errors', function () {
+    Storage::fake('local');
+    Event::fake([SubmissionJudged::class]);
+
+    $problem = Problem::factory()->create(['scoring_type' => ScoringType::Icpc]);
+    Storage::disk('local')->put('tc/1.in', "1\n");
+    Storage::disk('local')->put('tc/1.out', "1\n");
+    Storage::disk('local')->put('tc/2.in', "2\n");
+    Storage::disk('local')->put('tc/2.out', "2\n");
+    $problem->testCases()->createMany([
+        ['input_path' => 'tc/1.in', 'output_path' => 'tc/1.out', 'order' => 1],
+        ['input_path' => 'tc/2.in', 'output_path' => 'tc/2.out', 'order' => 2],
+    ]);
+    $submission = Submission::factory()->create(['problem_id' => $problem->id]);
+
+    Http::fake([
+        '*/v1/evaluate' => Http::response([
+            'request_id' => 'req-ff',
+            'compiled' => true,
+            'compile_output' => null,
+            'results' => [
+                ['verdict' => 'wrong_answer', 'time_ms' => 8, 'memory_kb' => 1024],
+            ],
+        ], 200),
+    ]);
+
+    (new JudgeSubmissionJob($submission))->handle(new McpcboxClient('http://mcpcbox:2359'), new ScoringStrategyResolver);
+
+    $submission->refresh();
+    expect($submission->verdict)->toBe(Verdict::WrongAnswer)
+        ->and($submission->score)->toBe(0)
+        ->and($submission->results)->toHaveCount(1);
+});
+
+test('authenticated user can run sample code via problem run endpoint', function () {
+    $user = User::factory()->create();
+    $problem = Problem::factory()->create(['is_public' => true]);
+
+    Http::fake([
+        '*/v1/run' => Http::response([
+            'request_id' => 'run-1',
+            'compiled' => true,
+            'compile_output' => null,
+            'compile_time_ms' => 95,
+            'verdict' => 'accepted',
+            'stdout' => "42\n",
+            'time_ms' => 4,
+            'memory_kb' => 2048,
+        ], 200),
+    ]);
+
+    $this->actingAs($user)
+        ->postJson("/problems/{$problem->slug}/run", [
+            'language_code' => 'cpp23',
+            'source_code' => '#include <iostream>
+int main(){std::cout << 42;}',
+            'stdin' => "20 22\n",
+        ])
+        ->assertOk()
+        ->assertJson([
+            'compiled' => true,
+            'verdict' => 'accepted',
+            'verdict_label' => 'Accepted',
+            'stdout' => "42\n",
+        ]);
 });

@@ -10,6 +10,7 @@ enum Verdict: string
     case WrongAnswer = 'wrong_answer';
     case TimeLimitExceeded = 'time_limit_exceeded';
     case MemoryLimitExceeded = 'memory_limit_exceeded';
+    case OutputLimitExceeded = 'output_limit_exceeded';
     case RuntimeError = 'runtime_error';
     case CompilationError = 'compilation_error';
     case SystemError = 'system_error';
@@ -23,6 +24,7 @@ enum Verdict: string
             self::WrongAnswer => 'Wrong Answer',
             self::TimeLimitExceeded => 'Time Limit Exceeded',
             self::MemoryLimitExceeded => 'Memory Limit Exceeded',
+            self::OutputLimitExceeded => 'Output Limit Exceeded',
             self::RuntimeError => 'Runtime Error',
             self::CompilationError => 'Compilation Error',
             self::SystemError => 'System Error',

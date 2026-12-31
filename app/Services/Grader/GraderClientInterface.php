@@ -31,5 +31,34 @@ interface GraderClientInterface
         int $memoryLimitKb,
         array $testCases,
         ?string $checkerCode = null,
+        bool $stopOnFirstFailure = false,
     ): array;
+
+    /**
+     * Compile and execute source code once against custom standard input.
+     *
+     * @return array{
+     *     compiled: bool,
+     *     compile_output: string|null,
+     *     compile_time_ms: int|null,
+     *     verdict: Verdict,
+     *     stdout: string,
+     *     time_ms: int|null,
+     *     memory_kb: int|null,
+     * }
+     */
+    public function runSample(
+        string $languageCode,
+        string $sourceCode,
+        string $stdin,
+        int $timeLimitMs,
+        int $memoryLimitKb,
+    ): array;
+
+    /**
+     * Retrieve worker health telemetry when reachable.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function health(): ?array;
 }

@@ -2,10 +2,12 @@ import { cpp } from '@codemirror/lang-cpp';
 import { python } from '@codemirror/lang-python';
 import { oneDark } from '@codemirror/theme-one-dark';
 import CodeMirror from '@uiw/react-codemirror';
+import { useState } from 'react';
 import Button from '@/Components/atoms/Button';
 import { FormSelect } from '@/Components/atoms/FormControls';
 import Icon from '@/Components/atoms/Icon';
 import SurfaceCard from '@/Components/atoms/SurfaceCard';
+import SampleRunDrawer from '@/Components/problems/SampleRunDrawer';
 import { useCodeSubmissionForm } from '@/hooks/useCodeSubmissionForm';
 import type { LanguageOption } from '@/types/problem';
 
@@ -15,6 +17,7 @@ interface CodeSubmitPanelProps {
     contestId: number | null;
     isAuthenticated: boolean;
     expanded: boolean;
+    defaultSampleInput?: string;
     onToggleExpand: () => void;
 }
 
@@ -24,11 +27,13 @@ export default function CodeSubmitPanel({
     contestId,
     isAuthenticated,
     expanded,
+    defaultSampleInput = '',
     onToggleExpand,
 }: CodeSubmitPanelProps) {
     const { data, setData, processing, errors, changeLanguage, submit } =
         useCodeSubmissionForm(problemSlug, languages[0]?.code ?? 'cpp20', contestId);
-    const editorHeight = expanded ? '620px' : '500px';
+    const [showRunner, setShowRunner] = useState(false);
+    const editorHeight = expanded ? '620px' : (showRunner ? '390px' : '500px');
 
     return (
         <SurfaceCard padding="sm" className="flex flex-col gap-3 sm:p-5">
@@ -59,7 +64,17 @@ export default function CodeSubmitPanel({
                         </label>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Button
+                            type="button"
+                            variant={showRunner ? 'obsidian' : 'outline'}
+                            size="sm"
+                            onClick={() => setShowRunner((v) => !v)}
+                            className="min-h-[38px] px-3.5"
+                        >
+                            <Icon name="code" className="h-3.5 w-3.5" />
+                            <span>Uji Contoh</span>
+                        </Button>
                         <Button
                             variant="circle"
                             size="icon"
@@ -96,6 +111,17 @@ export default function CodeSubmitPanel({
                     <p className="text-xs font-medium text-[#C82333]">{errors.source_code}</p>
                 )}
             </form>
+
+            {showRunner && (
+                <SampleRunDrawer
+                    problemSlug={problemSlug}
+                    languageCode={data.language_code}
+                    sourceCode={data.source_code}
+                    defaultInput={defaultSampleInput}
+                    isAuthenticated={isAuthenticated}
+                    onClose={() => setShowRunner(false)}
+                />
+            )}
         </SurfaceCard>
     );
 }

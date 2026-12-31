@@ -7,6 +7,7 @@ use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia;
 
 uses(RefreshDatabase::class);
 
@@ -25,7 +26,13 @@ test('public user profile displays solved problems without exposing source code'
         ->assertOk()
         ->assertSee('jagoan_mjl')
         ->assertSee('Graf Dasar')
-        ->assertDontSee('PRIVATE_SOURCE_SHOULD_NOT_LEAK');
+        ->assertDontSee('PRIVATE_SOURCE_SHOULD_NOT_LEAK')
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Users/Show', shouldExist: false)
+            ->where('profile.solved_count', 1)
+            ->where('verdictStatus.total', 1)
+            ->has('activityTrend.series', 7)
+        );
 });
 
 test('user can start virtual contest after contest ends and submit solutions', function () {

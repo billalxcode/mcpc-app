@@ -1,8 +1,12 @@
 <?php
 
 use App\Enums\UserRole;
+use App\Enums\Verdict;
+use App\Models\Problem;
+use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia;
 
 uses(RefreshDatabase::class);
 
@@ -68,4 +72,28 @@ test('authenticated user can update their profile', function () {
     expect($user->name)->toBe('Nama Baru')
         ->and($user->institution)->toBe('Universitas Majalengka')
         ->and($user->city)->toBe('Majalengka');
+});
+
+test('profile edit page includes user submission telemetry and verdict distribution', function () {
+    $user = User::factory()->create(['is_majalengka_verified' => true]);
+    $problem = Problem::factory()->create();
+    Submission::factory()->create([
+        'user_id' => $user->id,
+        'problem_id' => $problem->id,
+        'verdict' => Verdict::Accepted,
+        'score' => 100,
+    ]);
+
+    $this->actingAs($user)
+        ->get('/profile')
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Profile/Edit', shouldExist: false)
+            ->where('profile.username', $user->username)
+            ->where('profile.solved_count', 1)
+            ->where('profile.total_submissions', 1)
+            ->where('verdictStatus.total', 1)
+            ->has('notifications', 1)
+            ->where('notifications.0.type', 'submission')
+        );
 });

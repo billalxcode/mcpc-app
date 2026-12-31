@@ -22,7 +22,7 @@ const TOKEN_HIGHLIGHTER = tagHighlighter([
     { tag: [tags.variableName, tags.propertyName, tags.definition(tags.variableName)], class: 'text-[#E5E7EB]' },
 ]);
 
-const CPP_ALIASES = new Set(['cpp', 'c++', 'cc', 'cxx', 'c', 'h', 'hpp', 'cpp17', 'cpp20']);
+const CPP_ALIASES = new Set(['cpp', 'c++', 'cc', 'cxx', 'c', 'h', 'hpp', 'cpp17', 'cpp20', 'cpp23']);
 const PYTHON_ALIASES = new Set(['py', 'python', 'python3']);
 
 function resolveParser(language: string): LRParser | null {

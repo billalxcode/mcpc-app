@@ -4,6 +4,7 @@ import Button from '@/Components/atoms/Button';
 import Icon from '@/Components/atoms/Icon';
 import Pill from '@/Components/atoms/Pill';
 import SurfaceCard from '@/Components/atoms/SurfaceCard';
+import SyntaxCodeBlock from '@/Components/atoms/SyntaxCodeBlock';
 import SubmissionMetricsGrid from '@/Components/submissions/SubmissionMetricsGrid';
 import TestCaseResultsTable from '@/Components/submissions/TestCaseResultsTable';
 import VerdictBadge from '@/Components/VerdictBadge';
@@ -79,7 +80,7 @@ export default function Show({ submission }: { submission: SubmissionDetail }) {
                 {submission.can_view_source && submission.source_code && (
                     <SurfaceCard>
                         <h2 className="text-sm font-medium text-[#141416]">Kode Sumber</h2>
-                        <pre className="mt-3 overflow-x-auto rounded-2xl bg-[#1E1D22] p-4 font-mono text-xs text-[#F4F5F7]">{submission.source_code}</pre>
+                        <SyntaxCodeBlock code={submission.source_code} language={submission.language_code} />
                     </SurfaceCard>
                 )}
             </div>

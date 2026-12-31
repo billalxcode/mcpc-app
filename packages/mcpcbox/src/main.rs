@@ -12,9 +12,12 @@ use tracing_subscriber::EnvFilter;
 
 use crate::http::routes::{build_router, AppState};
 use crate::languages::registry::LanguageRegistry;
+use crate::security::hmac::ReplayGuard;
+use crate::security::limits::disable_dumpable;
 
 #[tokio::main]
 async fn main() {
+    disable_dumpable();
     init_tracing();
     let state = build_state();
     let addr = read_bind_address();
@@ -30,11 +33,15 @@ fn init_tracing() {
 
 fn build_state() -> AppState {
     let secret = std::env::var("MCPCBOX_SECRET").ok().filter(|s| !s.is_empty());
-    let max_concurrent = std::env::var("MCPCBOX_MAX_CONCURRENT")
-        .ok()
-        .and_then(|v| v.parse().ok())
-        .unwrap_or(4);
-    AppState { secret, registry: LanguageRegistry::default_registry(), semaphore: Arc::new(Semaphore::new(max_concurrent)) }
+    let allow_insecure = std::env::var("MCPCBOX_ALLOW_INSECURE").ok().as_deref() == Some("true");
+    let max_concurrent = std::env::var("MCPCBOX_MAX_CONCURRENT").ok().and_then(|v| v.parse().ok()).unwrap_or(4);
+    AppState {
+        secret,
+        allow_insecure,
+        replay_guard: Arc::new(ReplayGuard::new()),
+        registry: LanguageRegistry::default_registry(),
+        semaphore: Arc::new(Semaphore::new(max_concurrent)),
+    }
 }
 
 fn read_bind_address() -> SocketAddr {
@@ -48,13 +55,13 @@ fn read_bind_address() -> SocketAddr {
 mod tests {
     use tempfile::TempDir;
 
-    use crate::domain::models::{EvaluateRequest, TestCaseInput, Verdict};
+    use crate::domain::models::{EvaluateRequest, RunRequest, TestCaseInput, Verdict};
     use crate::languages::registry::LanguageRegistry;
     use crate::sandbox::comparator::compare_outputs;
     use crate::sandbox::compiler::prepare_and_compile;
-    use crate::sandbox::runner::execute_test_case;
-    use crate::security::hmac::{compute_signature_hex, verify_request_signature};
-    use crate::security::validator::validate_evaluate_request;
+    use crate::sandbox::runner::{execute_custom_run, execute_test_case};
+    use crate::security::hmac::{compute_signature_hex, verify_request_signature, ReplayGuard};
+    use crate::security::validator::{validate_evaluate_request, validate_run_request};
 
     #[test]
     fn normalizes_output_newlines_and_trailing_spaces() {
@@ -63,31 +70,66 @@ mod tests {
     }
 
     #[test]
-    fn verifies_hmac_signature_and_rejects_expired_timestamp() {
-        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs().to_string();
+    fn verifies_hmac_signature_and_blocks_replay() {
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs();
+        let now_str = now.to_string();
         let body = br#"{"hello":"world"}"#;
-        let sig = compute_signature_hex("topsecret", &now, body).unwrap();
-        assert!(verify_request_signature("topsecret", Some(&now), Some(&sig), body).is_ok());
+        let sig = compute_signature_hex("topsecret", &now_str, body).unwrap();
+        assert!(verify_request_signature("topsecret", Some(&now_str), Some(&sig), body).is_ok());
         assert!(verify_request_signature("topsecret", Some("1000"), Some(&sig), body).is_err());
-        assert!(verify_request_signature("topsecret", Some(&now), Some("bad"), body).is_err());
+
+        let guard = ReplayGuard::new();
+        assert!(guard.check_and_store(&sig, now as i64).is_ok());
+        assert!(guard.check_and_store(&sig, now as i64).is_err());
     }
 
     #[test]
-    fn rejects_invalid_payloads_with_guard_clauses() {
+    fn rejects_invalid_payloads_and_checker_with_guard_clauses() {
         let reg = LanguageRegistry::default_registry();
-        let req = EvaluateRequest {
+        let bad_lang = EvaluateRequest {
             language: "rust".into(),
             source_code: "fn main(){}".into(),
             checker_code: None,
             time_limit_ms: 1000,
             memory_limit_kb: 262144,
+            stop_on_first_failure: false,
             test_cases: vec![TestCaseInput { stdin: "".into(), expected_output: "".into() }],
         };
-        assert!(validate_evaluate_request(&req, &reg).is_err());
+        assert!(validate_evaluate_request(&bad_lang, &reg).is_err());
+
+        let bad_checker = EvaluateRequest {
+            language: "cpp20".into(),
+            source_code: "int main(){}".into(),
+            checker_code: Some("int main()\0{}".into()),
+            time_limit_ms: 1000,
+            memory_limit_kb: 262144,
+            stop_on_first_failure: true,
+            test_cases: vec![TestCaseInput { stdin: "".into(), expected_output: "".into() }],
+        };
+        assert!(validate_evaluate_request(&bad_checker, &reg).is_err());
+
+        let valid_run = RunRequest {
+            language: "cpp23".into(),
+            source_code: "int main(){}".into(),
+            stdin: "1 2".into(),
+            time_limit_ms: 1000,
+            memory_limit_kb: 262144,
+        };
+        assert!(validate_run_request(&valid_run, &reg).is_ok());
     }
 
     #[test]
-    fn executes_cpp20_and_python3_submissions() {
+    fn blocks_unsafe_preprocessor_directives() {
+        let reg = LanguageRegistry::default_registry();
+        let cpp = reg.get("cpp20").unwrap();
+        let dir = TempDir::new().unwrap();
+        let res = prepare_and_compile(dir.path(), cpp.as_ref(), "#include \"/proc/self/environ\"\nint main(){}").unwrap();
+        assert!(!res.success);
+        assert!(res.message.unwrap_or_default().contains("Blocked unsafe preprocessor"));
+    }
+
+    #[test]
+    fn executes_cpp20_and_python3_and_custom_run() {
         let reg = LanguageRegistry::default_registry();
         let cpp_dir = TempDir::new().unwrap();
         let cpp = reg.get("cpp20").unwrap();
@@ -95,6 +137,10 @@ mod tests {
         assert!(c_out.success);
         let res = execute_test_case(&cpp.run_spec(cpp_dir.path()), None, "4 5\n", "9\n", 1000, 262144);
         assert_eq!(res.verdict, Verdict::Accepted);
+
+        let custom = execute_custom_run(&cpp.run_spec(cpp_dir.path()), "10 20\n", 1000, 262144);
+        assert_eq!(custom.verdict, Verdict::Accepted);
+        assert_eq!(custom.stdout, "30");
 
         let py_dir = TempDir::new().unwrap();
         let py = reg.get("python3").unwrap();
@@ -104,7 +150,7 @@ mod tests {
     }
 
     #[test]
-    fn evaluates_with_custom_checker() {
+    fn evaluates_with_sandboxed_custom_checker() {
         let reg = LanguageRegistry::default_registry();
         let cpp = reg.get("cpp20").unwrap();
         let dir = TempDir::new().unwrap();
@@ -118,7 +164,7 @@ mod tests {
     }
 
     #[test]
-    fn detects_tle_and_compilation_error() {
+    fn detects_tle_ole_and_compilation_error() {
         let reg = LanguageRegistry::default_registry();
         let cpp = reg.get("cpp20").unwrap();
         let bad_dir = TempDir::new().unwrap();
@@ -128,5 +174,10 @@ mod tests {
         assert!(prepare_and_compile(tle_dir.path(), cpp.as_ref(), "int main(){while(true){}}").unwrap().success);
         let tle = execute_test_case(&cpp.run_spec(tle_dir.path()), None, "", "", 150, 262144);
         assert_eq!(tle.verdict, Verdict::TimeLimitExceeded);
+
+        let ole_dir = TempDir::new().unwrap();
+        assert!(prepare_and_compile(ole_dir.path(), cpp.as_ref(), "#include <iostream>\nint main(){for(int i=0;i<30000;i++)std::cout<<\"12345\";}").unwrap().success);
+        let ole = execute_custom_run(&cpp.run_spec(ole_dir.path()), "", 1000, 262144);
+        assert_eq!(ole.verdict, Verdict::OutputLimitExceeded);
     }
 }

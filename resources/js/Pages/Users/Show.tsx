@@ -1,26 +1,39 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import Avatar from '@/Components/atoms/Avatar';
 import Button from '@/Components/atoms/Button';
-import Pill from '@/Components/atoms/Pill';
+import Icon from '@/Components/atoms/Icon';
+import Pill, { type PillTone } from '@/Components/atoms/Pill';
 import SurfaceCard from '@/Components/atoms/SurfaceCard';
+import BentoKpiCard from '@/Components/molecules/BentoKpiCard';
+import PageHeader from '@/Components/molecules/PageHeader';
+import ActivityTrendCard from '@/Components/organisms/dashboard/ActivityTrendCard';
+import VerdictStatusCard from '@/Components/organisms/dashboard/VerdictStatusCard';
 import MajalengkaBadge from '@/Components/ui/MajalengkaBadge';
 import VerdictBadge from '@/Components/VerdictBadge';
 import AppLayout from '@/Layouts/AppLayout';
+import type { SharedPageProps } from '@/types';
+import type { ActivityTrendData, VerdictStatusData } from '@/types/dashboard';
+import { formatDateTime, formatKb, formatMs } from '@/utils/format';
 
-interface ProfileInfo {
+interface PublicProfileInfo {
     name: string;
     username: string;
+    role: string;
     institution: string | null;
     city: string | null;
     is_majalengka_verified: boolean;
+    created_at: string | null;
     solved_count: number;
+    public_problems_count: number;
     total_submissions: number;
+    contests_count: number;
 }
 
 interface SolvedProblem {
     slug: string;
     title: string;
     scoring_type: string;
+    difficulty: 'easy' | 'medium' | 'hard';
 }
 
 interface RecentSubmission {
@@ -31,65 +44,220 @@ interface RecentSubmission {
     verdict: string;
     verdict_label: string;
     score: number;
+    max_time_ms: number | null;
+    max_memory_kb: number | null;
     created_at: string | null;
+}
+
+const ROLE_LABELS: Record<string, string> = {
+    admin: 'Admin',
+    setter: 'Problem Setter',
+    user: 'Peserta',
+};
+
+const DIFFICULTY_TONES: Record<SolvedProblem['difficulty'], PillTone> = {
+    easy: 'emerald',
+    medium: 'cobalt',
+    hard: 'magenta',
+};
+
+function ProfileIdentityCard({ profile }: { profile: PublicProfileInfo }) {
+    const location = [profile.institution ?? 'Independen', profile.city].filter(Boolean).join(', ');
+
+    return (
+        <SurfaceCard className="flex h-full min-w-0 flex-col justify-between gap-4 lg:col-span-6">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3.5">
+                    <Avatar name={profile.name} size="md" />
+                    <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <h1 className="truncate text-2xl font-medium tracking-[-0.02em] text-[#141416]">{profile.name}</h1>
+                            <Pill tone="chip">{ROLE_LABELS[profile.role] ?? 'Peserta'}</Pill>
+                        </div>
+                        <div className="mt-0.5 font-mono text-xs text-[#767A82]">@{profile.username}</div>
+                    </div>
+                </div>
+                <MajalengkaBadge verified={profile.is_majalengka_verified} />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EAECEF] pt-3.5 text-xs text-[#4C4C4C]">
+                <div className="space-y-0.5">
+                    <div className="font-medium text-[#141416]">{location}</div>
+                    {profile.created_at && (
+                        <div className="text-[11px] text-[#767A82] tabular-kpi">Bergabung {formatDateTime(profile.created_at)}</div>
+                    )}
+                </div>
+                <Button variant="outline" size="sm" href={`/submissions?username=${profile.username}`}>
+                    <span>Semua Submission</span>
+                    <Icon name="arrow-up-right" className="h-3.5 w-3.5" />
+                </Button>
+            </div>
+        </SurfaceCard>
+    );
+}
+
+function SolvedProblemsBentoCard({ problems }: { problems: SolvedProblem[] }) {
+    const easy = problems.filter((p) => p.difficulty === 'easy').length;
+    const medium = problems.filter((p) => p.difficulty === 'medium').length;
+    const hard = problems.filter((p) => p.difficulty === 'hard').length;
+
+    return (
+        <SurfaceCard className="flex min-h-[416px] min-w-0 flex-col justify-between gap-4 md:col-span-2 lg:col-span-1">
+            <div className="space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                    <h2 className="text-[17px] font-medium text-[#141416]">Soal Terselesaikan</h2>
+                    <Pill tone="emerald" className="font-mono tabular-kpi">{problems.length}</Pill>
+                </div>
+                <div className="grid grid-cols-3 gap-2 rounded-2xl bg-[#F6F7F9] p-3 text-center">
+                    <div>
+                        <div className="text-[11px] text-[#767A82]">Easy</div>
+                        <div className="mt-0.5 font-mono text-sm font-semibold text-[#0A7A22] tabular-kpi">{easy}</div>
+                    </div>
+                    <div>
+                        <div className="text-[11px] text-[#767A82]">Medium</div>
+                        <div className="mt-0.5 font-mono text-sm font-semibold text-[#125AD6] tabular-kpi">{medium}</div>
+                    </div>
+                    <div>
+                        <div className="text-[11px] text-[#767A82]">Hard</div>
+                        <div className="mt-0.5 font-mono text-sm font-semibold text-[#C21862] tabular-kpi">{hard}</div>
+                    </div>
+                </div>
+                {problems.length > 0 ? (
+                    <div className="flex max-h-[210px] flex-wrap gap-2 overflow-y-auto pr-1">
+                        {problems.map((p) => (
+                            <Link key={p.slug} href={`/problems/${p.slug}`} className="transition hover:opacity-85">
+                                <Pill tone={DIFFICULTY_TONES[p.difficulty]}>{p.title}</Pill>
+                            </Link>
+                        ))}
+                    </div>
+                ) : (
+                    <div className="rounded-2xl bg-[#F6F7F9] p-4 text-center text-xs text-[#767A82]">
+                        Belum menyelesaikan soal publik dengan status Accepted.
+                    </div>
+                )}
+            </div>
+            <Button variant="outline" size="sm" href="/problems" className="w-full justify-center">
+                <span>Jelajahi Arsip Soal</span>
+                <Icon name="arrow-up-right" className="h-3.5 w-3.5" />
+            </Button>
+        </SurfaceCard>
+    );
+}
+
+function SubmissionHistoryRow({ sub }: { sub: RecentSubmission }) {
+    const scoreTone = sub.score >= 100 ? 'text-[#0A7A22]' : 'text-[#141416]';
+
+    return (
+        <tr className="transition hover:bg-[#F6F7F9]">
+            <td className="px-5 py-3.5">
+                <Link href={`/submissions/${sub.id}`} className="font-mono text-xs font-semibold text-[#1A76FF] hover:underline">
+                    #{sub.id}
+                </Link>
+                {sub.created_at && (
+                    <div className="mt-0.5 text-[11px] text-[#767A82] tabular-kpi">{formatDateTime(sub.created_at)}</div>
+                )}
+            </td>
+            <td className="px-5 py-3.5">
+                <Link href={`/problems/${sub.problem_slug}`} className="font-medium text-[#141416] hover:text-[#1A76FF]">
+                    {sub.problem_title}
+                </Link>
+            </td>
+            <td className="hidden px-5 py-3.5 font-mono text-xs text-[#4C4C4C] sm:table-cell">{sub.language_code}</td>
+            <td className="px-5 py-3.5">
+                <div className="flex items-center gap-2">
+                    <VerdictBadge verdict={sub.verdict} label={sub.verdict_label} />
+                    <span className={`font-mono text-xs font-semibold tabular-kpi ${scoreTone}`}>{sub.score}</span>
+                </div>
+            </td>
+            <td className="hidden px-5 py-3.5 text-right font-mono text-xs text-[#767A82] tabular-kpi sm:table-cell">
+                {formatMs(sub.max_time_ms)}, {formatKb(sub.max_memory_kb)}
+            </td>
+        </tr>
+    );
 }
 
 export default function Show({
     profile,
     solvedProblems,
     recentSubmissions,
+    verdictStatus,
+    activityTrend,
 }: {
-    profile: ProfileInfo;
+    profile: PublicProfileInfo;
     solvedProblems: SolvedProblem[];
     recentSubmissions: RecentSubmission[];
+    verdictStatus: VerdictStatusData;
+    activityTrend: ActivityTrendData;
 }) {
+    const { auth } = usePage<SharedPageProps>().props;
+    const isOwnProfile = auth.user?.username === profile.username;
+    const solvePct = profile.public_problems_count > 0 ? Math.round((profile.solved_count / profile.public_problems_count) * 100) : 0;
+    const acCount = verdictStatus.items.find((i) => i.key === 'accepted')?.count ?? 0;
+    const acRate = verdictStatus.total > 0 ? Math.round((acCount / verdictStatus.total) * 100) : 0;
+
     return (
         <AppLayout>
             <Head title={`@${profile.username}`} />
             <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-8">
-                <SurfaceCard className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
-                    <div className="flex items-center gap-4">
-                        <Avatar name={profile.name} size="md" />
-                        <div>
-                            <div className="flex flex-wrap items-center gap-2">
-                                <h1 className="text-2xl font-medium text-[#141416]">{profile.name}</h1>
-                                <MajalengkaBadge verified={profile.is_majalengka_verified} />
-                            </div>
-                            <p className="mt-0.5 font-mono text-xs text-[#767A82]">@{profile.username}</p>
-                            <p className="mt-1.5 text-sm text-[#4C4C4C]">{profile.institution ?? 'Independen'}{profile.city ? `, ${profile.city}` : ''}</p>
+                <PageHeader
+                    title={`@${profile.username}`}
+                    actions={
+                        <div className="flex items-center gap-2">
+                            <Button variant="outline" size="sm" href="/leaderboard">
+                                <Icon name="arrow-left" className="h-3.5 w-3.5" />
+                                <span>Leaderboard</span>
+                            </Button>
+                            {isOwnProfile && (
+                                <Button variant="obsidian" size="sm" href="/profile">
+                                    <span>Edit Profil</span>
+                                </Button>
+                            )}
                         </div>
-                    </div>
-                    <div className="flex gap-8 text-left sm:text-right">
-                        <div>
-                            <div className="text-xs text-[#767A82]">Soal Solved</div>
-                            <div className={`mt-1 text-3xl font-medium tabular-kpi ${profile.solved_count > 0 ? 'text-[#0A7A22]' : 'text-[#767A82]'}`}>
-                                {profile.solved_count}
-                            </div>
-                        </div>
-                        <div>
-                            <div className="text-xs text-[#767A82]">Total Submit</div>
-                            <div className="mt-1 text-3xl font-medium text-[#141416] tabular-kpi">{profile.total_submissions}</div>
-                        </div>
-                    </div>
-                </SurfaceCard>
+                    }
+                />
 
-                <SurfaceCard>
-                    <h2 className="text-[17px] font-medium text-[#141416]">Soal Terselesaikan ({solvedProblems.length})</h2>
-                    {solvedProblems.length > 0 ? (
-                        <div className="mt-4 flex flex-wrap gap-2">
-                            {solvedProblems.map((p) => (
-                                <Link key={p.slug} href={`/problems/${p.slug}`} className="transition hover:opacity-85">
-                                    <Pill tone="emerald">{p.title}</Pill>
-                                </Link>
-                            ))}
-                        </div>
-                    ) : (
-                        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#F6F7F9] p-4">
-                            <p className="text-sm text-[#767A82]">Peserta ini belum menyelesaikan soal publik dengan status Accepted.</p>
-                            <Button variant="outline" size="sm" href="/problems">Lihat Arsip Soal</Button>
-                        </div>
-                    )}
-                </SurfaceCard>
+                <section aria-label="Identitas dan ringkasan peserta" className="grid gap-6 lg:grid-cols-12">
+                    <ProfileIdentityCard profile={profile} />
+                    <div className="min-w-0 lg:col-span-3">
+                        <BentoKpiCard
+                            title="Soal Terselesaikan"
+                            value={profile.solved_count}
+                            icon="folder-problem"
+                            tone="emerald"
+                            href="/problems"
+                            actionLabel="Lihat arsip soal"
+                            footerIcon="infinity"
+                            footerLabel={`dari ${profile.public_problems_count} soal publik`}
+                            footerChip={`${solvePct}%`}
+                        />
+                    </div>
+                    <div className="min-w-0 lg:col-span-3">
+                        <BentoKpiCard
+                            title="Partisipasi Kontes"
+                            value={profile.contests_count}
+                            icon="trophy"
+                            tone="cobalt"
+                            href="/contests"
+                            actionLabel="Lihat daftar kontes"
+                            footerIcon="clipboard-task"
+                            footerLabel={`${profile.total_submissions} total submit`}
+                            footerChip={`${acRate}% AC`}
+                        />
+                    </div>
+                </section>
+
+                <section aria-label="Analitik aktivitas peserta" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    <VerdictStatusCard
+                        title="Distribusi Verdict"
+                        data={verdictStatus}
+                        onSelectKey={(key) => {
+                            const verdict = key === 'accepted' ? 'accepted' : key === 'rejected' ? 'wrong_answer' : '';
+                            router.get('/submissions', { username: profile.username, verdict });
+                        }}
+                    />
+                    <ActivityTrendCard data={activityTrend} />
+                    <SolvedProblemsBentoCard problems={solvedProblems} />
+                </section>
 
                 <SurfaceCard padding="none" className="overflow-x-auto">
                     <div className="border-b border-[#EAECEF] bg-[#F6F7F9] px-5 py-3.5">
@@ -98,28 +266,22 @@ export default function Show({
                     <table className="min-w-full divide-y divide-[#EAECEF] text-left text-sm">
                         <thead className="bg-[#F6F7F9] text-xs font-medium uppercase tracking-wider text-[#767A82]">
                             <tr>
-                                <th className="px-4 py-3">ID</th>
-                                <th className="px-4 py-3">Soal</th>
-                                <th className="hidden px-4 py-3 sm:table-cell">Bahasa</th>
-                                <th className="px-4 py-3">Verdict</th>
-                                <th className="px-4 py-3 text-right">Skor</th>
+                                <th className="px-5 py-3.5">Waktu, ID</th>
+                                <th className="px-5 py-3.5">Soal</th>
+                                <th className="hidden px-5 py-3.5 sm:table-cell">Bahasa</th>
+                                <th className="px-5 py-3.5">Verdict, Skor</th>
+                                <th className="hidden px-5 py-3.5 text-right sm:table-cell">Eksekusi</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-[#EAECEF]">
-                            {recentSubmissions.map((sub) => (
-                                <tr key={sub.id} className="hover:bg-[#F6F7F9]">
-                                    <td className="px-4 py-3 font-mono text-xs whitespace-nowrap">
-                                        <Link href={`/submissions/${sub.id}`} className="font-semibold text-[#1A76FF] hover:underline">#{sub.id}</Link>
+                            {recentSubmissions.map((sub) => <SubmissionHistoryRow key={sub.id} sub={sub} />)}
+                            {recentSubmissions.length === 0 && (
+                                <tr>
+                                    <td colSpan={5} className="px-5 py-8 text-center text-sm text-[#767A82]">
+                                        Belum ada submission.
                                     </td>
-                                    <td className="px-4 py-3">
-                                        <Link href={`/problems/${sub.problem_slug}`} className="font-medium text-[#141416] hover:text-[#1A76FF]">{sub.problem_title}</Link>
-                                    </td>
-                                    <td className="hidden px-4 py-3 font-mono text-xs text-[#767A82] sm:table-cell">{sub.language_code}</td>
-                                    <td className="px-4 py-3 whitespace-nowrap"><VerdictBadge verdict={sub.verdict} label={sub.verdict_label} /></td>
-                                    <td className="px-4 py-3 text-right font-mono text-xs font-semibold text-[#141416] tabular-kpi">{sub.score}</td>
                                 </tr>
-                            ))}
-                            {recentSubmissions.length === 0 && <tr><td colSpan={5} className="px-5 py-8 text-center text-sm text-[#767A82]">Belum ada submission.</td></tr>}
+                            )}
                         </tbody>
                     </table>
                 </SurfaceCard>

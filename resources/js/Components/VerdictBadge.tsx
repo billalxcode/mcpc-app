@@ -5,6 +5,7 @@ const STYLES: Record<string, string> = {
     wrong_answer: 'bg-[#FFEAF3] text-[#C21862]',
     time_limit_exceeded: 'bg-[#FFF5E5] text-[#9A5B00]',
     memory_limit_exceeded: 'bg-[#FFF5E5] text-[#9A5B00]',
+    output_limit_exceeded: 'bg-[#FFF5E5] text-[#9A5B00]',
     runtime_error: 'bg-[#FFEAF3] text-[#C21862]',
     compilation_error: 'bg-[#F2F2F2] text-[#4C4C4C]',
     system_error: 'bg-[#FEE2E2] text-[#C82333]',

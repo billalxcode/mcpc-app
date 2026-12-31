@@ -11,10 +11,21 @@ export interface AuthUser {
     is_majalengka_verified: boolean;
 }
 
+export interface AppNotification {
+    id: string;
+    type: 'submission' | 'clarification' | 'contest';
+    tone: 'emerald' | 'cobalt' | 'magenta';
+    title: string;
+    detail: string;
+    href: string;
+    time: string | null;
+}
+
 export interface SharedPageProps {
     auth: {
         user: AuthUser | null;
     };
+    notifications?: AppNotification[];
     flash: {
         success: string | null;
         error: string | null;

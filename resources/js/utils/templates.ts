@@ -1,4 +1,14 @@
 export const CODE_TEMPLATES: Record<string, string> = {
+    cpp23: `#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    return 0;
+}
+`,
     cpp20: `#include <bits/stdc++.h>
 using namespace std;
 

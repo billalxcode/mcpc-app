@@ -100,6 +100,7 @@ export default function Show({
                             contestId={contestContext?.id ?? null}
                             isAuthenticated={auth.user !== null}
                             expanded={expanded}
+                            defaultSampleInput={problem.samples[0]?.input ?? ''}
                             onToggleExpand={() => setExpanded((v) => !v)}
                         />
                     </div>

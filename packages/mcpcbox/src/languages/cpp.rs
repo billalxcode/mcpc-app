@@ -19,15 +19,15 @@ impl LanguageDriver for CppDriver {
     fn compile_spec(&self, work_dir: &Path) -> Option<CompileCommandSpec> {
         let src = work_dir.join("main.cpp").to_string_lossy().into_owned();
         let bin = work_dir.join("main").to_string_lossy().into_owned();
-        let args = vec![self.std_flag.into(), "-O2".into(), "-Wall".into(), src, "-o".into(), bin];
+        let args = vec![
+            self.std_flag.into(), "-O2".into(), "-Wall".into(),
+            "-fmax-errors=5".into(), "-ftemplate-depth=256".into(),
+            src, "-o".into(), bin,
+        ];
         Some(CompileCommandSpec { program: "g++", args })
     }
 
     fn run_spec(&self, work_dir: &Path) -> RunCommandSpec {
-        RunCommandSpec {
-            program: work_dir.join("main"),
-            args: vec![],
-            max_procs: 16,
-        }
+        RunCommandSpec { program: work_dir.join("main"), args: vec![], max_procs: 64 }
     }
 }

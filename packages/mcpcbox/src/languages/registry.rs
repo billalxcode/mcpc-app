@@ -17,6 +17,7 @@ impl LanguageRegistry {
         let list: Vec<Arc<dyn LanguageDriver>> = vec![
             Arc::new(CppDriver { code: "cpp17", std_flag: "-std=c++17" }),
             Arc::new(CppDriver { code: "cpp20", std_flag: "-std=c++20" }),
+            Arc::new(CppDriver { code: "cpp23", std_flag: "-std=c++23" }),
             Arc::new(CDriver),
             Arc::new(PythonDriver),
         ];

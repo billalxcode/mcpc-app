@@ -12,6 +12,7 @@ use App\Http\Controllers\CourseController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\ProblemController;
+use App\Http\Controllers\ProblemRunController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SubmissionController;
 use App\Http\Controllers\UserProfileController;
@@ -47,6 +48,9 @@ Route::patch('/contests/{contest:slug}/clarifications/{clarification}', [Contest
     ->middleware(['auth', 'role:admin,setter'])
     ->name('contests.clarifications.answer');
 
+Route::post('/problems/{problem:slug}/run', ProblemRunController::class)
+    ->middleware(['auth', 'throttle:submissions'])
+    ->name('problems.run');
 Route::post('/problems/{problem:slug}/submit', [SubmissionController::class, 'store'])
     ->middleware(['auth', 'throttle:submissions'])
     ->name('submissions.store');
