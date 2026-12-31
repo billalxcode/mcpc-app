@@ -1,8 +1,274 @@
 {
-    "slug": "python-dasar",
-    "title": "Pemrograman Dasar Python",
-    "description_md": "Pemrograman Python Dasar",
-    "order": 4,
-    "is_published": true,
-    "chapters": []
+  "slug": "python-dasar",
+  "title": "Pemrograman Dasar Python",
+  "description_md": "Kurikulum Python 3 (6 Modul): mempelajari cara kerja interpreter Python, variabel dinamis, I/O & f-string, operator, percabangan if/elif/else, perulangan for/while/range, struktur data (list, tuple, set, dict), fungsi & string slicing, exception handling, hingga proyek akhir Rekap Nilai Siswa.",
+  "order": 4,
+  "is_published": true,
+  "chapters": [
+    {
+      "slug": "module-01-intro-python",
+      "title": "Module 01: Pengenalan Python, Variabel & I/O",
+      "require_previous_chapter": false,
+      "items": [
+        { "title": "Pengenalan Python 3 & Cara Kerjanya", "type": "reading", "content_file": "lessons/m01-01.md" },
+        { "title": "Variabel & Tipe Data Dinamis", "type": "reading", "content_file": "lessons/m01-02.md" },
+        { "title": "Input, Output & f-String", "type": "reading", "content_file": "lessons/m01-03.md" },
+        { "title": "Praktik: Sapa Pengguna (Python I/O)", "type": "practice_lab", "problem_slug": "sapa-pengguna-python" },
+        {
+          "title": "Quiz 01: Dasar Python & I/O",
+          "type": "quiz",
+          "content_md": "Uji pemahaman interpreter Python, tipe data dinamis, input(), dan f-string.",
+          "passing_score": 66,
+          "min_correct": 2,
+          "allow_retake": true,
+          "questions": [
+            {
+              "question_md": "Apa tipe data nilai yang dikembalikan oleh fungsi bawaan `input()` di Python 3?",
+              "explanation_md": "`input()` selalu mengembalikan `str`, sehingga perlu dikonversi (misal `int(...)`) untuk operasi aritmetika.",
+              "points": 1,
+              "options": [
+                { "label": "str", "is_correct": true },
+                { "label": "int", "is_correct": false },
+                { "label": "float", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Cara menulis format string modern di Python 3 untuk menyisipkan variabel `nama` adalah...",
+              "explanation_md": "*f-string* diawali huruf `f` sebelum tanda kutip: `f\"Halo, {nama}\"`.",
+              "points": 1,
+              "options": [
+                { "label": "f\"Halo, {nama}\"", "is_correct": true },
+                { "label": "s\"Halo, $nama\"", "is_correct": false },
+                { "label": "printf(\"Halo, %s\", nama)", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "module-02-control-flow",
+      "title": "Module 02: Operator & Percabangan",
+      "require_previous_chapter": true,
+      "items": [
+        { "title": "Operator Aritmetika & Logika Python", "type": "reading", "content_file": "lessons/m02-01.md" },
+        { "title": "Percabangan (if / elif / else) & Indentasi", "type": "reading", "content_file": "lessons/m02-02.md" },
+        { "title": "Praktik: Klasifikasi Kategori Usia (if/elif)", "type": "practice_lab", "problem_slug": "kategori-umur-python" },
+        {
+          "title": "Quiz 02: Operator & Percabangan",
+          "type": "quiz",
+          "content_md": "Evaluasi operator //, **, and/or/not, dan aturan indentasi Python.",
+          "passing_score": 66,
+          "min_correct": 2,
+          "allow_retake": true,
+          "questions": [
+            {
+              "question_md": "Hasil dari ekspresi `9 // 2` di Python 3 adalah...",
+              "explanation_md": "Operator `//` adalah *floor division* (pembagian bulat ke bawah).",
+              "points": 1,
+              "options": [
+                { "label": "4", "is_correct": true },
+                { "label": "4.5", "is_correct": false },
+                { "label": "1", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Apa penanda blok kode pada pernyataan `if` di Python?",
+              "explanation_md": "Python menggunakan titik dua `:` diikuti indentasi yang konsisten (umumnya 4 spasi).",
+              "points": 1,
+              "options": [
+                { "label": "Titik dua (:) dan indentasi spasi yang konsisten", "is_correct": true },
+                { "label": "Kurung kurawal { ... }", "is_correct": false },
+                { "label": "Kata kunci begin dan end", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "module-03-loops",
+      "title": "Module 03: Perulangan (for, while, range)",
+      "require_previous_chapter": true,
+      "items": [
+        { "title": "Perulangan for & range()", "type": "reading", "content_file": "lessons/m03-01.md" },
+        { "title": "Perulangan while, break & continue", "type": "reading", "content_file": "lessons/m03-02.md" },
+        { "title": "Praktik: Jumlah Bilangan Genap (range)", "type": "practice_lab", "problem_slug": "jumlah-genap-python" },
+        {
+          "title": "Quiz 03: Perulangan Python",
+          "type": "quiz",
+          "content_md": "Uji pemahaman range(), while, break, dan continue.",
+          "passing_score": 66,
+          "min_correct": 2,
+          "allow_retake": true,
+          "questions": [
+            {
+              "question_md": "Deret angka apa yang dihasilkan oleh `range(1, 5)`?",
+              "explanation_md": "`range(start, stop)` bersifat eksklusif pada batas atas `stop`, sehingga menghasilkan `1, 2, 3, 4`.",
+              "points": 1,
+              "options": [
+                { "label": "1, 2, 3, 4", "is_correct": true },
+                { "label": "1, 2, 3, 4, 5", "is_correct": false },
+                { "label": "0, 1, 2, 3, 4", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Pernyataan mana yang langsung menghentikan seluruh eksekusi loop?",
+              "explanation_md": "`break` keluar dari loop sepenuhnya, sedangkan `continue` melompat ke iterasi berikutnya.",
+              "points": 1,
+              "options": [
+                { "label": "break", "is_correct": true },
+                { "label": "continue", "is_correct": false },
+                { "label": "pass", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "module-04-data-structures",
+      "title": "Module 04: List, Tuple, Set & Dictionary",
+      "require_previous_chapter": true,
+      "items": [
+        { "title": "List & List Comprehension", "type": "reading", "content_file": "lessons/m04-01.md" },
+        { "title": "Tuple & Set", "type": "reading", "content_file": "lessons/m04-02.md" },
+        { "title": "Dictionary (dict) & Iterasi Key-Value", "type": "reading", "content_file": "lessons/m04-03.md" },
+        { "title": "Praktik: Total Belanja dengan Dictionary", "type": "practice_lab", "problem_slug": "daftar-belanja-dict" },
+        {
+          "title": "Ujian Tengah Kursus: Fundamental Python",
+          "type": "examination",
+          "content_md": "Evaluasi Modul 1 sampai Modul 4: I/O, Percabangan, Perulangan, dan Struktur Data Python.",
+          "passing_score": 70,
+          "min_correct": 3,
+          "time_limit_minutes": 20,
+          "allow_retake": true,
+          "max_attempts": 3,
+          "questions": [
+            {
+              "question_md": "Struktur data Python mana yang bersifat **immutable** (tidak dapat diubah isinya setelah dibuat)?",
+              "explanation_md": "`tuple` bersifat *immutable*, sedangkan `list`, `set`, dan `dict` bersifat *mutable*.",
+              "points": 1,
+              "options": [
+                { "label": "tuple", "is_correct": true },
+                { "label": "list", "is_correct": false },
+                { "label": "dict", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Method aman pada `dict` untuk membaca nilai berdasarkan key tanpa memicu `KeyError` jika key tidak ada adalah...",
+              "explanation_md": "`d.get(key, default)` mengembalikan nilai default jika key tidak ditemukan.",
+              "points": 1,
+              "options": [
+                { "label": "d.get(key, default)", "is_correct": true },
+                { "label": "d.find(key)", "is_correct": false },
+                { "label": "d.fetch(key)", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Apa hasil dari `[x * 2 for x in [1, 2, 3]]`?",
+              "explanation_md": "*List comprehension* mengalikan setiap elemen dengan 2: `[2, 4, 6]`.",
+              "points": 1,
+              "options": [
+                { "label": "[2, 4, 6]", "is_correct": true },
+                { "label": "[1, 4, 9]", "is_correct": false },
+                { "label": "[2, 3, 4]", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "module-05-functions-strings",
+      "title": "Module 05: Fungsi & Manipulasi String",
+      "require_previous_chapter": true,
+      "items": [
+        { "title": "Fungsi (def), Default Arguments & return", "type": "reading", "content_file": "lessons/m05-01.md" },
+        { "title": "Manipulasi String & Slicing", "type": "reading", "content_file": "lessons/m05-02.md" },
+        {
+          "title": "Quiz 04: Fungsi & String",
+          "type": "quiz",
+          "content_md": "Uji pemahaman definisi fungsi def, parameter default, dan slicing string.",
+          "passing_score": 66,
+          "min_correct": 2,
+          "allow_retake": true,
+          "questions": [
+            {
+              "question_md": "Jika `s = \"Python\"`, apa hasil dari `s[0:3]`?",
+              "explanation_md": "Slicing `s[0:3]` mengambil indeks `0, 1, 2` yaitu `\"Pyt\"`.",
+              "points": 1,
+              "options": [
+                { "label": "\"Pyt\"", "is_correct": true },
+                { "label": "\"Pyth\"", "is_correct": false },
+                { "label": "\"yth\"", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Kata kunci apa yang digunakan untuk mendefinisikan fungsi di Python?",
+              "explanation_md": "Fungsi Python didefinisikan dengan kata kunci `def`.",
+              "points": 1,
+              "options": [
+                { "label": "def", "is_correct": true },
+                { "label": "func", "is_correct": false },
+                { "label": "function", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "module-06-files-project",
+      "title": "Module 06: File, Exception & Proyek Akhir",
+      "require_previous_chapter": true,
+      "items": [
+        { "title": "Exception Handling (try / except) & File (with open)", "type": "reading", "content_file": "lessons/m06-01.md" },
+        { "title": "Proyek Akhir: Rekap Nilai Siswa CLI", "type": "reading", "content_file": "lessons/m06-02.md" },
+        { "title": "Praktik: Proyek Akhir Rekap Nilai Siswa (Python)", "type": "practice_lab", "problem_slug": "rekap-nilai-python" },
+        {
+          "title": "Ujian Akhir Kursus: Pemrograman Dasar Python",
+          "type": "examination",
+          "content_md": "Ujian akhir komprehensif Python Dasar: I/O, Kontrol Alur, Struktur Data, Fungsi, String, dan Exception Handling.",
+          "passing_score": 75,
+          "min_correct": 3,
+          "time_limit_minutes": 30,
+          "allow_retake": true,
+          "max_attempts": 3,
+          "questions": [
+            {
+              "question_md": "Mengapa penggunaan `with open(\"data.txt\", \"r\") as f:` sangat dianjurkan saat membuka berkas?",
+              "explanation_md": "Context manager `with` otomatis menutup berkas meskipun terjadi error di dalam blok.",
+              "points": 1,
+              "options": [
+                { "label": "Otomatis menutup berkas setelah blok selesai atau terjadi error", "is_correct": true },
+                { "label": "Menghapus berkas secara otomatis setelah dibaca", "is_correct": false },
+                { "label": "Mengompilasi skrip Python menjadi file .exe", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Blok mana yang dijalankan ketika terjadi kesalahan tipe angka pada `int(\"abc\")` di dalam `try`?",
+              "explanation_md": "Konversi string non-angka dengan `int()` memicu `ValueError`.",
+              "points": 1,
+              "options": [
+                { "label": "except ValueError:", "is_correct": true },
+                { "label": "except KeyError:", "is_correct": false },
+                { "label": "except IndexError:", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Pada `f\"{rata:.2f}\"`, fungsi dari `:.2f` adalah...",
+              "explanation_md": "Memformat angka float dengan tepat 2 digit di belakang koma.",
+              "points": 1,
+              "options": [
+                { "label": "Memformat bilangan desimal menjadi tepat 2 angka di belakang koma", "is_correct": true },
+                { "label": "Membulatkan angka menjadi integer", "is_correct": false },
+                { "label": "Mengulang string sebanyak 2 kali", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }

@@ -39,6 +39,71 @@ function ChapterPreviewPills({ course }: { course: CourseSummary }) {
     );
 }
 
+function CourseStatusBadges({ course }: { course: CourseSummary }) {
+    if (!course.certificate && !course.prerequisite) {
+        return null;
+    }
+
+    return (
+        <div className="flex flex-wrap items-center gap-1.5">
+            {course.certificate && (
+                <Pill tone="emerald" className="tabular-kpi">
+                    Lulus ({course.certificate.final_score}/100)
+                </Pill>
+            )}
+            {course.prerequisite && (
+                course.prerequisite.completed ? (
+                    <Pill tone="emerald">Prasyarat Terpenuhi</Pill>
+                ) : (
+                    <Link href={`/courses/${course.prerequisite.slug}`} className="max-w-full">
+                        <Pill tone="neutral" className="max-w-[260px] hover:bg-[#E7E8EC]">
+                            <span className="truncate">Prasyarat: {course.prerequisite.title}</span>
+                        </Pill>
+                    </Link>
+                )
+            )}
+        </div>
+    );
+}
+
+function CourseTrackStrip({ courses }: { courses: CourseSummary[] }) {
+    if (courses.length === 0) {
+        return null;
+    }
+
+    return (
+        <SurfaceCard className="space-y-3 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-[15px] font-medium text-[#141416]">Jalur Pembelajaran (Track)</h2>
+                <span className="text-xs text-[#767A82]">{courses.length} kursus berurutan</span>
+            </div>
+            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+                {courses.map((course, idx) => {
+                    const locked = Boolean(course.prerequisite && !course.prerequisite.completed);
+                    const done = Boolean(course.certificate);
+                    return (
+                        <Link
+                            key={course.id}
+                            href={`/courses/${course.slug}`}
+                            className={`flex min-w-0 items-center gap-3 rounded-2xl bg-[#F6F7F9] p-3.5 transition hover:bg-[#EEEFF1] ${locked ? 'opacity-85' : ''}`}
+                        >
+                            <span className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-mono text-xs font-semibold ${done ? 'bg-[#DCFCE7] text-[#0A7A22]' : locked ? 'bg-[#E5E7EB] text-[#5E626A]' : 'bg-[#141416] text-white'}`}>
+                                {done ? <Icon name="trophy" className="h-3.5 w-3.5" /> : String(idx + 1).padStart(2, '0')}
+                            </span>
+                            <div className="min-w-0">
+                                <div className="truncate text-[13px] font-medium text-[#141416]">{course.title}</div>
+                                <div className="text-[11px] text-[#5E626A]">
+                                    {done ? 'Sertifikat diraih' : locked ? 'Perlu prasyarat' : `${course.chapters_count} Bab terbuka`}
+                                </div>
+                            </div>
+                        </Link>
+                    );
+                })}
+            </div>
+        </SurfaceCard>
+    );
+}
+
 function CourseBentoCard({ course }: { course: CourseSummary }) {
     const problems = course.problems_count ?? 0;
     const solved = course.solved_count ?? 0;
@@ -66,6 +131,7 @@ function CourseBentoCard({ course }: { course: CourseSummary }) {
                     </Button>
                 </div>
 
+                <CourseStatusBadges course={course} />
                 <ChapterPreviewPills course={course} />
             </div>
 
@@ -73,10 +139,18 @@ function CourseBentoCard({ course }: { course: CourseSummary }) {
                 {problems > 0 && (
                     <StatusProgressRow label="Progres latihan" valueText={`${solved}/${problems} soal`} percent={percent} tone="emerald" />
                 )}
-                <Button variant="obsidian" size="sm" href={`/courses/${course.slug}`}>
-                    <span>Mulai Belajar</span>
-                    <Icon name="arrow-up-right" className="h-3.5 w-3.5" />
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                    <Button variant="obsidian" size="sm" href={`/courses/${course.slug}`}>
+                        <span>{course.certificate ? 'Buka Materi' : 'Mulai Belajar'}</span>
+                        <Icon name="arrow-up-right" className="h-3.5 w-3.5" />
+                    </Button>
+                    {course.certificate && (
+                        <Button variant="outline" size="sm" href={`/certificates/${course.certificate.certificate_code}`}>
+                            <Icon name="trophy" className="h-3.5 w-3.5 text-[#0A7A22]" />
+                            <span>Sertifikat</span>
+                        </Button>
+                    )}
+                </div>
             </div>
         </SurfaceCard>
     );
@@ -84,7 +158,6 @@ function CourseBentoCard({ course }: { course: CourseSummary }) {
 
 export default function Index({ courses, stats }: { courses: CourseSummary[]; stats: CourseArchiveStats }) {
     const solvePct = stats.totalProblems > 0 ? Math.round((stats.solvedProblems / stats.totalProblems) * 100) : 0;
-    const remaining = Math.max(0, stats.totalProblems - stats.solvedProblems);
     const firstHref = courses[0] ? `/courses/${courses[0].slug}` : '/courses';
 
     return (
@@ -128,9 +201,11 @@ export default function Index({ courses, stats }: { courses: CourseSummary[]; st
                         tooltip="Progres"
                         footerIcon="check-circle"
                         footerLabel={`${stats.solvedProblems} dari ${stats.totalProblems} selesai`}
-                        footerChip={`${remaining} tersisa`}
+                        footerChip={`${stats.certificatesCount ?? 0} sertifikat`}
                     />
                 </section>
+
+                <CourseTrackStrip courses={courses} />
 
                 {courses.length === 0 ? (
                     <EmptyStateCard icon="book" title="Belum ada kursus" reason="Modul pembelajaran sedang disiapkan." actionLabel="Buka Soal" actionHref="/problems" />

@@ -158,6 +158,17 @@ export default function CourseHeroSection({
                 <div className="flex flex-wrap items-center gap-2">
                     <Pill tone="chip" className="tabular-kpi">{chapterProgress.length} Bab</Pill>
                     <Pill tone="chip" className="tabular-kpi">{stats.lessonsTotal} Materi</Pill>
+                    {course.prerequisite && (
+                        course.prerequisite.completed ? (
+                            <Pill tone="emerald">Prasyarat Terpenuhi</Pill>
+                        ) : (
+                            <Link href={`/courses/${course.prerequisite.slug}`}>
+                                <Pill tone="cobalt" className="hover:opacity-90">
+                                    Prasyarat: {course.prerequisite.title}
+                                </Pill>
+                            </Link>
+                        )
+                    )}
                     <Pill tone="chip" className="tabular-kpi">{stats.problemsTotal} Latihan</Pill>
                     {course.certificate && <Pill tone="emerald">Lulus Kursus</Pill>}
                 </div>

@@ -36,16 +36,17 @@ class CourseController extends Controller
     public function index(Request $request): Response
     {
         $solvedIds = $this->solvedProblemIds($request->user());
+        $certificates = $this->userCertificatesMap($request->user());
         $courses = Course::query()
             ->where('is_published', true)
-            ->with(['chapters:id,course_id,slug,title', 'chapters.items:id,chapter_id,type,problem_id'])
+            ->with(['prerequisiteCourse:id,slug,title', 'chapters:id,course_id,slug,title', 'chapters.items:id,chapter_id,type,problem_id'])
             ->orderBy('order')
             ->get()
-            ->map(fn (Course $c): array => $this->mapCourseSummary($c, $solvedIds));
+            ->map(fn (Course $c): array => $this->mapCourseSummary($c, $solvedIds, $certificates));
 
         return Inertia::render('Courses/Index', [
             'courses' => $courses,
-            'stats' => $this->aggregateStats($courses),
+            'stats' => $this->aggregateStats($courses, $certificates->count()),
         ]);
     }
 
@@ -56,6 +57,7 @@ class CourseController extends Controller
             abort(404);
         }
         $course->load([
+            'prerequisiteCourse:id,slug,title',
             'chapters.items.problem:id,slug,title,statement_md,time_limit_ms,memory_limit_kb,scoring_type,difficulty',
             'chapters.items.prerequisites.requiredItem:id,title',
             'chapters.items.questions.options',
@@ -111,7 +113,12 @@ class CourseController extends Controller
 
     public function showCertificate(CourseCertificate $certificate): Response
     {
-        $certificate->load(['user:id,name,username,institution,city,is_majalengka_verified', 'course:id,slug,title']);
+        $certificate->load([
+            'user:id,name,username,institution,city,is_majalengka_verified',
+            'course:id,slug,title',
+            'course.chapters.items:id,chapter_id,type',
+        ]);
+        $items = $certificate->course->chapters->flatMap(fn (CourseChapter $ch) => $ch->items);
 
         return Inertia::render('Courses/Certificate', [
             'certificate' => [
@@ -128,6 +135,8 @@ class CourseController extends Controller
                 'course' => [
                     'slug' => $certificate->course->slug,
                     'title' => $certificate->course->title,
+                    'chapters_count' => $certificate->course->chapters->count(),
+                    'lessons_count' => $items->filter(fn (ChapterItem $i): bool => $i->isReading())->count(),
                 ],
             ],
         ]);
@@ -157,23 +166,42 @@ class CourseController extends Controller
      * @param  Collection<int, array<string, mixed>>  $courses
      * @return array<string, int>
      */
-    private function aggregateStats(Collection $courses): array
+    /**
+     * @return Collection<int, CourseCertificate>
+     */
+    private function userCertificatesMap(?User $user): Collection
+    {
+        if (! $user) {
+            return collect();
+        }
+
+        return CourseCertificate::query()->where('user_id', $user->id)->get()->keyBy('course_id');
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function aggregateStats(Collection $courses, int $certificatesCount): array
     {
         return [
             'totalCourses' => $courses->count(), 'totalChapters' => $courses->sum('chapters_count'),
             'totalLessons' => $courses->sum('lessons_count'), 'totalProblems' => $courses->sum('problems_count'),
             'solvedProblems' => $courses->sum('solved_count'),
+            'certificatesCount' => $certificatesCount,
         ];
     }
 
     /**
      * @param  array<int, int>  $solvedIds
+     * @param  Collection<int, CourseCertificate>  $certificates
      * @return array<string, mixed>
      */
-    private function mapCourseSummary(Course $course, array $solvedIds): array
+    private function mapCourseSummary(Course $course, array $solvedIds, Collection $certificates): array
     {
         $items = $course->chapters->flatMap(fn (CourseChapter $ch) => $ch->items);
         $problems = $items->filter(fn (ChapterItem $i): bool => $i->isPracticeLab());
+        $cert = $certificates->get($course->id);
+        $prereq = $course->prerequisiteCourse;
 
         return [
             'id' => $course->id, 'slug' => $course->slug, 'title' => $course->title,
@@ -181,6 +209,16 @@ class CourseController extends Controller
             'lessons_count' => $items->filter(fn (ChapterItem $i): bool => $i->isReading())->count(),
             'problems_count' => $problems->count(),
             'solved_count' => $problems->filter(fn (ChapterItem $i): bool => in_array($i->problem_id, $solvedIds, true))->count(),
+            'prerequisite' => $prereq ? [
+                'slug' => $prereq->slug,
+                'title' => $prereq->title,
+                'completed' => $certificates->has($prereq->id),
+            ] : null,
+            'certificate' => $cert ? [
+                'certificate_code' => $cert->certificate_code,
+                'final_score' => $cert->final_score,
+                'issued_at' => $cert->issued_at?->toIso8601String(),
+            ] : null,
             'chapters' => $course->chapters->map(fn (CourseChapter $ch): array => ['id' => $ch->id, 'slug' => $ch->slug, 'title' => $ch->title])->values(),
         ];
     }
@@ -220,11 +258,16 @@ class CourseController extends Controller
     private function mapCourseDetail(Course $course, ?User $user, Collection $counts): array
     {
         $state = $this->progression->buildCourseState($course, $user);
+        $prereq = $course->prerequisiteCourse;
+        $prereqDone = $prereq && $user
+            ? CourseCertificate::query()->where('user_id', $user->id)->where('course_id', $prereq->id)->exists()
+            : false;
 
         return [
             'id' => $course->id, 'slug' => $course->slug, 'title' => $course->title,
             'description_md' => $course->description_md ?? '', 'summary' => $state['summary'],
             'certificate' => $state['certificate'],
+            'prerequisite' => $prereq ? ['slug' => $prereq->slug, 'title' => $prereq->title, 'completed' => $prereqDone] : null,
             'chapters' => $course->chapters->map(fn (CourseChapter $ch): array => $this->mapChapter($ch, $user, $counts, $state)),
         ];
     }

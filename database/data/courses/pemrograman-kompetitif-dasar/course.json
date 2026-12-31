@@ -3,6 +3,7 @@
     "title": "Pemrograman Kompetitif Dasar",
     "description_md": "Track lanjutan algoritma kompetisi: analisis kompleksitas Big-O, Prefix Sum, Binary Search, Greedy, Two Pointers, Graf BFS, dan Dynamic Programming dasar.",
     "order": 3,
+    "prerequisite_course_slug": "pemrograman-dasar-2",
     "is_published": true,
     "chapters": [
         {

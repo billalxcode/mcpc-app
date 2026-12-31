@@ -165,6 +165,7 @@ export default function ReadingPlaygroundPanel({ courseSlug, markdown }: { cours
                         <CodeMirror
                             value={code}
                             height="210px"
+                            basicSetup={{ tabSize: 2 }}
                             extensions={[isPython ? python() : cpp()]}
                             onChange={(val) => setCode(val)}
                         />

@@ -1,4 +1,5 @@
 import { Head } from '@inertiajs/react';
+import { useState } from 'react';
 import Button from '@/Components/atoms/Button';
 import GlowIconBadge from '@/Components/atoms/GlowIconBadge';
 import Icon from '@/Components/atoms/Icon';
@@ -23,11 +24,24 @@ interface CertificateDetail {
     course: {
         slug: string;
         title: string;
+        chapters_count?: number;
+        lessons_count?: number;
     };
 }
 
 export default function Certificate({ certificate }: { certificate: CertificateDetail }) {
+    const [copied, setCopied] = useState(false);
     const location = [certificate.recipient.institution, certificate.recipient.city].filter(Boolean).join(', ');
+
+    function copyVerificationCode(): void {
+        if (typeof navigator === 'undefined' || !navigator.clipboard) {
+            return;
+        }
+        void navigator.clipboard.writeText(certificate.certificate_code).then(() => {
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1800);
+        });
+    }
 
     return (
         <AppLayout>
@@ -43,7 +57,7 @@ export default function Certificate({ certificate }: { certificate: CertificateD
                     </Button>
                 </div>
 
-                <SurfaceCard className="space-y-8 border border-[#EAECEF] p-8 sm:p-12">
+                <SurfaceCard className="space-y-8 border border-[#EAECEF] p-8 sm:p-12 print:shadow-none">
                     <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EAECEF] pb-6">
                         <LogoMark />
                         <Pill tone="emerald">Sertifikat Kelulusan Resmi</Pill>
@@ -68,6 +82,11 @@ export default function Certificate({ certificate }: { certificate: CertificateD
                             <div className="space-y-1.5">
                                 <div className="text-xs text-[#5E626A]">Telah menyelesaikan seluruh materi, latihan, dan evaluasi pada kursus</div>
                                 <div className="text-xl font-medium text-[#141416]">{certificate.course.title}</div>
+                                {(certificate.course.chapters_count || certificate.course.lessons_count) && (
+                                    <div className="text-xs text-[#5E626A] tabular-kpi">
+                                        {certificate.course.chapters_count ?? 0} Modul, {certificate.course.lessons_count ?? 0} Materi Pembelajaran
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>
@@ -85,7 +104,17 @@ export default function Certificate({ certificate }: { certificate: CertificateD
                         </div>
                         <div>
                             <div className="text-[11px] font-medium text-[#5E626A]">Kode Verifikasi</div>
-                            <div className="mt-1 font-mono text-xs font-semibold text-[#141416]">{certificate.certificate_code}</div>
+                            <div className="mt-1 flex items-center gap-2">
+                                <span className="font-mono text-xs font-semibold text-[#141416]">{certificate.certificate_code}</span>
+                                <button
+                                    type="button"
+                                    onClick={copyVerificationCode}
+                                    className="inline-flex items-center gap-1 rounded-md bg-[#F6F7F9] px-2 py-0.5 text-[11px] font-medium text-[#5E626A] transition hover:bg-[#EEEFF1] hover:text-[#141416] print:hidden"
+                                >
+                                    <Icon name={copied ? 'check-circle' : 'copy'} className="h-3 w-3" />
+                                    <span>{copied ? 'Disalin' : 'Salin'}</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </SurfaceCard>

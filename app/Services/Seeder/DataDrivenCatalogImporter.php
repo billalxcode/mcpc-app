@@ -124,23 +124,27 @@ class DataDrivenCatalogImporter
             return 0;
         }
         $count = 0;
+        $prereqMap = [];
         foreach (File::directories($dir) as $courseDir) {
-            if ($this->importCourseDir($courseDir, $problems)) {
+            $slug = $this->importCourseDir($courseDir, $problems, $prereqMap);
+            if ($slug !== null) {
                 $count++;
             }
         }
+        $this->linkCoursePrerequisites($prereqMap);
 
         return $count;
     }
 
     /**
      * @param  array<string, Problem>  $problems
+     * @param  array<string, string|null>  $prereqMap
      */
-    private function importCourseDir(string $dir, array $problems): bool
+    private function importCourseDir(string $dir, array $problems, array &$prereqMap): ?string
     {
         $jsonPath = "{$dir}/course.json";
         if (! File::exists($jsonPath)) {
-            return false;
+            return null;
         }
         /** @var array<string, mixed> $data */
         $data = json_decode(File::get($jsonPath), true, 512, JSON_THROW_ON_ERROR);
@@ -148,6 +152,7 @@ class DataDrivenCatalogImporter
             'title' => $data['title'], 'description_md' => $data['description_md'] ?? null,
             'order' => (int) ($data['order'] ?? 0), 'is_published' => (bool) ($data['is_published'] ?? true),
         ]);
+        $prereqMap[$course->slug] = isset($data['prerequisite_course_slug']) ? (string) $data['prerequisite_course_slug'] : null;
         $importedSlugs = [];
         foreach ($data['chapters'] ?? [] as $idx => $chDef) {
             $importedSlugs[] = $chDef['slug'];
@@ -155,7 +160,19 @@ class DataDrivenCatalogImporter
         }
         $course->chapters()->whereNotIn('slug', $importedSlugs)->delete();
 
-        return true;
+        return $course->slug;
+    }
+
+    /**
+     * @param  array<string, string|null>  $prereqMap
+     */
+    private function linkCoursePrerequisites(array $prereqMap): void
+    {
+        $idsBySlug = Course::query()->pluck('id', 'slug');
+        foreach ($prereqMap as $slug => $prereqSlug) {
+            $prereqId = $prereqSlug !== null ? ($idsBySlug[$prereqSlug] ?? null) : null;
+            Course::query()->where('slug', $slug)->update(['prerequisite_course_id' => $prereqId]);
+        }
     }
 
     /**

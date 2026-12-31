@@ -7,6 +7,12 @@ export interface CourseChapterChip {
     title: string;
 }
 
+export interface CoursePrerequisiteInfo {
+    slug: string;
+    title: string;
+    completed: boolean;
+}
+
 export interface CourseSummary {
     id: number;
     slug: string;
@@ -16,6 +22,8 @@ export interface CourseSummary {
     lessons_count?: number;
     problems_count?: number;
     solved_count?: number;
+    prerequisite?: CoursePrerequisiteInfo | null;
+    certificate?: CourseCertificateInfo | null;
     chapters?: CourseChapterChip[];
 }
 
@@ -25,6 +33,7 @@ export interface CourseArchiveStats {
     totalLessons: number;
     totalProblems: number;
     solvedProblems: number;
+    certificatesCount?: number;
 }
 
 export interface CourseProblemMeta {
@@ -127,6 +136,7 @@ export interface CourseDetail {
     title: string;
     description_md: string;
     summary?: CourseDetailSummary;
+    prerequisite?: CoursePrerequisiteInfo | null;
     certificate?: CourseCertificateInfo | null;
     chapters: ChapterRow[];
 }

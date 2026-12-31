@@ -3,6 +3,7 @@
   "title": "Pemrograman Dasar C++ Bagian 2: Menengah & OOP",
   "description_md": "Lanjutan C++20 (8 Modul): mempelajari Pointers & References, Dynamic Memory & Smart Pointers (RAII), Struct & Enum Class, OOP (Class, Encapsulation, Inheritance, Polymorphism), Templates, STL Containers (map, set, stack, queue), Lambda, File I/O, Exceptions, hingga proyek akhir Sistem Inventaris Gudang OOP.",
   "order": 2,
+  "prerequisite_course_slug": "pemrograman-dasar",
   "is_published": true,
   "chapters": [
     {

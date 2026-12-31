@@ -104,6 +104,7 @@ export default function CodeSubmitPanel({
                         value={data.source_code}
                         height={editorHeight}
                         theme={oneDark}
+                        basicSetup={{ tabSize: 2 }}
                         extensions={[isPython ? python() : cpp()]}
                         onChange={(val) => setData('source_code', val)}
                         className="text-[13.5px]"
