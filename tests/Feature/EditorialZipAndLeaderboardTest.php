@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
@@ -91,4 +92,43 @@ test('global leaderboard ranks by solved problems and filters majalengka', funct
         ->assertOk()
         ->assertSee('mjl_top')
         ->assertDontSee('guest_top');
+});
+
+test('global leaderboard computes real stats, solve tiers, and language breakdown', function () {
+    $mjlUser = User::factory()->majalengkaVerified()->create(['username' => 'mjl_solver', 'name' => 'Raka Majalengka']);
+    $guestUser = User::factory()->create(['username' => 'guest_zero', 'name' => 'Budi Umum']);
+
+    $p1 = Problem::factory()->create(['is_public' => true, 'author_id' => $mjlUser->id]);
+    $p2 = Problem::factory()->create(['is_public' => true, 'author_id' => $mjlUser->id]);
+
+    Submission::factory()->create(['user_id' => $mjlUser->id, 'problem_id' => $p1->id, 'verdict' => Verdict::Accepted, 'language_code' => 'rust']);
+    Submission::factory()->create(['user_id' => $mjlUser->id, 'problem_id' => $p2->id, 'verdict' => Verdict::Accepted, 'language_code' => 'rust']);
+    Submission::factory()->create(['user_id' => $guestUser->id, 'problem_id' => $p1->id, 'verdict' => Verdict::WrongAnswer, 'language_code' => 'cpp20']);
+
+    $this->get('/leaderboard')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Leaderboard/Index', shouldExist: false)
+            ->where('stats.publicProblemsCount', 2)
+            ->where('stats.regionBreakdown.all', 2)
+            ->where('stats.regionBreakdown.majalengka', 1)
+            ->where('stats.regionBreakdown.general', 1)
+            ->where('stats.kpis.activeSolvers', 1)
+            ->where('stats.kpis.totalParticipants', 2)
+            ->where('stats.kpis.totalAccepted', 2)
+            ->where('stats.kpis.totalSubmissions', 3)
+            ->where('stats.kpis.acceptanceRate', 67)
+            ->where('stats.solveTiers.0.count', 1)
+            ->where('stats.solveTiers.1.count', 1)
+            ->where('stats.languageBreakdown.0.code', 'rust')
+            ->where('stats.languageBreakdown.0.count', 2)
+            ->where('rows.0.preferred_language', 'rust')
+            ->where('rows.0.acceptance_rate', 100));
+
+    $this->get('/leaderboard?region=majalengka')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('stats.regionBreakdown.all', 2)
+            ->where('stats.kpis.totalParticipants', 1)
+            ->where('stats.kpis.acceptanceRate', 100));
 });
