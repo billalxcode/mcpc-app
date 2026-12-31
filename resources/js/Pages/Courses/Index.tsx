@@ -8,9 +8,36 @@ import BentoKpiCard from '@/Components/molecules/BentoKpiCard';
 import EmptyStateCard from '@/Components/molecules/EmptyStateCard';
 import PageHeader from '@/Components/molecules/PageHeader';
 import StatusProgressRow from '@/Components/molecules/StatusProgressRow';
-import MiniRatioDonutCard, { type DonutSliceItem } from '@/Components/organisms/dashboard/MiniRatioDonutCard';
 import AppLayout from '@/Layouts/AppLayout';
 import type { CourseArchiveStats, CourseSummary } from '@/types/course';
+
+const MAX_VISIBLE_CHAPTER_PILLS = 3;
+
+function ChapterPreviewPills({ course }: { course: CourseSummary }) {
+    const chapters = course.chapters ?? [];
+    if (chapters.length === 0) {
+        return null;
+    }
+    const visible = chapters.slice(0, MAX_VISIBLE_CHAPTER_PILLS);
+    const hiddenCount = chapters.length - visible.length;
+
+    return (
+        <div className="flex flex-wrap gap-1.5">
+            {visible.map((ch, idx) => (
+                <Link key={ch.id} href={`/courses/${course.slug}`} className="max-w-full">
+                    <Pill tone="neutral" className="max-w-[230px] hover:bg-[#E7E8EC]">
+                        <span className="truncate">Bab {idx + 1}: {ch.title}</span>
+                    </Pill>
+                </Link>
+            ))}
+            {hiddenCount > 0 && (
+                <Link href={`/courses/${course.slug}`}>
+                    <Pill tone="chip" className="hover:bg-[#E7E8EC]">+{hiddenCount} bab lainnya</Pill>
+                </Link>
+            )}
+        </div>
+    );
+}
 
 function CourseBentoCard({ course }: { course: CourseSummary }) {
     const problems = course.problems_count ?? 0;
@@ -39,15 +66,7 @@ function CourseBentoCard({ course }: { course: CourseSummary }) {
                     </Button>
                 </div>
 
-                {course.chapters && course.chapters.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5">
-                        {course.chapters.map((ch, idx) => (
-                            <Link key={ch.id} href={`/courses/${course.slug}`}>
-                                <Pill tone="neutral" className="hover:bg-[#E7E8EC]">Bab {idx + 1}: {ch.title}</Pill>
-                            </Link>
-                        ))}
-                    </div>
-                )}
+                <ChapterPreviewPills course={course} />
             </div>
 
             <div className="space-y-4">
@@ -67,10 +86,6 @@ export default function Index({ courses, stats }: { courses: CourseSummary[]; st
     const solvePct = stats.totalProblems > 0 ? Math.round((stats.solvedProblems / stats.totalProblems) * 100) : 0;
     const remaining = Math.max(0, stats.totalProblems - stats.solvedProblems);
     const firstHref = courses[0] ? `/courses/${courses[0].slug}` : '/courses';
-    const donutSlices: DonutSliceItem[] = [
-        { key: 'done', label: 'Selesai', count: stats.solvedProblems, tone: 'emerald', hex: '#0FAA28' },
-        { key: 'left', label: 'Tersisa', count: remaining, tone: 'cobalt', hex: '#1A76FF' },
-    ];
 
     return (
         <AppLayout>
@@ -78,7 +93,7 @@ export default function Index({ courses, stats }: { courses: CourseSummary[]; st
             <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-8">
                 <PageHeader title="Kurikulum" />
 
-                <section aria-label="Ringkasan kurikulum" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                <section aria-label="Ringkasan kurikulum" className="grid gap-6 md:grid-cols-3">
                     <BentoKpiCard
                         title="Total Materi"
                         value={stats.totalLessons}
@@ -103,11 +118,17 @@ export default function Index({ courses, stats }: { courses: CourseSummary[]; st
                         footerLabel={`dari ${stats.totalProblems} latihan`}
                         footerChip={`${solvePct}%`}
                     />
-                    <MiniRatioDonutCard
-                        title="Progres Latihan"
-                        centerValue={`${solvePct}%`}
-                        centerLabel="selesai"
-                        slices={donutSlices}
+                    <BentoKpiCard
+                        title="Progres Kurikulum"
+                        value={`${solvePct}%`}
+                        icon="trophy"
+                        tone="magenta"
+                        href={firstHref}
+                        actionLabel="Lanjutkan belajar"
+                        tooltip="Progres"
+                        footerIcon="check-circle"
+                        footerLabel={`${stats.solvedProblems} dari ${stats.totalProblems} selesai`}
+                        footerChip={`${remaining} tersisa`}
                     />
                 </section>
 
