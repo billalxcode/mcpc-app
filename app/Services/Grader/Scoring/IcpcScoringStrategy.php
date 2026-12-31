@@ -7,7 +7,7 @@ use App\Models\Problem;
 
 class IcpcScoringStrategy implements ScoringStrategyInterface
 {
-    public function calculateScore(Problem $problem, array $verdictsByTestCaseId): int
+    public function calculateScore(Problem $problem, array $verdictsByTestCaseId, array $scoreRatiosByTestCaseId = []): int
     {
         foreach ($verdictsByTestCaseId as $verdict) {
             if ($verdict !== Verdict::Accepted) {

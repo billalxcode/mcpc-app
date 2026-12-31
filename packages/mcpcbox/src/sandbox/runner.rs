@@ -1,4 +1,6 @@
+use std::fs;
 use std::io::{Read, Write};
+use std::os::unix::fs::PermissionsExt;
 use std::os::unix::process::{CommandExt, ExitStatusExt};
 use std::path::Path;
 use std::process::{Child, Command, ExitStatus, Stdio};
@@ -39,13 +41,14 @@ pub fn execute_test_case(
     memory_limit_kb: u64,
 ) -> TestCaseResult {
     let outcome = run_sandboxed_once(spec, stdin_data, time_limit_ms, memory_limit_kb, MAX_EVAL_STDOUT_BYTES);
-    let verdict = evaluate_verdict(&outcome, checker_bin, stdin_data, expected_output);
+    let (verdict, score_ratio) = evaluate_verdict(&outcome, checker_bin, stdin_data, expected_output);
     TestCaseResult {
         verdict,
         time_ms: outcome.time_ms,
         cpu_time_ms: outcome.cpu_time_ms,
         wall_time_ms: outcome.wall_time_ms,
         memory_kb: outcome.memory_kb,
+        score_ratio,
     }
 }
 
@@ -63,15 +66,20 @@ fn evaluate_verdict(
     checker_bin: Option<&Path>,
     stdin_data: &str,
     expected: &str,
-) -> Verdict {
+) -> (Verdict, Option<f64>) {
     if outcome.verdict != Verdict::Accepted {
-        return outcome.verdict;
+        return (outcome.verdict, Some(0.0));
     }
-    let passed = match checker_bin {
-        Some(bin) => run_checker(bin, stdin_data, expected, &outcome.stdout),
-        None => compare_outputs(&outcome.stdout, expected),
-    };
-    if passed { Verdict::Accepted } else { Verdict::WrongAnswer }
+    match checker_bin {
+        Some(bin) => {
+            let chk = run_checker(bin, stdin_data, expected, &outcome.stdout);
+            (if chk.passed { Verdict::Accepted } else { Verdict::WrongAnswer }, chk.score_ratio)
+        }
+        None => {
+            let passed = compare_outputs(&outcome.stdout, expected);
+            (if passed { Verdict::Accepted } else { Verdict::WrongAnswer }, Some(if passed { 1.0 } else { 0.0 }))
+        }
+    }
 }
 
 fn run_sandboxed_once(
@@ -97,7 +105,9 @@ fn create_run_dir() -> std::io::Result<TempDir> {
     let base = std::env::var("MCPCBOX_RUN_DIR")
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|_| std::env::temp_dir());
-    TempDir::new_in(base)
+    let dir = TempDir::new_in(base)?;
+    fs::set_permissions(dir.path(), fs::Permissions::from_mode(0o700))?;
+    Ok(dir)
 }
 
 fn build_limits(time_limit_ms: u64, memory_limit_kb: u64, spec: &RunCommandSpec) -> SandboxLimits {
@@ -153,11 +163,11 @@ fn await_and_measure(
     memory_limit_kb: u64,
 ) -> CustomRunOutcome {
     let wall_limit = Duration::from_millis(time_limit_ms.saturating_add(500));
-    let Ok((status, rusage, timed_out, wall_ms)) = wait_with_watchdog(pid, wall_limit) else {
+    let Ok((status, rusage, timed_out, wall_ms, peak_hwm_kb)) = wait_with_watchdog(pid, wall_limit) else {
         return system_error();
     };
     let cpu_ms = extract_cpu_ms(&rusage);
-    let memory_kb = extract_memory_kb(&rusage);
+    let memory_kb = extract_memory_kb(&rusage).max(peak_hwm_kb);
     let time_ms = cpu_ms.max(wall_ms.min(time_limit_ms + 1));
     let cap = rx.recv_timeout(Duration::from_millis(200)).unwrap_or(StdoutCapture { bytes: vec![], truncated: false });
     let verdict = resolve_verdict(ExitStatus::from_raw(status), timed_out, cap.truncated, cpu_ms, memory_kb, time_limit_ms, memory_limit_kb);
@@ -165,14 +175,16 @@ fn await_and_measure(
     CustomRunOutcome { verdict, stdout: String::from_utf8_lossy(&cap.bytes).into_owned(), time_ms: Some(reported_time), cpu_time_ms: Some(cpu_ms), wall_time_ms: Some(wall_ms), memory_kb: Some(memory_kb) }
 }
 
-fn wait_with_watchdog(pid: libc::pid_t, wall_limit: Duration) -> Result<(libc::c_int, libc::rusage, bool, u64), ()> {
+fn wait_with_watchdog(pid: libc::pid_t, wall_limit: Duration) -> Result<(libc::c_int, libc::rusage, bool, u64, u64), ()> {
     let start = Instant::now();
     let mut status: libc::c_int = 0;
     let mut rusage: libc::rusage = unsafe { std::mem::zeroed() };
+    let mut peak_hwm_kb: u64 = 0;
     loop {
+        peak_hwm_kb = peak_hwm_kb.max(read_proc_vmhwm_kb(pid));
         let res = unsafe { libc::wait4(pid, &mut status, libc::WNOHANG, &mut rusage) };
         if res == pid {
-            return Ok((status, rusage, false, start.elapsed().as_millis() as u64));
+            return Ok((status, rusage, false, start.elapsed().as_millis() as u64, peak_hwm_kb));
         }
         if res < 0 {
             return Err(());
@@ -180,10 +192,28 @@ fn wait_with_watchdog(pid: libc::pid_t, wall_limit: Duration) -> Result<(libc::c
         if start.elapsed() > wall_limit {
             kill_process_group(pid);
             unsafe { libc::wait4(pid, &mut status, 0, &mut rusage); }
-            return Ok((status, rusage, true, start.elapsed().as_millis() as u64));
+            return Ok((status, rusage, true, start.elapsed().as_millis() as u64, peak_hwm_kb));
         }
         std::thread::sleep(Duration::from_millis(2));
     }
+}
+
+#[cfg(target_os = "linux")]
+fn read_proc_vmhwm_kb(pid: libc::pid_t) -> u64 {
+    let Ok(content) = fs::read_to_string(format!("/proc/{pid}/status")) else {
+        return 0;
+    };
+    for line in content.lines() {
+        if let Some(rest) = line.strip_prefix("VmHWM:") {
+            return rest.split_whitespace().next().and_then(|v| v.parse::<u64>().ok()).unwrap_or(0);
+        }
+    }
+    0
+}
+
+#[cfg(not(target_os = "linux"))]
+fn read_proc_vmhwm_kb(_pid: libc::pid_t) -> u64 {
+    0
 }
 
 fn resolve_verdict(
@@ -198,10 +228,12 @@ fn resolve_verdict(
     if timed_out || cpu_ms > time_limit_ms || exit_status.signal() == Some(libc::SIGXCPU) {
         return Verdict::TimeLimitExceeded;
     }
-    if memory_kb > memory_limit_kb {
+    let sig = exit_status.signal();
+    let near_limit = memory_kb >= memory_limit_kb.saturating_mul(9) / 10;
+    if memory_kb > memory_limit_kb || (near_limit && (sig == Some(libc::SIGABRT) || sig == Some(libc::SIGSEGV))) {
         return Verdict::MemoryLimitExceeded;
     }
-    if truncated || exit_status.signal() == Some(libc::SIGXFSZ) {
+    if truncated || sig == Some(libc::SIGXFSZ) {
         return Verdict::OutputLimitExceeded;
     }
     if !exit_status.success() {

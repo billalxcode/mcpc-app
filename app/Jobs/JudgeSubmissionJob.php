@@ -94,7 +94,8 @@ class JudgeSubmissionJob implements ShouldQueue
         ?int $queueWaitMs,
     ): void {
         $summary = $this->recordTestCaseResults($submission, $evaluation['results']);
-        $score = $scoringResolver->resolve($submission->problem->scoring_type)->calculateScore($submission->problem, $summary['verdicts']);
+        $score = $scoringResolver->resolve($submission->problem->scoring_type)
+            ->calculateScore($submission->problem, $summary['verdicts'], $summary['score_ratios']);
 
         $submission->update([
             'verdict' => $summary['first_non_ac'] ?? Verdict::Accepted,
@@ -112,11 +113,11 @@ class JudgeSubmissionJob implements ShouldQueue
 
     /**
      * @param  array<int, array<string, mixed>>  $results
-     * @return array{verdicts: array<int, Verdict>, max_time_ms: int, max_memory_kb: int, first_non_ac: Verdict|null}
+     * @return array{verdicts: array<int, Verdict>, score_ratios: array<int, float>, max_time_ms: int, max_memory_kb: int, first_non_ac: Verdict|null}
      */
     private function recordTestCaseResults(Submission $submission, array $results): array
     {
-        $summary = ['verdicts' => [], 'max_time_ms' => 0, 'max_memory_kb' => 0, 'first_non_ac' => null];
+        $summary = ['verdicts' => [], 'score_ratios' => [], 'max_time_ms' => 0, 'max_memory_kb' => 0, 'first_non_ac' => null];
         foreach ($submission->problem->testCases->values() as $index => $testCase) {
             if (! array_key_exists($index, $results)) {
                 break;
@@ -129,8 +130,8 @@ class JudgeSubmissionJob implements ShouldQueue
 
     /**
      * @param  array<string, mixed>  $raw
-     * @param  array{verdicts: array<int, Verdict>, max_time_ms: int, max_memory_kb: int, first_non_ac: Verdict|null}  $summary
-     * @return array{verdicts: array<int, Verdict>, max_time_ms: int, max_memory_kb: int, first_non_ac: Verdict|null}
+     * @param  array{verdicts: array<int, Verdict>, score_ratios: array<int, float>, max_time_ms: int, max_memory_kb: int, first_non_ac: Verdict|null}  $summary
+     * @return array{verdicts: array<int, Verdict>, score_ratios: array<int, float>, max_time_ms: int, max_memory_kb: int, first_non_ac: Verdict|null}
      */
     private function appendSingleResult(Submission $submission, ProblemTestCase $testCase, array $raw, array $summary): array
     {
@@ -145,6 +146,9 @@ class JudgeSubmissionJob implements ShouldQueue
         ]);
 
         $summary['verdicts'][$testCase->id] = $verdict;
+        if (isset($raw['score_ratio'])) {
+            $summary['score_ratios'][$testCase->id] = (float) $raw['score_ratio'];
+        }
         $summary['max_time_ms'] = max($summary['max_time_ms'], (int) ($timeMs ?? 0));
         $summary['max_memory_kb'] = max($summary['max_memory_kb'], (int) ($memoryKb ?? 0));
         $summary['first_non_ac'] ??= ($verdict !== Verdict::Accepted ? $verdict : null);

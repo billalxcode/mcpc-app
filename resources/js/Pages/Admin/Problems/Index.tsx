@@ -52,7 +52,44 @@ function ProblemRowItem({ problem }: { problem: ProblemRow }) {
     );
 }
 
-export default function Index({ problems }: { problems: ProblemRow[] }) {
+interface GraderHealth {
+    status: string;
+    service?: string;
+    available_slots?: number;
+    languages?: string[];
+}
+
+function GraderHealthStrip({ health }: { health: GraderHealth | null }) {
+    const online = health?.status === 'ok';
+    const languages = health?.languages ?? [];
+
+    return (
+        <SurfaceCard className="flex flex-wrap items-center justify-between gap-4 p-4 sm:px-6">
+            <div className="flex flex-wrap items-center gap-3">
+                <Pill tone={online ? 'emerald' : 'magenta'}>
+                    {online ? 'Grader Online' : 'Grader Offline'}
+                </Pill>
+                <span className="text-sm font-medium text-[#141416]">
+                    {health?.service ?? 'mcpcbox'}
+                </span>
+                {online && health?.available_slots !== undefined && (
+                    <span className="font-mono text-xs text-[#5E626A] tabular-kpi">
+                        {health.available_slots} slot tersedia
+                    </span>
+                )}
+            </div>
+            {languages.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                    {languages.map((lang) => (
+                        <Pill key={lang} tone="chip" className="font-mono text-[11px]">{lang}</Pill>
+                    ))}
+                </div>
+            )}
+        </SurfaceCard>
+    );
+}
+
+export default function Index({ problems, graderHealth }: { problems: ProblemRow[]; graderHealth: GraderHealth | null }) {
     return (
         <AppLayout>
             <Head title="Kelola Soal" />
@@ -67,6 +104,7 @@ export default function Index({ problems }: { problems: ProblemRow[] }) {
                         </Button>
                     }
                 />
+                <GraderHealthStrip health={graderHealth} />
                 {problems.length === 0 ? (
                     <EmptyStateCard title="Belum ada soal" reason="Mulai dengan membuat soal pertama di bank soal MCPC." actionLabel="Buat Soal" actionHref="/admin/problems/create" />
                 ) : (

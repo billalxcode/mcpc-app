@@ -165,12 +165,12 @@ class McpcboxClient implements GraderClientInterface
     }
 
     /**
-     * @return array{verdict: Verdict, time_ms: int|null, cpu_time_ms: int|null, wall_time_ms: int|null, memory_kb: int|null}
+     * @return array{verdict: Verdict, time_ms: int|null, cpu_time_ms: int|null, wall_time_ms: int|null, memory_kb: int|null, score_ratio: float|null}
      */
     protected function mapResult(mixed $row): array
     {
         if (! is_array($row)) {
-            return ['verdict' => Verdict::SystemError, 'time_ms' => null, 'cpu_time_ms' => null, 'wall_time_ms' => null, 'memory_kb' => null];
+            return ['verdict' => Verdict::SystemError, 'time_ms' => null, 'cpu_time_ms' => null, 'wall_time_ms' => null, 'memory_kb' => null, 'score_ratio' => null];
         }
 
         return [
@@ -179,6 +179,7 @@ class McpcboxClient implements GraderClientInterface
             'cpu_time_ms' => isset($row['cpu_time_ms']) ? (int) $row['cpu_time_ms'] : null,
             'wall_time_ms' => isset($row['wall_time_ms']) ? (int) $row['wall_time_ms'] : null,
             'memory_kb' => isset($row['memory_kb']) ? (int) $row['memory_kb'] : null,
+            'score_ratio' => isset($row['score_ratio']) ? (float) $row['score_ratio'] : null,
         ];
     }
 

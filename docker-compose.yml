@@ -29,7 +29,7 @@ services:
 
   queue:
     image: sail-8.4/app
-    command: ['php', 'artisan', 'queue:work', 'redis', '--tries=3', '--timeout=120']
+    command: ['php', 'artisan', 'queue:work', 'redis', '--sleep=0.1', '--tries=3', '--timeout=120']
     environment:
       WWWUSER: '${WWWUSER:-1000}'
       LARAVEL_SAIL: 1

@@ -10,6 +10,7 @@ use App\Models\Problem;
 use App\Models\ProblemSubtask;
 use App\Models\ProblemTestCase;
 use App\Models\Submission;
+use App\Services\Grader\GraderClientInterface;
 use App\Services\Problem\TestCaseImportService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,7 +21,10 @@ use Inertia\Response;
 
 class ProblemController extends Controller
 {
-    public function __construct(private TestCaseImportService $importer) {}
+    public function __construct(
+        private TestCaseImportService $importer,
+        private GraderClientInterface $grader,
+    ) {}
 
     public function index(): Response
     {
@@ -31,7 +35,10 @@ class ProblemController extends Controller
             ->get()
             ->map(fn (Problem $problem): array => $this->mapIndexRow($problem));
 
-        return Inertia::render('Admin/Problems/Index', ['problems' => $problems]);
+        return Inertia::render('Admin/Problems/Index', [
+            'problems' => $problems,
+            'graderHealth' => $this->grader->health(),
+        ]);
     }
 
     public function create(): Response

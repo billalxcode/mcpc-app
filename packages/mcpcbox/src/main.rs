@@ -171,6 +171,12 @@ mod tests {
         assert_eq!(ac.verdict, Verdict::Accepted);
         let wa = execute_test_case(&cpp.run_spec(dir.path(), 262144), Some(&checker_bin), "99\n", "", 1000, 262144);
         assert_eq!(wa.verdict, Verdict::WrongAnswer);
+
+        let partial_code = "#include <iostream>\nint main(){std::cerr<<\"points 0.5 half\";return 7;}";
+        let partial_bin = crate::sandbox::checker::compile_checker(dir.path(), partial_code).unwrap();
+        let partial = execute_test_case(&cpp.run_spec(dir.path(), 262144), Some(&partial_bin), "10\n", "", 1000, 262144);
+        assert_eq!(partial.verdict, Verdict::Accepted);
+        assert_eq!(partial.score_ratio, Some(0.5));
     }
 
     #[test]

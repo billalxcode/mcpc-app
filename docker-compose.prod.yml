@@ -24,7 +24,7 @@ services:
 
   worker:
     build: .
-    command: ["php", "artisan", "queue:work", "redis", "--tries=3", "--timeout=120"]
+    command: ["php", "artisan", "queue:work", "redis", "--sleep=0.1", "--tries=3", "--timeout=120"]
     restart: unless-stopped
     env_file: .env
     depends_on:
