@@ -9,7 +9,6 @@ import EmptyStateCard from '@/Components/molecules/EmptyStateCard';
 import PageHeader from '@/Components/molecules/PageHeader';
 import Pagination from '@/Components/molecules/Pagination';
 import SegmentedSwitcher, { type SegmentOption } from '@/Components/molecules/SegmentedSwitcher';
-import MajalengkaBadge from '@/Components/ui/MajalengkaBadge';
 import VerdictBadge from '@/Components/VerdictBadge';
 import AppLayout from '@/Layouts/AppLayout';
 import type { PaginatedData } from '@/types/pagination';
@@ -90,12 +89,9 @@ function SubmissionTableRow({ sub }: { sub: SubmissionRow }) {
                 <div className="flex items-center gap-2.5">
                     <Avatar name={sub.user_name ?? sub.username} size="sm" />
                     <div>
-                        <div className="flex items-center gap-1.5">
-                            <Link href={`/users/${sub.username}`} className="font-medium text-[#141416] hover:text-[#1A76FF]">
-                                {sub.username}
-                            </Link>
-                            <MajalengkaBadge verified={sub.is_majalengka_verified} compact />
-                        </div>
+                        <Link href={`/users/${sub.username}`} className="font-medium text-[#141416] hover:text-[#1A76FF]">
+                            {sub.username}
+                        </Link>
                         {sub.user_name && <div className="text-[11px] text-[#767A82]">{sub.user_name}</div>}
                     </div>
                 </div>
