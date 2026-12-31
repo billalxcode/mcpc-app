@@ -54,4 +54,16 @@ class Contest extends Model
     {
         return $this->hasMany(Submission::class);
     }
+
+    public function status(): string
+    {
+        if (now()->lt($this->start_at)) {
+            return 'upcoming';
+        }
+        if (now()->gt($this->end_at)) {
+            return 'ended';
+        }
+
+        return 'running';
+    }
 }
