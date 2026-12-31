@@ -1,0 +1,419 @@
+{
+  "slug": "pemrograman-dasar-2",
+  "title": "Pemrograman Dasar C++ Bagian 2: Menengah & OOP",
+  "description_md": "Lanjutan C++20 (8 Modul): mempelajari Pointers & References, Dynamic Memory & Smart Pointers (RAII), Struct & Enum Class, OOP (Class, Encapsulation, Inheritance, Polymorphism), Templates, STL Containers (map, set, stack, queue), Lambda, File I/O, Exceptions, hingga proyek akhir Sistem Inventaris Gudang OOP.",
+  "order": 2,
+  "is_published": true,
+  "chapters": [
+    {
+      "slug": "module-01-pointers-references",
+      "title": "Module 01: Pointers & References",
+      "require_previous_chapter": false,
+      "items": [
+        { "title": "Alamat Memori & Pointer Dasar", "type": "reading", "content_file": "lessons/m01-01.md" },
+        { "title": "Reference (&) vs Pointer (*)", "type": "reading", "content_file": "lessons/m01-02.md" },
+        { "title": "Pointer, Array, dan nullptr", "type": "reading", "content_file": "lessons/m01-03.md" },
+        { "title": "Praktik: Tukar Dua Nilai (Reference)", "type": "practice_lab", "problem_slug": "tukar-dua-nilai" },
+        {
+          "title": "Quiz 01: Pointers & References",
+          "type": "quiz",
+          "content_md": "Uji pemahaman alamat memori, operator dereference, reference, dan nullptr.",
+          "passing_score": 66,
+          "min_correct": 2,
+          "allow_retake": true,
+          "questions": [
+            {
+              "question_md": "Operator apa yang digunakan untuk mengambil alamat memori dari sebuah variabel?",
+              "explanation_md": "Operator address-of `&` mengembalikan alamat memori variabel.",
+              "points": 1,
+              "options": [
+                { "label": "& (Address-of)", "is_correct": true },
+                { "label": "* (Dereference)", "is_correct": false },
+                { "label": ":: (Scope resolution)", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Manakah pernyataan yang benar tentang **reference (`int&`)** di C++?",
+              "explanation_md": "Reference wajib langsung diinisialisasi saat deklarasi dan tidak dapat bernilai null.",
+              "points": 1,
+              "options": [
+                { "label": "Wajib langsung diinisialisasi dan selalu merujuk ke variabel valid", "is_correct": true },
+                { "label": "Bisa diisi nullptr seperti pointer", "is_correct": false },
+                { "label": "Harus selalu memakai * untuk membaca nilainya", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Nilai standar C++ modern untuk pointer yang belum menunjuk ke alamat valid adalah...",
+              "explanation_md": "Gunakan `nullptr` karena aman tipe dan tidak ambigu dengan integer `0`.",
+              "points": 1,
+              "options": [
+                { "label": "nullptr", "is_correct": true },
+                { "label": "void", "is_correct": false },
+                { "label": "undefined", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "module-02-smart-pointers",
+      "title": "Module 02: Dynamic Memory & Smart Pointers",
+      "require_previous_chapter": true,
+      "items": [
+        { "title": "Stack vs Heap Memory", "type": "reading", "content_file": "lessons/m02-01.md" },
+        { "title": "Alokasi Manual (new / delete) & Memory Leak", "type": "reading", "content_file": "lessons/m02-02.md" },
+        { "title": "RAII & Smart Pointers (std::unique_ptr & std::shared_ptr)", "type": "reading", "content_file": "lessons/m02-03.md" },
+        {
+          "title": "Quiz 02: Manajemen Memori & Smart Pointers",
+          "type": "quiz",
+          "content_md": "Evaluasi konsep Stack/Heap, RAII, serta pemilihan smart pointer yang tepat.",
+          "passing_score": 66,
+          "min_correct": 2,
+          "allow_retake": true,
+          "questions": [
+            {
+              "question_md": "Smart pointer mana yang paling ringan untuk kepemilikan memori tunggal (*exclusive ownership*)?",
+              "explanation_md": "`std::unique_ptr` memiliki nol overhead dibandingkan raw pointer.",
+              "points": 1,
+              "options": [
+                { "label": "std::unique_ptr", "is_correct": true },
+                { "label": "std::shared_ptr", "is_correct": false },
+                { "label": "std::auto_ptr", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Apa yang dimaksud dengan **Memory Leak**?",
+              "explanation_md": "Memory leak terjadi saat memori heap yang dialokasikan tidak pernah dibebaskan kembali.",
+              "points": 1,
+              "options": [
+                { "label": "Memori heap yang sudah dialokasikan tetapi gagal dibebaskan setelah tidak dipakai", "is_correct": true },
+                { "label": "Variabel lokal stack yang otomatis dihapus saat fungsi selesai", "is_correct": false },
+                { "label": "Kesalahan sintaks saat kompilasi header", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Fungsi standar C++20 yang dianjurkan untuk membuat `std::unique_ptr<int>` adalah...",
+              "explanation_md": "`std::make_unique<int>(...)` aman terhadap exception dan menghindari pemanggilan `new` langsung.",
+              "points": 1,
+              "options": [
+                { "label": "std::make_unique<int>(...)", "is_correct": true },
+                { "label": "std::malloc_unique<int>(...)", "is_correct": false },
+                { "label": "std::new_ptr<int>(...)", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "module-03-struct-enum",
+      "title": "Module 03: Struct, Enum Class & Modularisasi",
+      "require_previous_chapter": true,
+      "items": [
+        { "title": "Struct & Agregasi Data Terkait", "type": "reading", "content_file": "lessons/m03-01.md" },
+        { "title": "Scoped Enumeration (enum class)", "type": "reading", "content_file": "lessons/m03-02.md" },
+        { "title": "Header Files (.hpp) & Namespaces", "type": "reading", "content_file": "lessons/m03-03.md" },
+        { "title": "Praktik: Jarak Kuadrat Titik 2D (Struct)", "type": "practice_lab", "problem_slug": "kelola-data-titik" },
+        {
+          "title": "Quiz 03: Struct, Enum & Modularisasi",
+          "type": "quiz",
+          "content_md": "Uji pemahaman struct, enum class, header guard, dan namespace.",
+          "passing_score": 66,
+          "min_correct": 2,
+          "allow_retake": true,
+          "questions": [
+            {
+              "question_md": "Mengapa **`enum class`** lebih disarankan daripada `enum` tradisional?",
+              "explanation_md": "`enum class` memiliki scope sendiri dan tidak melakukan konversi implisit ke `int`.",
+              "points": 1,
+              "options": [
+                { "label": "Memiliki scope tersendiri dan aman tipe (tidak otomatis menjadi int)", "is_correct": true },
+                { "label": "Hanya bisa menyimpan tipe string", "is_correct": false },
+                { "label": "Tidak memerlukan titik koma di akhir deklarasi", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Fungsi utama direktif **`#pragma once`** pada berkas `.hpp` adalah...",
+              "explanation_md": "Mencegah berkas header yang sama ter-include berulang kali dalam satu unit kompilasi.",
+              "points": 1,
+              "options": [
+                { "label": "Mencegah duplikasi inclusion header saat kompilasi", "is_correct": true },
+                { "label": "Menjalankan fungsi main() hanya satu kali", "is_correct": false },
+                { "label": "Mengoptimalkan loop agar berjalan sekali", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "module-04-oop-class",
+      "title": "Module 04: OOP: Class & Encapsulation",
+      "require_previous_chapter": true,
+      "items": [
+        { "title": "Konsep Class & Object", "type": "reading", "content_file": "lessons/m04-01.md" },
+        { "title": "Access Specifiers & Encapsulation", "type": "reading", "content_file": "lessons/m04-02.md" },
+        { "title": "Constructor, Destructor & this Pointer", "type": "reading", "content_file": "lessons/m04-03.md" },
+        { "title": "Praktik: Simulasi Rekening Bank (Class)", "type": "practice_lab", "problem_slug": "rekening-bank-oop" },
+        {
+          "title": "Ujian Tengah Kursus: Pointer, Memori & Class",
+          "type": "examination",
+          "content_md": "Evaluasi menyeluruh Modul 1 sampai Modul 4 (Pointers, Smart Pointers, Struct, dan OOP Dasar).",
+          "passing_score": 70,
+          "min_correct": 3,
+          "time_limit_minutes": 25,
+          "allow_retake": true,
+          "max_attempts": 3,
+          "questions": [
+            {
+              "question_md": "Secara default, seluruh anggota di dalam `class` C++ tanpa access specifier bersifat...",
+              "explanation_md": "Pada `class`, akses default adalah `private` (berbeda dengan `struct` yang `public`).",
+              "points": 1,
+              "options": [
+                { "label": "private", "is_correct": true },
+                { "label": "public", "is_correct": false },
+                { "label": "protected", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Kapan **Destructor (`~NamaClass()`)** dipanggil pada objek lokal stack?",
+              "explanation_md": "Destructor dipanggil otomatis tepat saat objek keluar dari blok scope-nya.",
+              "points": 1,
+              "options": [
+                { "label": "Otomatis saat objek keluar dari scope", "is_correct": true },
+                { "label": "Hanya jika dipanggil manual dengan delete", "is_correct": false },
+                { "label": "Sebelum constructor dijalankan", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Tujuan utama **Encapsulation** adalah...",
+              "explanation_md": "Encapsulation melindungi data internal (`private`) agar hanya berubah lewat method yang tervalidasi.",
+              "points": 1,
+              "options": [
+                { "label": "Melindungi data internal agar hanya dimodifikasi melalui antarmuka yang valid", "is_correct": true },
+                { "label": "Membuat semua atribut menjadi variabel global", "is_correct": false },
+                { "label": "Menghapus kebutuhan akan constructor", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Jika sebuah pointer `int* p` menunjuk ke `x`, bagaimana cara mengubah nilai `x` menjadi `10` lewat `p`?",
+              "explanation_md": "Gunakan dereference `*p = 10;`.",
+              "points": 1,
+              "options": [
+                { "label": "*p = 10;", "is_correct": true },
+                { "label": "&p = 10;", "is_correct": false },
+                { "label": "p = 10;", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "module-05-inheritance-polymorphism",
+      "title": "Module 05: Inheritance & Polymorphism",
+      "require_previous_chapter": true,
+      "items": [
+        { "title": "Pewarisan (Inheritance) & Access protected", "type": "reading", "content_file": "lessons/m05-01.md" },
+        { "title": "Virtual Functions, override & Polymorphism", "type": "reading", "content_file": "lessons/m05-02.md" },
+        { "title": "Abstract Class & Pure Virtual Function", "type": "reading", "content_file": "lessons/m05-03.md" },
+        {
+          "title": "Quiz 04: Inheritance & Polymorphism",
+          "type": "quiz",
+          "content_md": "Uji pemahaman pewarisan, virtual function, override, dan abstract class.",
+          "passing_score": 66,
+          "min_correct": 2,
+          "allow_retake": true,
+          "questions": [
+            {
+              "question_md": "Kata kunci apa yang digunakan di class turunan agar compiler memeriksa bahwa fungsi benar-benar menimpa fungsi virtual di base class?",
+              "explanation_md": "`override` memastikan tanda tangan method cocok persis dengan method `virtual` pada base class.",
+              "points": 1,
+              "options": [
+                { "label": "override", "is_correct": true },
+                { "label": "virtual", "is_correct": false },
+                { "label": "extends", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Apa ciri khas **Pure Virtual Function** yang menjadikan sebuah class sebagai Abstract Class?",
+              "explanation_md": "Pure virtual function diakhiri dengan `= 0;`.",
+              "points": 1,
+              "options": [
+                { "label": "Diakhiri dengan = 0; pada deklarasi virtual function", "is_correct": true },
+                { "label": "Mengembalikan tipe void", "is_correct": false },
+                { "label": "Dideklarasikan sebagai private static", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Mengapa base class yang memiliki fungsi `virtual` sebaiknya memiliki **`virtual ~Base() = default;`**?",
+              "explanation_md": "Agar destructor class turunan ikut terpanggil saat objek dihapus melalui pointer base class.",
+              "points": 1,
+              "options": [
+                { "label": "Menjamin destructor derived class terpanggil saat dihapus via pointer base", "is_correct": true },
+                { "label": "Mempercepat akses operator modulo", "is_correct": false },
+                { "label": "Mencegah pewarisan berantai", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "module-06-templates",
+      "title": "Module 06: Templates & Generic Programming",
+      "require_previous_chapter": true,
+      "items": [
+        { "title": "Function Templates (template <typename T>)", "type": "reading", "content_file": "lessons/m06-01.md" },
+        { "title": "Class Templates & C++20 Concepts Ringkas", "type": "reading", "content_file": "lessons/m06-02.md" },
+        {
+          "title": "Quiz 05: Generic Programming & Templates",
+          "type": "quiz",
+          "content_md": "Uji pemahaman function template, class template, dan C++20 concepts.",
+          "passing_score": 66,
+          "min_correct": 2,
+          "allow_retake": true,
+          "questions": [
+            {
+              "question_md": "Kapan compiler C++ menghasilkan kode nyata untuk sebuah fungsi `template <typename T>`?",
+              "explanation_md": "Template diinstansiasi saat waktu kompilasi berdasarkan tipe argumen yang digunakan.",
+              "points": 1,
+              "options": [
+                { "label": "Saat waktu kompilasi (compile time) sesuai tipe yang dipakai", "is_correct": true },
+                { "label": "Saat runtime menggunakan refleksi dinamis", "is_correct": false },
+                { "label": "Saat linker menggabungkan file gambar", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Manfaat utama **`concepts`** (seperti `std::integral`) di C++20 adalah...",
+              "explanation_md": "Concepts membatasi parameter template sehingga error kompilasi jauh lebih singkat dan jelas.",
+              "points": 1,
+              "options": [
+                { "label": "Membatasi syarat tipe template dengan pesan error kompilasi yang jelas", "is_correct": true },
+                { "label": "Mengubah C++ menjadi bahasa interpreted", "is_correct": false },
+                { "label": "Menghapus kebutuhan header <iostream>", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "module-07-stl-lambda",
+      "title": "Module 07: STL Containers & Lambda Expressions",
+      "require_previous_chapter": true,
+      "items": [
+        { "title": "std::map & std::unordered_map", "type": "reading", "content_file": "lessons/m07-01.md" },
+        { "title": "std::set & std::unordered_set", "type": "reading", "content_file": "lessons/m07-02.md" },
+        { "title": "std::stack (LIFO) & std::queue (FIFO)", "type": "reading", "content_file": "lessons/m07-03.md" },
+        { "title": "Lambda Expressions & Custom Comparator", "type": "reading", "content_file": "lessons/m07-04.md" },
+        { "title": "Praktik: Hitung Frekuensi Kata (std::map)", "type": "practice_lab", "problem_slug": "frekuensi-kata" },
+        { "title": "Praktik: Validasi Kurung Seimbang (std::stack)", "type": "practice_lab", "problem_slug": "validasi-kurung-stack" },
+        {
+          "title": "Quiz 06: STL Containers & Lambda",
+          "type": "quiz",
+          "content_md": "Uji pemilihan container STL (map, set, stack, queue) dan penggunaan lambda.",
+          "passing_score": 66,
+          "min_correct": 2,
+          "allow_retake": true,
+          "questions": [
+            {
+              "question_md": "Container STL mana yang menyimpan elemen unik secara terurut menaik?",
+              "explanation_md": "`std::set` menjaga elemen unik dalam urutan menaik dengan kompleksitas $O(\\log N)$.",
+              "points": 1,
+              "options": [
+                { "label": "std::set", "is_correct": true },
+                { "label": "std::vector", "is_correct": false },
+                { "label": "std::stack", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Struktur data yang paling cocok untuk memvalidasi pasangan tanda kurung `({[]})` adalah...",
+              "explanation_md": "`std::stack` (LIFO) mencocokkan kurung tutup dengan kurung buka terakhir.",
+              "points": 1,
+              "options": [
+                { "label": "std::stack (LIFO)", "is_correct": true },
+                { "label": "std::queue (FIFO)", "is_correct": false },
+                { "label": "std::unordered_set", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Pada sintaks lambda `[](int a, int b) { return a > b; }`, tanda `[]` disebut...",
+              "explanation_md": "`[]` adalah *capture clause* untuk menangkap variabel dari scope luar.",
+              "points": 1,
+              "options": [
+                { "label": "Capture clause", "is_correct": true },
+                { "label": "Return type", "is_correct": false },
+                { "label": "Template header", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "module-08-file-exceptions-project",
+      "title": "Module 08: File I/O, Exceptions & Proyek Akhir OOP",
+      "require_previous_chapter": true,
+      "items": [
+        { "title": "File Handling (std::ifstream & std::ofstream)", "type": "reading", "content_file": "lessons/m08-01.md" },
+        { "title": "Exception Handling (try / catch / throw)", "type": "reading", "content_file": "lessons/m08-02.md" },
+        { "title": "Proyek Akhir: Sistem Inventaris Gudang Berbasis OOP + STL", "type": "reading", "content_file": "lessons/m08-03.md" },
+        { "title": "Praktik: Proyek Akhir Sistem Inventaris Gudang OOP", "type": "practice_lab", "problem_slug": "inventaris-gudang-oop" },
+        {
+          "title": "Ujian Akhir Kursus: C++ Menengah, OOP & STL",
+          "type": "examination",
+          "content_md": "Ujian akhir komprehensif Bagian 2: Pointers, RAII, OOP, Templates, STL Containers, File I/O, dan Exceptions.",
+          "passing_score": 75,
+          "min_correct": 3,
+          "time_limit_minutes": 35,
+          "allow_retake": true,
+          "max_attempts": 3,
+          "questions": [
+            {
+              "question_md": "Manakah kombinasi header dan stream yang digunakan untuk **membaca** isi berkas teks di C++?",
+              "explanation_md": "`std::ifstream` dari `<fstream>` digunakan untuk input/membaca berkas.",
+              "points": 1,
+              "options": [
+                { "label": "<fstream> dan std::ifstream", "is_correct": true },
+                { "label": "<iostream> dan std::ofstream", "is_correct": false },
+                { "label": "<sstream> dan std::cout", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Blok mana yang menangkap pengecualian yang dilempar oleh `throw std::runtime_error(...)`?",
+              "explanation_md": "Gunakan `catch (const std::exception& e)` agar menangkap semua turunan `std::exception` dengan aman.",
+              "points": 1,
+              "options": [
+                { "label": "catch (const std::exception& e)", "is_correct": true },
+                { "label": "except (std::exception e)", "is_correct": false },
+                { "label": "finally (const std::exception& e)", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Pada `std::map<std::string, int>`, pengecekan keberadaan key tanpa menyisipkan elemen baru di C++20 dilakukan dengan...",
+              "explanation_md": "Method `.contains(key)` (C++20) memeriksa keberadaan key tanpa mutasi map.",
+              "points": 1,
+              "options": [
+                { "label": "stok.contains(key)", "is_correct": true },
+                { "label": "stok[key] != nullptr", "is_correct": false },
+                { "label": "stok.has_key(key)", "is_correct": false }
+              ]
+            },
+            {
+              "question_md": "Prinsip manajemen resource yang mengikat pembebasan memori/berkas ke lifetime objek adalah...",
+              "explanation_md": "RAII (*Resource Acquisition Is Initialization*) menjamin pembersihan otomatis lewat destructor.",
+              "points": 1,
+              "options": [
+                { "label": "RAII (Resource Acquisition Is Initialization)", "is_correct": true },
+                { "label": "Garbage Collection", "is_correct": false },
+                { "label": "Manual Polling", "is_correct": false }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
