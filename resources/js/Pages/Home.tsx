@@ -41,6 +41,7 @@ export default function Home({
                             tone="emerald"
                             href={kpis.problems.href}
                             actionLabel="Buka arsip soal"
+                            tooltip="Arsip soal"
                             footerIcon="infinity"
                             footerLabel={kpis.problems.footerLabel}
                             footerChip={kpis.problems.footerChip}
@@ -53,6 +54,7 @@ export default function Home({
                             tone="cobalt"
                             href={kpis.submissions.href}
                             actionLabel="Buka riwayat submission"
+                            tooltip="Riwayat"
                             footerIcon="infinity"
                             footerLabel={kpis.submissions.footerLabel}
                             footerChip={kpis.submissions.footerChip}
@@ -64,10 +66,12 @@ export default function Home({
                             tone="magenta"
                             href={kpis.community.href}
                             actionLabel="Buka leaderboard"
+                            tooltip="Leaderboard"
                             footerLabel={kpis.community.footerLabel}
                             avatars={kpis.community.avatars}
                             plusHref={kpis.community.plusHref}
                             plusLabel="Lihat daftar kontes"
+                            plusTooltip="Kontes"
                         />
                     </>
                 }

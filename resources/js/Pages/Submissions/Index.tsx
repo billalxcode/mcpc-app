@@ -160,6 +160,7 @@ export default function Index({
                             tone="cobalt"
                             href="/problems"
                             actionLabel="Buka arsip soal"
+                            tooltip="Arsip soal"
                             footerIcon="infinity"
                             footerLabel={`Compile rata-rata ${formatMs(analytics.performance.avgCompileMs)}`}
                             footerChip={`${analytics.performance.total} total`}
@@ -171,6 +172,7 @@ export default function Index({
                             tone="emerald"
                             href="/leaderboard"
                             actionLabel="Lihat peringkat peserta"
+                            tooltip="Leaderboard"
                             footerIcon="trophy"
                             footerLabel={`${acCount} dari ${totalSubs} submission`}
                             footerChip={`${acCount} AC`}

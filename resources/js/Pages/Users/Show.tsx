@@ -226,6 +226,7 @@ export default function Show({
                             tone="emerald"
                             href="/problems"
                             actionLabel="Lihat arsip soal"
+                            tooltip="Arsip soal"
                             footerIcon="infinity"
                             footerLabel={`dari ${profile.public_problems_count} soal publik`}
                             footerChip={`${solvePct}%`}
@@ -239,6 +240,7 @@ export default function Show({
                             tone="cobalt"
                             href="/contests"
                             actionLabel="Lihat daftar kontes"
+                            tooltip="Kontes"
                             footerIcon="clipboard-task"
                             footerLabel={`${profile.total_submissions} total submit`}
                             footerChip={`${acRate}% AC`}

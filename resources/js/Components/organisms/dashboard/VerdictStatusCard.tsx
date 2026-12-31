@@ -15,8 +15,8 @@ const SEGMENT_HEX: Record<VerdictSegmentStat['tone'], string> = {
 };
 
 const MODE_OPTIONS: readonly SegmentOption<DisplayMode>[] = [
-    { value: 'count', label: <Icon name="sigma" className="h-3.5 w-3.5" />, ariaLabel: 'Tampilkan jumlah angka' },
-    { value: 'percent', label: <Icon name="percent" className="h-3.5 w-3.5" />, ariaLabel: 'Tampilkan persentase' },
+    { value: 'count', label: <Icon name="sigma" className="h-3.5 w-3.5" />, ariaLabel: 'Tampilkan jumlah angka', tooltip: 'Jumlah' },
+    { value: 'percent', label: <Icon name="percent" className="h-3.5 w-3.5" />, ariaLabel: 'Tampilkan persentase', tooltip: 'Persentase' },
 ];
 
 function calcPercent(part: number, total: number): number {

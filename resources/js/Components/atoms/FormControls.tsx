@@ -8,6 +8,7 @@ import {
     type TextareaHTMLAttributes,
 } from 'react';
 import Icon from '@/Components/atoms/Icon';
+import Tooltip from '@/Components/atoms/Tooltip';
 
 const CONTROL_BASE =
     'rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-sm text-[#141416] placeholder:text-[#9CA3AF] transition focus:border-[#141416] focus:outline-none';
@@ -38,14 +39,16 @@ export function FormPasswordInput({ className = '', ...props }: Omit<InputHTMLAt
     return (
         <div className="relative w-full">
             <input {...props} type={visible ? 'text' : 'password'} className={`block ${withWidth(className)} pr-10`} />
-            <button
-                type="button"
-                aria-label={visible ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                onClick={() => setVisible((v) => !v)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-[#767A82] hover:bg-[#F2F2F2] hover:text-[#141416]"
-            >
-                <Icon name={visible ? 'eye-off' : 'eye'} className="h-4 w-4" />
-            </button>
+            <Tooltip label={visible ? 'Sembunyikan' : 'Tampilkan'} align="end" className="!absolute right-2.5 top-1/2 -translate-y-1/2">
+                <button
+                    type="button"
+                    aria-label={visible ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                    onClick={() => setVisible((v) => !v)}
+                    className="rounded-full p-1.5 text-[#767A82] hover:bg-[#F2F2F2] hover:text-[#141416]"
+                >
+                    <Icon name={visible ? 'eye-off' : 'eye'} className="h-4 w-4" />
+                </button>
+            </Tooltip>
         </div>
     );
 }

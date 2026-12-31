@@ -143,7 +143,7 @@ export default function CourseCurriculumSidebar({
             <SurfaceCard className="space-y-4">
                 <div className="flex items-center justify-between gap-2">
                     <h3 className="text-[15px] font-medium text-[#141416]">Rincian Progres</h3>
-                    <Button variant="circle" size="icon" href="/problems" ariaLabel="Buka arsip soal" className="!h-8 !w-8">
+                    <Button variant="circle" size="icon" href="/problems" ariaLabel="Buka arsip soal" tooltip="Arsip soal" tooltipAlign="end" className="!h-8 !w-8">
                         <Icon name="arrow-up-right" className="h-3.5 w-3.5" />
                     </Button>
                 </div>

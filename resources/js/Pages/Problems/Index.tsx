@@ -5,6 +5,7 @@ import { FormInput } from '@/Components/atoms/FormControls';
 import Icon from '@/Components/atoms/Icon';
 import Pill, { type PillTone } from '@/Components/atoms/Pill';
 import SurfaceCard from '@/Components/atoms/SurfaceCard';
+import Tooltip from '@/Components/atoms/Tooltip';
 import BentoKpiCard from '@/Components/molecules/BentoKpiCard';
 import EmptyStateCard from '@/Components/molecules/EmptyStateCard';
 import PageHeader from '@/Components/molecules/PageHeader';
@@ -92,7 +93,7 @@ function ProblemTableRow({ problem }: { problem: ProblemSummary }) {
             <td className="px-5 py-3.5">
                 <Link href={`/problems/${problem.slug}`} className="inline-flex items-center gap-2 font-medium text-[#141416] hover:text-[#1A76FF]">
                     <span>{problem.title}</span>
-                    {problem.solved && <span title="Solved" className="text-[#0A7A22]"><Icon name="check-circle" className="h-4 w-4" /></span>}
+                    {problem.solved && <Tooltip label="Solved"><span className="text-[#0A7A22]"><Icon name="check-circle" className="h-4 w-4" /></span></Tooltip>}
                 </Link>
             </td>
             <td className="px-5 py-3.5"><Pill tone={DIFFICULTY_TONES[problem.difficulty]} className="capitalize">{problem.difficulty}</Pill></td>
@@ -148,6 +149,7 @@ export default function Index({
                             tone="emerald"
                             href="/submissions"
                             actionLabel="Lihat riwayat submission"
+                            tooltip="Riwayat"
                             footerIcon="infinity"
                             footerLabel={`dari ${summary.totalCount} soal publik`}
                             footerChip={`${solvePct}%`}
@@ -159,6 +161,7 @@ export default function Index({
                             tone="cobalt"
                             href="/courses"
                             actionLabel="Buka modul kurikulum"
+                            tooltip="Kurikulum"
                             footerIcon="code"
                             footerLabel={`${summary.icpcCount} ICPC, ${summary.ioiCount} IOI`}
                             footerChip="Publik"

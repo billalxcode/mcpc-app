@@ -79,6 +79,8 @@ export default function CodeSubmitPanel({
                             variant="circle"
                             size="icon"
                             ariaLabel={expanded ? 'Kecilkan editor' : 'Perbesar editor'}
+                            tooltip={expanded ? 'Kecilkan' : 'Perbesar'}
+                            tooltipAlign="end"
                             onClick={onToggleExpand}
                             className="!h-[38px] !w-[38px]"
                         >

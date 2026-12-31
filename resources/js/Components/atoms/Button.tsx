@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import type { PropsWithChildren } from 'react';
+import Tooltip, { type TooltipAlign, type TooltipSide } from '@/Components/atoms/Tooltip';
 
 export type ButtonVariant = 'obsidian' | 'ghost' | 'outline' | 'circle' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'icon';
@@ -25,6 +26,10 @@ interface ButtonProps extends PropsWithChildren {
     type?: 'button' | 'submit' | 'reset';
     disabled?: boolean;
     ariaLabel?: string;
+    tooltip?: string;
+    tooltipSide?: TooltipSide;
+    tooltipAlign?: TooltipAlign;
+    wrapperClassName?: string;
     className?: string;
     onClick?: () => void;
 }
@@ -36,19 +41,31 @@ export default function Button({
     type = 'button',
     disabled = false,
     ariaLabel,
+    tooltip,
+    tooltipSide = 'top',
+    tooltipAlign = 'center',
+    wrapperClassName = '',
     className = '',
     onClick,
     children,
 }: ButtonProps) {
     const classes = `inline-flex items-center justify-center gap-2 transition duration-150 disabled:opacity-50 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`;
 
-    if (href) {
-        return <Link href={href} aria-label={ariaLabel} className={classes}>{children}</Link>;
-    }
-
-    return (
+    const element = href ? (
+        <Link href={href} aria-label={ariaLabel} className={classes}>{children}</Link>
+    ) : (
         <button type={type} disabled={disabled} aria-label={ariaLabel} onClick={onClick} className={classes}>
             {children}
         </button>
+    );
+
+    if (!tooltip) {
+        return element;
+    }
+
+    return (
+        <Tooltip label={tooltip} side={tooltipSide} align={tooltipAlign} className={wrapperClassName}>
+            {element}
+        </Tooltip>
     );
 }

@@ -34,7 +34,7 @@ function CourseBentoCard({ course }: { course: CourseSummary }) {
                             </div>
                         </div>
                     </div>
-                    <Button variant="circle" size="icon" href={`/courses/${course.slug}`} ariaLabel={`Buka ${course.title}`} className="!h-9 !w-9 shrink-0">
+                    <Button variant="circle" size="icon" href={`/courses/${course.slug}`} ariaLabel={`Buka ${course.title}`} tooltip="Buka kursus" tooltipAlign="end" wrapperClassName="shrink-0" className="!h-9 !w-9">
                         <Icon name="arrow-up-right" className="h-4 w-4" />
                     </Button>
                 </div>
@@ -86,6 +86,7 @@ export default function Index({ courses, stats }: { courses: CourseSummary[]; st
                         tone="cobalt"
                         href={firstHref}
                         actionLabel="Buka modul pertama"
+                        tooltip="Materi"
                         footerIcon="layers"
                         footerLabel={`${stats.totalChapters} bab aktif`}
                         footerChip={`${stats.totalCourses} Kursus`}
@@ -97,6 +98,7 @@ export default function Index({ courses, stats }: { courses: CourseSummary[]; st
                         tone="emerald"
                         href="/problems"
                         actionLabel="Buka arsip soal"
+                        tooltip="Arsip soal"
                         footerIcon="infinity"
                         footerLabel={`dari ${stats.totalProblems} latihan`}
                         footerChip={`${solvePct}%`}

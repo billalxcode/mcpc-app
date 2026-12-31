@@ -128,6 +128,7 @@ export default function Edit({
                         tone="emerald"
                         href="/problems"
                         actionLabel="Buka arsip soal"
+                        tooltip="Arsip soal"
                         footerIcon="check-circle"
                         footerLabel="Status Accepted"
                         footerChip="AC"
@@ -139,6 +140,7 @@ export default function Edit({
                         tone="cobalt"
                         href={`/submissions?username=${profile.username}`}
                         actionLabel="Lihat riwayat submission saya"
+                        tooltip="Riwayat"
                         footerIcon="code"
                         footerLabel={`@${profile.username}`}
                         footerChip="Riwayat"
@@ -150,6 +152,7 @@ export default function Edit({
                         tone="magenta"
                         href="/contests"
                         actionLabel="Buka daftar kontes"
+                        tooltip="Kontes"
                         footerIcon="calendar"
                         footerLabel="Kontes terdaftar"
                         footerChip={profile.is_majalengka_verified ? 'Majalengka' : 'Umum'}

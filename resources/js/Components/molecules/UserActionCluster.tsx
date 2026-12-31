@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Avatar from '@/Components/atoms/Avatar';
 import Button from '@/Components/atoms/Button';
 import Icon from '@/Components/atoms/Icon';
+import Tooltip from '@/Components/atoms/Tooltip';
 import NotificationPopover from '@/Components/molecules/NotificationPopover';
 import MajalengkaBadge from '@/Components/ui/MajalengkaBadge';
 import type { AuthUser, SharedPageProps } from '@/types';
@@ -109,13 +110,16 @@ export default function UserActionCluster({ user }: { user: AuthUser | null }) {
 
     return (
         <div ref={rootRef} className="relative flex items-center gap-2">
-            <Button variant="circle" size="icon" href="/profile" ariaLabel="Pengaturan profil" className="hidden sm:inline-flex">
+            <Button variant="circle" size="icon" href="/profile" ariaLabel="Pengaturan profil" tooltip="Pengaturan" tooltipSide="bottom" tooltipAlign="end" wrapperClassName="hidden sm:inline-flex">
                 <Icon name="settings" className="h-[18px] w-[18px]" />
             </Button>
             <Button
                 variant="circle"
                 size="icon"
                 ariaLabel="Notifikasi"
+                tooltip="Notifikasi"
+                tooltipSide="bottom"
+                tooltipAlign="end"
                 onClick={() => setOpenMenu((cur) => (cur === 'notifications' ? 'none' : 'notifications'))}
                 className="relative"
             >
@@ -124,14 +128,16 @@ export default function UserActionCluster({ user }: { user: AuthUser | null }) {
                     <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-[#1A76FF] ring-2 ring-white" />
                 )}
             </Button>
-            <button
-                type="button"
-                aria-label={`Menu akun ${user.username}`}
-                onClick={() => setOpenMenu((cur) => (cur === 'account' ? 'none' : 'account'))}
-                className="rounded-full transition hover:opacity-90"
-            >
-                <Avatar name={user.name} size="md" />
-            </button>
+            <Tooltip label="Akun" side="bottom" align="end">
+                <button
+                    type="button"
+                    aria-label={`Menu akun ${user.username}`}
+                    onClick={() => setOpenMenu((cur) => (cur === 'account' ? 'none' : 'account'))}
+                    className="rounded-full transition hover:opacity-90"
+                >
+                    <Avatar name={user.name} size="md" />
+                </button>
+            </Tooltip>
             {openMenu === 'notifications' && (
                 <NotificationPopover
                     notifications={notifications}

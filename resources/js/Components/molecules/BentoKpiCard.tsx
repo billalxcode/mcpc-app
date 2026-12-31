@@ -13,6 +13,7 @@ export interface BentoKpiCardProps {
     tone: BadgeTone;
     href: string;
     actionLabel: string;
+    tooltip?: string;
     deltaPercent?: number | null;
     footerLabel: string;
     footerIcon?: IconName;
@@ -20,6 +21,7 @@ export interface BentoKpiCardProps {
     avatars?: readonly string[];
     plusHref?: string;
     plusLabel?: string;
+    plusTooltip?: string;
 }
 
 function CardFooterRight({
@@ -27,12 +29,13 @@ function CardFooterRight({
     avatars,
     plusHref,
     plusLabel,
-}: Pick<BentoKpiCardProps, 'footerChip' | 'avatars' | 'plusHref' | 'plusLabel'>) {
+    plusTooltip,
+}: Pick<BentoKpiCardProps, 'footerChip' | 'avatars' | 'plusHref' | 'plusLabel' | 'plusTooltip'>) {
     if (avatars && avatars.length > 0) {
         return (
             <div className="flex items-center -space-x-1.5">
                 {plusHref && (
-                    <Button variant="circle" size="icon" href={plusHref} ariaLabel={plusLabel ?? 'Lihat detail'} className="!h-8 !w-8 z-10 mr-1.5">
+                    <Button variant="circle" size="icon" href={plusHref} ariaLabel={plusLabel ?? 'Lihat detail'} tooltip={plusTooltip ?? 'Lihat'} wrapperClassName="z-10 mr-1.5" className="!h-8 !w-8">
                         <Icon name="plus" className="h-3.5 w-3.5" />
                     </Button>
                 )}
@@ -53,6 +56,7 @@ export default function BentoKpiCard({
     tone,
     href,
     actionLabel,
+    tooltip = 'Buka',
     deltaPercent = null,
     footerLabel,
     footerIcon,
@@ -60,6 +64,7 @@ export default function BentoKpiCard({
     avatars,
     plusHref,
     plusLabel,
+    plusTooltip,
 }: BentoKpiCardProps) {
     return (
         <SurfaceCard interactive className="flex h-full min-h-[198px] flex-col justify-between">
@@ -68,7 +73,7 @@ export default function BentoKpiCard({
                     <GlowIconBadge icon={icon} tone={tone} />
                     <span className="max-w-[120px] text-[13px] font-medium leading-[1.25] text-[#141416]">{title}</span>
                 </div>
-                <Button variant="circle" size="icon" href={href} ariaLabel={actionLabel} className="!h-9 !w-9 shrink-0">
+                <Button variant="circle" size="icon" href={href} ariaLabel={actionLabel} tooltip={tooltip} tooltipAlign="end" wrapperClassName="shrink-0" className="!h-9 !w-9">
                     <Icon name="arrow-up-right" className="h-4 w-4" />
                 </Button>
             </div>
@@ -81,7 +86,7 @@ export default function BentoKpiCard({
                     {footerIcon && <Icon name={footerIcon} className="h-3.5 w-3.5 shrink-0" />}
                     <span className="truncate">{footerLabel}</span>
                 </div>
-                <CardFooterRight footerChip={footerChip} avatars={avatars} plusHref={plusHref} plusLabel={plusLabel} />
+                <CardFooterRight footerChip={footerChip} avatars={avatars} plusHref={plusHref} plusLabel={plusLabel} plusTooltip={plusTooltip} />
             </div>
         </SurfaceCard>
     );

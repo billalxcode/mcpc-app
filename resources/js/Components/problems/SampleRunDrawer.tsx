@@ -3,6 +3,7 @@ import { useState } from 'react';
 import Button from '@/Components/atoms/Button';
 import Icon from '@/Components/atoms/Icon';
 import Pill from '@/Components/atoms/Pill';
+import Tooltip from '@/Components/atoms/Tooltip';
 import VerdictBadge from '@/Components/VerdictBadge';
 import { formatKb, formatMs } from '@/utils/format';
 
@@ -102,9 +103,11 @@ export default function SampleRunDrawer({
                             Masuk untuk Uji
                         </Button>
                     )}
-                    <button type="button" onClick={onClose} aria-label="Tutup panel uji contoh" className="rounded-full p-1 text-[#767A82] hover:bg-[#E7E8EC] hover:text-[#141416]">
-                        <Icon name="close" className="h-3.5 w-3.5" />
-                    </button>
+                    <Tooltip label="Tutup" align="end">
+                        <button type="button" onClick={onClose} aria-label="Tutup panel uji contoh" className="rounded-full p-1 text-[#767A82] hover:bg-[#E7E8EC] hover:text-[#141416]">
+                            <Icon name="close" className="h-3.5 w-3.5" />
+                        </button>
+                    </Tooltip>
                 </div>
             </div>
 

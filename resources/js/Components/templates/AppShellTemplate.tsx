@@ -99,8 +99,11 @@ export default function AppShellTemplate({ children }: PropsWithChildren) {
                             variant="circle"
                             size="icon"
                             ariaLabel={mobileOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
+                            tooltip={mobileOpen ? 'Tutup' : 'Menu'}
+                            tooltipSide="bottom"
+                            tooltipAlign="start"
+                            wrapperClassName="lg:hidden"
                             onClick={() => setMobileOpen((v) => !v)}
-                            className="lg:hidden"
                         >
                             <Icon name={mobileOpen ? 'close' : 'menu'} className="h-[18px] w-[18px]" />
                         </Button>
